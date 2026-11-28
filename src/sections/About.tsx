@@ -217,14 +217,7 @@ export default function About() {
         }
       `}</style>
 
-      {/* Background glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-40 top-1/4 aspect-square w-160 max-w-[90vw] rounded-full"
-        style={{
-          background: `radial-gradient(closest-side, color-mix(in srgb, ${GOLD} 13%, transparent), transparent)`,
-        }}
-      />
+
 
       {/* Full-width content container */}
       <div className="relative z-10 mx-auto grid w-full max-w-none items-start gap-12 lg:grid-cols-12 lg:gap-14">
@@ -234,12 +227,7 @@ export default function About() {
           <div
             ref={photoRef}
             className="relative w-[min(72vw,20rem)] sm:w-80 lg:w-88"
-          >
-            {/* Soft gold glow */}
-            <div
-              aria-hidden="true"
-              className="absolute left-1/2 top-1/2 -z-10 h-[120%] w-[120%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#D4AF37]/10 blur-[70px]"
-            />          
+          >         
 
             {/* Offset gold frame */}
             <div

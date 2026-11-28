@@ -25,8 +25,8 @@ export type Project = {
 export const projects: Project[] = [
   {
     id: 1,
-    title: "AI Content Studio",
-    category: "Web Application",
+    title: "Nature Verse",
+    category: "Mobile App",
     image: "/images/Natureverse Cover.png",
 
     overview:

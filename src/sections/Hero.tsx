@@ -833,30 +833,6 @@ function ProjectCards() {
 /* ------------------------------------------------------------------
    BACKDROP: just a faint dot grid and one soft glow
 ------------------------------------------------------------------- */
-function Backdrop() {
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
-      <div
-        className="absolute inset-0"
-        style={{
-          backgroundImage:
-            "radial-gradient(color-mix(in srgb, var(--foreground) 14%, transparent) 1px, transparent 1.2px)",
-          backgroundSize: "28px 28px",
-          WebkitMaskImage:
-            "radial-gradient(ellipse at 50% 45%, #000 15%, transparent 75%)",
-          maskImage:
-            "radial-gradient(ellipse at 50% 45%, #000 15%, transparent 75%)",
-        }}
-      />
-      <div
-        className="absolute left-1/2 top-[44%] aspect-square w-[70vw] max-w-225 -translate-x-1/2 -translate-y-1/2 rounded-full"
-        style={{
-          background: `radial-gradient(closest-side, color-mix(in srgb, ${GOLD} 14%, transparent), transparent)`,
-        }}
-      />
-    </div>
-  );
-}
 
 export default function Hero() {
   const [showCvModal, setShowCvModal] = useState(false);
@@ -1084,7 +1060,7 @@ export default function Hero() {
       `}</style>
 
       {/* ================= BACKGROUND ================= */}
-      <Backdrop />
+
 
       {/* Desktop social sidebar: absolute, so it does not affect the layout */}
       <aside className="absolute right-4 top-1/2 z-20 hidden -translate-y-1/2 flex-col gap-4 lg:flex xl:right-8">

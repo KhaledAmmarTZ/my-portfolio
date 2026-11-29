@@ -69,28 +69,36 @@ export const projects: Project[] = [
 
   {
     id: 2,
-    title: "Coming Soon",
-    category: "Coming Soon",
-    image: "/motion/ComingSoonCard1.gif",
+    title: "EACF-Expert-Anchored Consensus Fusion",
+    category: "Computer Vision · ML Research",
+    image: "/motion/eacf-cover.svg",
 
+    overview:
+      "An ensemble learning framework and Windows prototype that localizes six visual faults in algorithm flowcharts, including handwritten diagrams.",
 
-    overview: "Coming Soon",
+    problem: [
+      "Manual flowchart review is slow and inconsistent, especially for photographed or hand-drawn diagrams",
+      "No public dataset existed for flowchart fault localization",
+      "Individual detectors disagree, and naive ensembling can hurt precision",
+    ],
 
-    problem: ["Coming Soon"],
-
-    solution: ["Coming Soon"],
+    solution: [
+      "Built and annotated an 840-image benchmark (750 development + 90 independent test images)",
+      "Compared five detectors: YOLOv8l, YOLO26m, RT-DETR-L, RT-DETRv2 and Faster R-CNN",
+      "Designed Expert-Anchored Consensus Fusion (EACF), which anchors each fault class on its most reliable model",
+      "Prototyped a Windows desktop tool for comparing detectors and ensemble strategies",
+    ],
 
     info: {
-      client: "Coming Soon",
-      duration: "Coming Soon",
-      role: "Coming Soon",
+      client: "Thesis Project",
+      duration: "2026",
+      role: "Research & ML Engineering",
     },
-
-    technologies: ["Coming Soon"],
-
-    impact: "Coming Soon",
-
-
+    technologies: ["Python", "PyTorch", "Ultralytics", "Hugging Face", "Torchvision", "Google Colab"],
+    impact:
+      "Cross-fitted EACF reached 0.4628 mAP@0.5:0.95, above the best single model (0.4350). Confidence-weighted voting remained stronger (0.4841), so the advantage over simple voting still needs confirmation on an independent validation set.", 
+    
+    github: "https://github.com/yourusername/natureverse",
   },
 
   {

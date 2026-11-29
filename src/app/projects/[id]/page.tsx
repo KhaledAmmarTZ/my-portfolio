@@ -4,6 +4,7 @@ import { projects } from "@/data/projects";
 
 import NatureVersePage from "../designs/NatureVersePage";
 import ProjectComing from "../designs/ProjectComing";
+import EACF from "../eacf/page"
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -30,9 +31,20 @@ export default async function ProjectDetailsPage({ params }: PageProps) {
       ProjectDesign = NatureVersePage;
       break;
     case 2:
+      ProjectDesign = EACF;
+      break;
+    case 3:
       ProjectDesign = ProjectComing;
       break;
-
+    case 4:
+      ProjectDesign = ProjectComing;
+      break;
+    case 5:
+      ProjectDesign = ProjectComing;
+      break;
+    case 6:
+      ProjectDesign = ProjectComing;
+      break;  
     default:
       notFound();
   }

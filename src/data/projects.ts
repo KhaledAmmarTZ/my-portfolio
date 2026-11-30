@@ -103,7 +103,7 @@ export const projects: Project[] = [
 
   {
     id: 3,
-    title: "Coming Soon",
+    title: "LAW-BUDS",
     category: "Coming Soon",
     image: "/motion/ComingSoonCard2.gif",
 

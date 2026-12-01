@@ -3,6 +3,16 @@
 import Button from "@/components/ui/Button";
 import RightSidebar from "@/components/RightSidebar";
 import { useEffect, useRef, useState } from "react";
+import { Wix_Madefor_Text } from "next/font/google";
+
+/* ------------------------------------------------------------------
+   Font (same one used in Figma: "Wix Madefor Text", weight 800)
+------------------------------------------------------------------- */
+const wix = Wix_Madefor_Text({
+  subsets: ["latin"],
+  weight: "800",
+  display: "swap",
+});
 
 /* ------------------------------------------------------------------
    Tweakables
@@ -11,10 +21,25 @@ const GOLD = "#D4AF37";
 const MUTED = "color-mix(in srgb, var(--foreground) 68%, transparent)";
 const GOLD_INK = "color-mix(in srgb, #D4AF37 62%, var(--foreground))";
 
-// Wait for the navbar logo intro (first visit only) before placing letters.
+// ASSETS, stacked bottom -> top:
+//  1. PHOTO    -> full back image (fills the whole stage)
+//  2. CUTOUT   -> colour image inside the white-outlined window (UNDER the word)
+//  3. CUTOUT2  -> person in front of the word (OVER the word)
+const PHOTO_SRC = "/images/hero-photo.png";
+const CUTOUT_SRC = "/images/hero-cutout.png";
+const CUTOUT2_SRC = "/images/hero-cutout2.png";
+
+// White outline of the colour window (Figma frame 500 x 667, in % of the photo stage).
+// The three PNGs are full-frame, so only the outline needs this position.
+const WINDOW = { left: 24.414, top: 12.36, width: 45.19, height: 63.2 };
+
+// Wait for the navbar logo intro (first visit only) before the letters drop.
 // Navbar intro = 1400ms hold + 1500ms glide. Set to 0 if you remove the intro.
 const INTRO_WAIT_MS = 2700;
 const LETTER_STAGGER_MS = 110;
+
+// Vertical centre of the big word inside the photo stage (Figma: ~28%)
+const WORD_TOP = "28%";
 
 const WORDS = ["PORT", "FOLIO"];
 
@@ -32,12 +57,12 @@ const FROM = [
 ];
 
 /* ------------------------------------------------------------------
-   The giant word. Rendered twice: outline layer + gold spotlight layer
+   The giant word, letter by letter (so each letter can drop in)
 ------------------------------------------------------------------- */
 function Letters() {
   let n = 0;
   return (
-    <span className="flex flex-row flex-nowrap items-center justify-center">
+    <>
       {WORDS.map((word) => (
         <span key={word} className="flex">
           {word.split("").map((ch) => {
@@ -62,784 +87,16 @@ function Letters() {
           })}
         </span>
       ))}
-    </span>
+    </>
   );
 }
-
-/* ------------------------------------------------------------------
-   PROJECT MOCKUPS
-   Everything inside a card is sized in cqw (1% of the card's width),
-   so each mockup scales perfectly at any card size.
-------------------------------------------------------------------- */
-const q = (n: number) => `${n}cqw`;
-const FG = "var(--foreground)";
-const MUTE = "color-mix(in srgb, var(--foreground) 55%, transparent)";
-const HAIR = "color-mix(in srgb, var(--foreground) 12%, transparent)";
-const PANEL = "color-mix(in srgb, var(--foreground) 7%, transparent)";
-const PAPER = "var(--background, #fff)";
-const GREEN = "#3FA77A";
-const gold = (p: number) => `color-mix(in srgb, ${GOLD} ${p}%, transparent)`;
-
-const goldBtn: React.CSSProperties = {
-  background: GOLD,
-  color: "#0B0B0F",
-  fontWeight: 700,
-  borderRadius: q(2),
-  padding: `${q(1.3)} ${q(2.8)}`,
-  fontSize: q(2.2),
-  whiteSpace: "nowrap",
-};
-const ghostBtn: React.CSSProperties = {
-  border: `1px solid ${HAIR}`,
-  fontWeight: 600,
-  borderRadius: q(2),
-  padding: `${q(1.3)} ${q(2.8)}`,
-  fontSize: q(2.2),
-  whiteSpace: "nowrap",
-};
-
-/* 1. Landing page in a browser window */
-function MockLanding() {
-  return (
-    <div style={{ height: "100%", display: "flex", flexDirection: "column" }}>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: q(1.5),
-          padding: `${q(1.8)} ${q(3)}`,
-          borderBottom: `1px solid ${HAIR}`,
-        }}
-      >
-        {[0, 1, 2].map((k) => (
-          <i
-            key={k}
-            style={{
-              width: q(1.8),
-              height: q(1.8),
-              borderRadius: "50%",
-              background: "color-mix(in srgb, var(--foreground) 24%, transparent)",
-            }}
-          />
-        ))}
-        <span
-          style={{
-            flex: 1,
-            marginLeft: q(2),
-            padding: `${q(.8)} ${q(2)}`,
-            borderRadius: q(2),
-            background: PANEL,
-            fontSize: q(2.1),
-            color: MUTE,
-            textAlign: "center",
-          }}
-        >
-          lumen.app
-        </span>
-      </div>
-
-      <div style={{ flex: 1, padding: `${q(3)} ${q(4)}`, display: "flex", flexDirection: "column" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: q(2.1) }}>
-          <b style={{ fontSize: q(3), display: "flex", alignItems: "center", gap: q(1) }}>
-            <i style={{ width: q(2.4), height: q(2.4), borderRadius: "50%", background: GOLD }} />
-            Lumen
-          </b>
-          <span style={{ color: MUTE, display: "flex", gap: q(3) }}>
-            <span>Product</span>
-            <span>Pricing</span>
-            <span>Docs</span>
-          </span>
-          <span style={{ background: FG, color: PAPER, borderRadius: q(2), padding: `${q(1)} ${q(2.2)}`, fontWeight: 600 }}>
-            Sign up
-          </span>
-        </div>
-
-        <div style={{ flex: 1, display: "grid", gridTemplateColumns: "1.15fr 1fr", gap: q(3), alignItems: "center" }}>
-          <div>
-            <div style={{ fontSize: q(5.8), fontWeight: 800, lineHeight: 1.06, letterSpacing: "-.03em" }}>
-              Sleep better,
-              <br />
-              every night.
-            </div>
-            <p style={{ marginTop: q(2), fontSize: q(2.3), lineHeight: 1.45, color: MUTE }}>
-              Smart lighting that follows your body clock.
-            </p>
-            <div style={{ marginTop: q(3), display: "flex", gap: q(1.5) }}>
-              <span style={goldBtn}>Get started</span>
-              <span style={ghostBtn}>Watch demo</span>
-            </div>
-          </div>
-
-          <div
-            style={{
-              position: "relative",
-              alignSelf: "stretch",
-              margin: `${q(1.5)} 0`,
-              borderRadius: q(3),
-              overflow: "hidden",
-              background: `linear-gradient(155deg, ${gold(60)}, color-mix(in srgb, #8A6D12 35%, transparent))`,
-            }}
-          >
-            <i
-              style={{
-                position: "absolute",
-                left: "50%",
-                top: "14%",
-                width: "62%",
-                aspectRatio: "1",
-                transform: "translateX(-50%)",
-                borderRadius: "50%",
-                background:
-                  "radial-gradient(circle, #FFF6CF 0%, rgba(255,246,207,.35) 45%, transparent 70%)",
-              }}
-            />
-            <span
-              style={{
-                position: "absolute",
-                left: q(2),
-                bottom: q(2),
-                background: PAPER,
-                borderRadius: q(1.6),
-                padding: `${q(1)} ${q(1.7)}`,
-                fontSize: q(1.8),
-                fontWeight: 600,
-              }}
-            >
-              Warm · 2700K
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* 2. Fitness app in a phone frame */
-function MockApp() {
-  const C = 2 * Math.PI * 18;
-  const rows = [
-    ["Morning run", "3.2 km · 24 min"],
-    ["Cycling", "8.5 km · 31 min"],
-  ];
-  return (
-    <div
-      style={{
-        position: "relative",
-        height: "100%",
-        background: `linear-gradient(165deg, ${gold(16)}, transparent 65%)`,
-      }}
-    >
-      <div
-        style={{
-          position: "absolute",
-          left: "50%",
-          top: q(5),
-          width: q(36),
-          height: q(76),
-          transform: "translateX(-50%)",
-          borderRadius: q(6.5),
-          border: `${q(0.9)} solid color-mix(in srgb, var(--foreground) 80%, transparent)`,
-          background: PAPER,
-          padding: `${q(2.8)} ${q(3)}`,
-          boxShadow: "0 10px 24px -12px rgba(0,0,0,.4)",
-        }}
-      >
-        <div style={{ display: "flex", justifyContent: "space-between", fontSize: q(1.7), fontWeight: 700 }}>
-          <span>9:41</span>
-          <span style={{ color: MUTE }}>5G</span>
-        </div>
-
-        <p style={{ marginTop: q(2.2), fontSize: q(1.9), color: MUTE }}>Good morning, Sam</p>
-        <p style={{ fontSize: q(4.2), fontWeight: 800, letterSpacing: "-.02em" }}>Today</p>
-
-        <div
-          style={{
-            marginTop: q(2),
-            display: "flex",
-            alignItems: "center",
-            gap: q(2.2),
-            background: PANEL,
-            borderRadius: q(3),
-            padding: q(2.2),
-          }}
-        >
-          <svg viewBox="0 0 44 44" style={{ width: q(11), height: q(11), flex: "none" }}>
-            <circle cx="22" cy="22" r="18" fill="none" strokeWidth="5" style={{ stroke: HAIR }} />
-            <circle
-              cx="22"
-              cy="22"
-              r="18"
-              fill="none"
-              strokeWidth="5"
-              strokeLinecap="round"
-              stroke={GOLD}
-              strokeDasharray={`${C * 0.72} ${C}`}
-              transform="rotate(-90 22 22)"
-            />
-          </svg>
-          <div>
-            <p style={{ fontSize: q(4), fontWeight: 800, lineHeight: 1 }}>7,240</p>
-            <p style={{ marginTop: q(0.6), fontSize: q(1.6), color: MUTE }}>of 10,000 steps</p>
-          </div>
-        </div>
-
-        {rows.map(([t, s]) => (
-          <div key={t} style={{ marginTop: q(2), display: "flex", alignItems: "center", gap: q(2) }}>
-            <i style={{ width: q(5), height: q(5), borderRadius: q(1.5), background: gold(28), flex: "none" }} />
-            <div>
-              <p style={{ fontSize: q(2), fontWeight: 700 }}>{t}</p>
-              <p style={{ fontSize: q(1.6), color: MUTE }}>{s}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <span
-        style={{
-          position: "absolute",
-          left: q(4),
-          top: q(26),
-          background: PAPER,
-          borderRadius: q(3),
-          padding: `${q(1.2)} ${q(2.2)}`,
-          fontSize: q(1.9),
-          fontWeight: 700,
-          boxShadow: "0 6px 16px -8px rgba(0,0,0,.35)",
-          display: "flex",
-          alignItems: "center",
-          gap: q(1.2),
-        }}
-      >
-        <i style={{ width: q(1.8), height: q(1.8), borderRadius: "50%", background: GOLD }} />
-        12-day streak
-      </span>
-      <span
-        style={{
-          position: "absolute",
-          right: q(4),
-          top: q(46),
-          background: PAPER,
-          color: GREEN,
-          borderRadius: q(3),
-          padding: `${q(1.2)} ${q(2.2)}`,
-          fontSize: q(1.9),
-          fontWeight: 700,
-          boxShadow: "0 6px 16px -8px rgba(0,0,0,.35)",
-        }}
-      >
-        +18% this week
-      </span>
-    </div>
-  );
-}
-
-/* 3. Analytics dashboard */
-function MockDash() {
-  const kpis = [
-    ["Revenue", "$48.2k", "+12.4%"],
-    ["Users", "12.4k", "+8.1%"],
-    ["Churn", "1.9%", "-0.4%"],
-  ];
-  return (
-    <div style={{ height: "100%", display: "flex" }}>
-      <div
-        style={{
-          width: q(11),
-          borderRight: `1px solid ${HAIR}`,
-          padding: `${q(3)} 0`,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          gap: q(3),
-        }}
-      >
-        <i style={{ width: q(4.4), height: q(4.4), borderRadius: q(1.2), background: GOLD }} />
-        {[0, 1, 2, 3].map((k) => (
-          <i
-            key={k}
-            style={{
-              width: q(3.6),
-              height: q(3.6),
-              borderRadius: q(1),
-              background: k === 0 ? gold(35) : PANEL,
-            }}
-          />
-        ))}
-      </div>
-
-      <div style={{ flex: 1, minWidth: 0, padding: q(3.2), display: "flex", flexDirection: "column", gap: q(2.4) }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <b style={{ fontSize: q(3.4), letterSpacing: "-.01em" }}>Overview</b>
-          <span style={{ ...ghostBtn, padding: `${q(.8)} ${q(1.8)}`, fontSize: q(1.8), color: MUTE }}>
-            Last 30 days
-          </span>
-        </div>
-
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: q(1.8) }}>
-          {kpis.map(([l, v, d]) => (
-            <div key={l} style={{ background: PANEL, borderRadius: q(1.8), padding: q(1.9) }}>
-              <p style={{ fontSize: q(1.7), color: MUTE }}>{l}</p>
-              <p style={{ fontSize: q(3.8), fontWeight: 800, lineHeight: 1.2, letterSpacing: "-.02em" }}>{v}</p>
-              <p style={{ fontSize: q(1.7), fontWeight: 700, color: GREEN }}>{d}</p>
-            </div>
-          ))}
-        </div>
-
-        <div
-          style={{
-            flex: 1,
-            minHeight: 0,
-            border: `1px solid ${HAIR}`,
-            borderRadius: q(2),
-            padding: q(2.2),
-            display: "flex",
-            flexDirection: "column",
-            gap: q(1.2),
-          }}
-        >
-          <p style={{ fontSize: q(1.8), color: MUTE }}>Revenue · daily</p>
-          <svg viewBox="0 0 100 30" preserveAspectRatio="none" style={{ flex: 1, minHeight: 0, width: "100%" }}>
-            <path
-              d="M0 24 C10 22 14 25 22 20 S36 12 44 15 S60 22 68 13 S86 8 100 10"
-              fill="none"
-              strokeWidth="1"
-              strokeDasharray="2 2"
-              vectorEffect="non-scaling-stroke"
-              style={{ stroke: "color-mix(in srgb, var(--foreground) 30%, transparent)" }}
-            />
-            <path
-              d="M0 22 C8 20 12 24 20 18 S34 8 42 13 S58 20 66 10 S84 4 100 7 L100 30 L0 30 Z"
-              style={{ fill: gold(18) }}
-            />
-            <path
-              d="M0 22 C8 20 12 24 20 18 S34 8 42 13 S58 20 66 10 S84 4 100 7"
-              fill="none"
-              stroke={GOLD}
-              strokeWidth="2"
-              strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* 4. Online store product page */
-function MockShop() {
-  return (
-    <div style={{ height: "100%", display: "flex", flexDirection: "column" }}>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: `${q(2.2)} ${q(4)}`,
-          borderBottom: `1px solid ${HAIR}`,
-          fontSize: q(2),
-        }}
-      >
-        <b style={{ fontSize: q(2.8), letterSpacing: ".04em" }}>Aero</b>
-        <span style={{ color: MUTE, display: "flex", gap: q(3) }}>
-          <span>Chairs</span>
-          <span>Lamps</span>
-          <span>Desks</span>
-        </span>
-        <span style={{ fontWeight: 600 }}>Cart (2)</span>
-      </div>
-
-      <div style={{ flex: 1, display: "grid", gridTemplateColumns: "1fr 1fr", gap: q(4), padding: q(4) }}>
-        <div style={{ background: PANEL, borderRadius: q(3), display: "grid", placeItems: "center" }}>
-          <svg viewBox="0 0 100 100" style={{ width: "78%" }}>
-            <ellipse cx="50" cy="91" rx="30" ry="3" fill="rgba(0,0,0,.14)" />
-            <path d="M33 66L27 90M67 66L73 90" stroke={FG} strokeWidth="3.5" strokeLinecap="round" />
-            <rect x="30" y="12" width="40" height="44" rx="15" fill={GOLD} />
-            <rect x="21" y="52" width="58" height="15" rx="7.5" fill="#B8922A" />
-          </svg>
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: q(1.5), minWidth: 0 }}>
-          <p style={{ fontSize: q(1.8), color: MUTE }}>Chairs / Lounge</p>
-          <p style={{ fontSize: q(4.2), fontWeight: 800, lineHeight: 1.1, letterSpacing: "-.02em" }}>
-            Aero Lounge Chair
-          </p>
-          <p style={{ fontSize: q(2), color: MUTE }}>
-            <span style={{ color: GOLD, letterSpacing: ".1em" }}>★★★★★</span> 4.8 (212)
-          </p>
-          <p style={{ display: "flex", alignItems: "baseline", gap: q(1.5) }}>
-            <b style={{ fontSize: q(5), letterSpacing: "-.02em" }}>$249</b>
-            <span style={{ fontSize: q(2.2), color: MUTE, textDecoration: "line-through" }}>$329</span>
-          </p>
-          <div style={{ display: "flex", gap: q(1.4) }}>
-            {[GOLD, "#14120C", "#CFC8B6"].map((c, k) => (
-              <i
-                key={c}
-                style={{
-                  width: q(3.4),
-                  height: q(3.4),
-                  borderRadius: "50%",
-                  background: c,
-                  outline: k === 0 ? `${q(.4)} solid ${FG}` : `1px solid ${HAIR}`,
-                  outlineOffset: q(.4),
-                }}
-              />
-            ))}
-          </div>
-          <span style={{ ...goldBtn, textAlign: "center", padding: `${q(1.7)} ${q(2)}`, fontSize: q(2.4) }}>
-            Add to cart
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* 5. Brand identity board */
-function MockBrand() {
-  const swatches = [
-    [GOLD, "#D4AF37"],
-    ["#14120C", "#14120C"],
-    ["#F3E9C9", "#F3E9C9"],
-    ["#8A6D12", "#8A6D12"],
-  ];
-  return (
-    <div
-      style={{
-        height: "100%",
-        display: "grid",
-        gridTemplateColumns: "1.1fr 1fr",
-        gridTemplateRows: "1fr 1fr",
-        gap: q(2.5),
-        padding: q(3.5),
-      }}
-    >
-      <div
-        style={{
-          gridRow: "1 / 3",
-          background: "#14120C",
-          borderRadius: q(3),
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: q(2),
-        }}
-      >
-        <svg viewBox="0 0 40 40" style={{ width: q(15) }}>
-          <circle cx="20" cy="20" r="18" fill={GOLD} />
-          <path d="M20 8C28 13 28 25 20 32C12 25 12 13 20 8Z" fill="#14120C" />
-        </svg>
-        <p style={{ fontFamily: "Georgia, 'Times New Roman', serif", fontSize: q(6), color: "#F3E9C9", fontWeight: 700 }}>
-          Oak &amp; Co.
-        </p>
-        <p style={{ fontSize: q(1.8), letterSpacing: ".14em", color: "rgba(243,233,201,.6)" }}>
-          Furniture studio
-        </p>
-      </div>
-
-      <div style={{ display: "flex", gap: q(1.6) }}>
-        {swatches.map(([c, label]) => (
-          <div key={label} style={{ flex: 1, display: "flex", flexDirection: "column", gap: q(1) }}>
-            <i
-              style={{
-                flex: 1,
-                borderRadius: q(1.6),
-                background: c,
-                border: `1px solid ${HAIR}`,
-              }}
-            />
-            <span style={{ fontSize: q(1.4), color: MUTE, textAlign: "center" }}>{label}</span>
-          </div>
-        ))}
-      </div>
-
-      <div
-        style={{
-          background: PANEL,
-          borderRadius: q(3),
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          gap: q(3),
-        }}
-      >
-        <span style={{ fontFamily: "Georgia, 'Times New Roman', serif", fontSize: q(11), fontWeight: 700, lineHeight: 1 }}>
-          Aa
-        </span>
-        <span>
-          <p style={{ fontSize: q(2.3), fontWeight: 700 }}>Fraunces</p>
-          <p style={{ fontSize: q(1.9), color: MUTE }}>with Inter</p>
-        </span>
-      </div>
-    </div>
-  );
-}
-
-/* 6. Editorial case study */
-function MockCase() {
-  return (
-    <div style={{ height: "100%", display: "flex", flexDirection: "column" }}>
-      <div
-        style={{
-          position: "relative",
-          flex: "0 0 54%",
-          background: `linear-gradient(135deg, #1B1710 0%, #5A4510 58%, ${GOLD} 135%)`,
-        }}
-      >
-        <span
-          style={{
-            position: "absolute",
-            left: q(4),
-            top: q(3.5),
-            background: PAPER,
-            color: FG,
-            borderRadius: q(3),
-            padding: `${q(.8)} ${q(2)}`,
-            fontSize: q(1.8),
-            fontWeight: 700,
-          }}
-        >
-          Case study
-        </span>
-        <p
-          style={{
-            position: "absolute",
-            left: q(4),
-            right: q(4),
-            bottom: q(3.5),
-            color: "#FFF8E1",
-            fontSize: q(5.4),
-            fontWeight: 800,
-            lineHeight: 1.08,
-            letterSpacing: "-.02em",
-          }}
-        >
-          How we cut checkout time by 38%
-        </p>
-      </div>
-
-      <div style={{ flex: 1, padding: `${q(3)} ${q(4)}`, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: q(2) }}>
-          <i style={{ width: q(5.4), height: q(5.4), borderRadius: "50%", background: `linear-gradient(135deg, #F3DC8A, ${GOLD})` }} />
-          <div>
-            <p style={{ fontSize: q(2.2), fontWeight: 700 }}>Khaled Ammar</p>
-            <p style={{ fontSize: q(1.8), color: MUTE }}>Mar 12 · 6 min read</p>
-          </div>
-        </div>
-
-        <div style={{ display: "flex", gap: q(6) }}>
-          {[
-            ["38%", "faster checkout"],
-            ["+21%", "conversion"],
-          ].map(([n, l]) => (
-            <div key={n}>
-              <p style={{ fontSize: q(5.2), fontWeight: 800, lineHeight: 1, letterSpacing: "-.02em", color: GOLD_INK }}>{n}</p>
-              <p style={{ marginTop: q(.6), fontSize: q(1.8), color: MUTE }}>{l}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* 7. Design system sheet */
-function MockSystem() {
-  return (
-    <div style={{ height: "100%", display: "flex", flexDirection: "column", padding: q(3.5), gap: q(2.6) }}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <b style={{ fontSize: q(3.2) }}>Components</b>
-        <span style={{ display: "flex", gap: q(2.4), fontSize: q(2), color: MUTE }}>
-          <span style={{ color: FG, fontWeight: 700, borderBottom: `${q(.4)} solid ${GOLD}`, paddingBottom: q(.6) }}>
-            Buttons
-          </span>
-          <span>Inputs</span>
-          <span>Badges</span>
-        </span>
-      </div>
-
-      <div style={{ display: "flex", gap: q(1.6) }}>
-        <span style={goldBtn}>Primary</span>
-        <span style={ghostBtn}>Secondary</span>
-        <span style={{ ...ghostBtn, border: "none", color: MUTE }}>Ghost</span>
-      </div>
-
-      <div style={{ flex: 1, display: "grid", gridTemplateColumns: "1fr 1fr", gap: q(3) }}>
-        <div>
-          <p style={{ fontSize: q(1.9), fontWeight: 600, marginBottom: q(1.2) }}>Email</p>
-          <div
-            style={{
-              border: `1px solid ${HAIR}`,
-              borderRadius: q(1.8),
-              padding: `${q(1.6)} ${q(2)}`,
-              fontSize: q(2),
-              color: MUTE,
-              outline: `${q(.5)} solid ${gold(40)}`,
-            }}
-          >
-            you@studio.com
-          </div>
-          <p style={{ marginTop: q(1.2), fontSize: q(1.7), color: MUTE }}>We&apos;ll never share it.</p>
-        </div>
-
-        <div style={{ display: "flex", flexDirection: "column", gap: q(2.2) }}>
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: q(2) }}>
-            <span style={{ fontWeight: 600 }}>Notifications</span>
-            <span style={{ width: q(7), height: q(3.8), borderRadius: q(2), background: GOLD, position: "relative" }}>
-              <i style={{ position: "absolute", right: q(.5), top: q(.5), width: q(2.8), height: q(2.8), borderRadius: "50%", background: "#fff" }} />
-            </span>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: q(1.6), fontSize: q(2), fontWeight: 600 }}>
-            <span
-              style={{
-                width: q(3.4),
-                height: q(3.4),
-                borderRadius: q(.9),
-                background: GOLD,
-                color: "#0B0B0F",
-                display: "grid",
-                placeItems: "center",
-                fontSize: q(2.2),
-                lineHeight: 1,
-              }}
-            >
-              ✓
-            </span>
-            Remember me
-          </div>
-          <div style={{ display: "flex", gap: q(1.4), fontSize: q(1.8), fontWeight: 700 }}>
-            <span style={{ background: gold(25), borderRadius: q(2), padding: `${q(.7)} ${q(1.8)}` }}>New</span>
-            <span style={{ background: PANEL, borderRadius: q(2), padding: `${q(.7)} ${q(1.8)}`, color: MUTE }}>Beta</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-const PROJECTS = [
-  { name: "Lumen · Landing page", Mock: MockLanding },
-  { name: "Stride · Fitness app", Mock: MockApp },
-  { name: "Pulse · Analytics dashboard", Mock: MockDash },
-  { name: "Aero · Online store", Mock: MockShop },
-  { name: "Oak & Co. · Brand identity", Mock: MockBrand },
-  { name: "Field Notes · Case study", Mock: MockCase },
-  { name: "Atlas · Design system", Mock: MockSystem },
-];
-
-/* ------------------------------------------------------------------
-   PROJECT CARDS
-   They live ONLY inside the area around the word, so they never
-   reach the bottom content. Each slot has its own zone, as
-   [xMin, xMax, yMin, yMax] in % of that area. The position is
-   anchored (translate -x%, -y%) so a card always stays inside it.
-------------------------------------------------------------------- */
-const ZONES = [
-  [22, 14, 0, 3], // top-left
-  [78, 90, 0, 3], // top-right
-  [3, 16, 94, 100], // bottom-left
-  [78, 90, 94, 100], // bottom-right
-  [42, 52, 0, 3], // top-center (laptop and up)
-  [42, 52, 97, 100], // bottom-center (laptop and up)
-] as const;
-
-const DURATIONS = [13, 15, 12, 14, 16, 13]; // seconds per appear/disappear cycle
-const DELAYS = [0.4, 3.2, 6, 1.8, 8.5, 4.6]; // stagger so they never pop in together
-
-type Slot = { x: number; y: number; v: number; rot: number };
-
-const rand = (a: number, b: number) => a + Math.random() * (b - a);
-
-const place = (i: number, v: number): Slot => ({
-  x: rand(ZONES[i][0], ZONES[i][1]),
-  y: rand(ZONES[i][2], ZONES[i][3]),
-  v,
-  rot: rand(-3, 3),
-});
-
-function ProjectCards() {
-  const [slots, setSlots] = useState<Slot[]>(() =>
-    ZONES.map((z, i) => ({
-      x: (z[0] + z[1]) / 2,
-      y: (z[2] + z[3]) / 2,
-      v: i,
-      rot: 0,
-    }))
-  );
-
-  // Randomize after mount (keeps server and client markup identical)
-  useEffect(() => {
-    setSlots((prev) => prev.map((s, i) => place(i, s.v)));
-  }, []);
-
-  // When a card finishes a cycle, it returns somewhere else as a different project
-  const onCycle = (i: number, e: React.AnimationEvent<HTMLDivElement>) => {
-    if (e.target !== e.currentTarget || e.animationName !== "hx-card") return;
-    setSlots((prev) =>
-      prev.map((s, k) => {
-        if (k !== i) return s;
-        const shown = new Set(prev.filter((_, j) => j !== i).map((o) => o.v));
-        const all = PROJECTS.map((_, n) => n);
-        const free = all.filter((n) => n !== s.v && !shown.has(n));
-        const pool = free.length ? free : all.filter((n) => n !== s.v);
-        return place(i, pool[Math.floor(Math.random() * pool.length)]);
-      })
-    );
-  };
-
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-x-0 inset-y-1 z-0">
-      {slots.map((s, i) => {
-        const { Mock, name } = PROJECTS[s.v];
-        return (
-          <div
-            key={i}
-            className={`absolute ${i >= 4 ? "hidden lg:block" : ""}`}
-            style={{
-              left: `${s.x}%`,
-              top: `${s.y}%`,
-              transform: `translate(-${s.x}%, -${s.y}%)`,
-            }}
-          >
-            <div
-              onAnimationIteration={(e) => onCycle(i, e)}
-              className="hx-slot w-[clamp(120px,30vw,160px)] md:w-[clamp(150px,20vw,210px)] lg:w-[clamp(170px,min(17vw,27vh),280px)]"
-              style={
-                {
-                  "--rot": `${s.rot}deg`,
-                  "--d": `${DURATIONS[i]}s`,
-                  "--dl": `${DELAYS[i]}s`,
-                } as React.CSSProperties
-              }
-            >
-              <div className="hx-surface aspect-4/3 overflow-hidden rounded-xl border">
-                <Mock />
-              </div>
-              <p
-                className="mt-1.5 truncate text-[10px] font-medium md:text-xs"
-                style={{ color: MUTED }}
-              >
-                {name}
-              </p>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------
-   BACKDROP: just a faint dot grid and one soft glow
-------------------------------------------------------------------- */
 
 export default function Hero() {
   const [showCvModal, setShowCvModal] = useState(false);
   const [go, setGo] = useState(false);
 
-  const stageRef = useRef<HTMLDivElement>(null);
-  const target = useRef({ x: 0.5, y: 0.5 }); // 0..1 inside the stage
+  const wordRef = useRef<HTMLDivElement>(null);
+  const target = useRef({ x: 0.5, y: 0.5 }); // 0..1 inside the word
   const lastMove = useRef(0);
   const visible = useRef(true);
 
@@ -856,7 +113,7 @@ export default function Hero() {
     setShowCvModal(false);
   };
 
-  /* ---------- Start placing letters (after navbar intro on 1st visit) ---------- */
+  /* ---------- Start the entrance (after navbar intro on 1st visit) ---------- */
   useEffect(() => {
     let seen = false;
     try {
@@ -870,7 +127,7 @@ export default function Hero() {
 
   /* ---------- Spotlight: follows pointer, drifts on its own when idle ---------- */
   useEffect(() => {
-    const el = stageRef.current;
+    const el = wordRef.current;
     if (!el) return;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -910,7 +167,7 @@ export default function Hero() {
   }, []);
 
   const onPointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    const el = stageRef.current;
+    const el = wordRef.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
     target.current = {
@@ -933,56 +190,93 @@ export default function Hero() {
     <section
       id="home"
       onPointerMove={onPointerMove}
-      className={`relative min-h-svh overflow-hidden ${go ? "hx-go" : ""}`}
+      className={`hx-section relative min-h-svh overflow-hidden ${go ? "hx-go" : ""}`}
     >
       {/* ================= STYLES ================= */}
       <style>{`
+        /* ---- Theme backdrop ----
+           Uses the site's own --background (white in light mode, dark in dark mode).
+           The four edge fades use the same colour, so they always blend in. */
+        .hx-section{
+          --hero-bg: var(--background, #fff);
+          --hero-bg-0: color-mix(in srgb, var(--background, #fff) 0%, transparent);
+          background: var(--hero-bg);
+        }
+
+        /* ---- Sizing: --w = photo stage width, --fs = giant word font-size ---- */
         .hx-root{
-          --hx-fill:color-mix(in srgb,var(--foreground) 5%,transparent);
-          --hx-stroke:color-mix(in srgb,var(--foreground) 38%,transparent);
-          --hx-r: clamp(180px, 30vw, 520px);
+          --w: clamp(240px, min(39vw, 54svh), 640px);
+          --fs: min(12.6vw, 15.5rem);
+          --hx-r: clamp(180px, 30vw, 520px); /* spotlight radius */
         }
-
-        .hx-word {
-          width: max-content;
-          max-width: none;
-          font-weight: 900;
-          line-height: .82;
-          letter-spacing: -.03em;
-          white-space: nowrap;
-          font-size: 18vw;
-          transform: scaleX(.8) scaleY(1.0);
-          transform-origin: center;
-        }
-
-        @media (min-width: 640px) {
-          .hx-word {
-            font-size: 14.5vw;
-            line-height: .85;
-            transform:  scaleY(1.2);
+        @media (max-width: 639px){
+          .hx-root{
+            --w: clamp(220px, min(72vw, 46svh), 420px);
+            --fs: 14.5vw;
+            --hx-r: clamp(140px, 45vw, 260px);
           }
         }
 
-        @media (min-width: 1024px) {
-          .hx-word {
-            font-size: 13.2vw;
-            transform:  scaleY(1.2);
-          }
+        /* ---- Photo stage (Figma frame 500 x 667) ---- */
+        .hx-stage{
+          position: relative;
+          flex: none;
+          width: var(--w);
+          aspect-ratio: 500 / 667;
+        }
+        .hx-fill{ position:absolute; inset:0; }
+        .hx-img{
+          position:absolute; inset:0;
+          width:100%; height:100%;
+          object-fit:cover;
+          user-select:none; pointer-events:none;
         }
 
-        .hx-letter{display:inline-block;opacity:0;will-change:transform}
+        /* 1) base photo in black & white */
+        .hx-gray{ filter: grayscale(1); }
 
-        .hx-base .hx-letter {
-          color: #000000;
-          -webkit-text-stroke: max(1.5px, .008em) var(--foreground);
+        /* 2) white 1.5px outline of the colour window (Figma: outside stroke) */
+        .hx-outline{
+          position:absolute;
+          left:${WINDOW.left}%; top:${WINDOW.top}%;
+          width:${WINDOW.width}%; height:${WINDOW.height}%;
+          outline:1.5px solid #fff;
+          pointer-events:none;
         }
-        .hx-lit .hx-letter {
+
+        /* 3) four edge fades (con 1 - con 4) -> always the current backdrop colour */
+        .hx-fade{ position:absolute; pointer-events:none; }
+        .hx-fade-t{ left:0; right:0; top:0;    height:13.2%; background:linear-gradient(to bottom, var(--hero-bg), var(--hero-bg-0)); }
+        .hx-fade-b{ left:0; right:0; bottom:0; height:13.2%; background:linear-gradient(to top,    var(--hero-bg), var(--hero-bg-0)); }
+        .hx-fade-l{ top:0; bottom:0; left:0;   width:17.6%;  background:linear-gradient(to right,  var(--hero-bg), var(--hero-bg-0)); }
+        .hx-fade-r{ top:0; bottom:0; right:0;  width:17.6%;  background:linear-gradient(to left,   var(--hero-bg), var(--hero-bg-0)); }
+
+        /* 4) the giant word */
+        .hx-word{
+          position:absolute;
+          left:50%; top:${WORD_TOP};
+          transform: translate(-50%, -50%);
+          width:max-content;
+          font-size: var(--fs);
+          font-weight: 800;
+          line-height: 1;
+          letter-spacing: -0.09em;
+          user-select:none;
+          pointer-events:none;
+        }
+        .hx-base,
+        .hx-lit{
+          display:flex;
+          flex-wrap:nowrap;
+          white-space:nowrap;
+        }
+        .hx-base{ color: var(--foreground); }
+
+        /* Gold copy of the word, revealed only under the spotlight */
+        .hx-lit{
+          position:absolute; inset:0;
           color: ${GOLD};
-          -webkit-text-stroke: max(1.5px, .008em) ${GOLD};
-          text-shadow: none;
-        }
-
-        .hx-lit {
+          overflow: visible;
           -webkit-mask-image: radial-gradient(
             circle var(--hx-r) at var(--mx, 50%) var(--my, 50%),
             #000 0%,
@@ -993,74 +287,42 @@ export default function Hero() {
             #000 0%,
             transparent 100%
           );
-          overflow: visible;
         }
 
+        /* ---- Info row overlaps the faded bottom of the photo ---- */
+        .hx-info{ margin-top: calc(var(--w) * -0.2); }
+        @media (max-width: 639px){
+          .hx-info{ margin-top: calc(var(--w) * -0.08); }
+        }
+
+        /* ---- Entrance ---- */
+        .hx-letter{ display:inline-block; opacity:0; will-change:transform; }
         .hx-go .hx-letter{
-          animation:hx-place 1.15s cubic-bezier(.2,.9,.25,1) both;
-          animation-delay:calc(var(--i) * ${LETTER_STAGGER_MS}ms);
+          animation: hx-place 1.15s cubic-bezier(.2,.9,.25,1) both;
+          animation-delay: calc(var(--i) * ${LETTER_STAGGER_MS}ms);
         }
-        .hx-go .hx-base .hx-letter{
-          animation:
-            hx-place 1.15s cubic-bezier(.2,.9,.25,1) both,
-            hx-flash 1.1s ease-out both;
-          animation-delay:
-            calc(var(--i) * ${LETTER_STAGGER_MS}ms),
-            calc(var(--i) * ${LETTER_STAGGER_MS}ms + 650ms);
-        }
-
         @keyframes hx-place{
           0%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1.35)}
           55%{opacity:1}
           78%{transform:translate(0,.035em) rotate(calc(var(--r) * -.06)) scale(.985)}
           100%{opacity:1;transform:none}
         }
-                @keyframes hx-flash {
-          from {
-            color: #E9E7E2;
-            -webkit-text-stroke-color: var(--foreground);
-          }
-          to {
-            color: #E9E7E2;
-            -webkit-text-stroke-color: var(--foreground);
-          }
-        }
 
-        .hx-rise{opacity:0}
+        .hx-fadein{ opacity:0; }
+        .hx-go .hx-fadein{ animation: hx-fade 1.1s ease-out both; }
+        @keyframes hx-fade{ from{opacity:0} to{opacity:1} }
+
+        .hx-rise{ opacity:0; }
         .hx-go .hx-rise{
-          animation:hx-rise .9s cubic-bezier(.22,1,.36,1) both;
-          animation-delay:calc(9 * ${LETTER_STAGGER_MS}ms + 500ms);
+          animation: hx-rise .9s cubic-bezier(.22,1,.36,1) both;
+          animation-delay: calc(9 * ${LETTER_STAGGER_MS}ms + 500ms);
         }
-        @keyframes hx-rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+        @keyframes hx-rise{ from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:none} }
 
-        /* ---------- PROJECT CARDS ---------- */
-        .hx-slot{opacity:0}
-        .hx-go .hx-slot{
-          animation:hx-card var(--d,13s) ease-in-out calc(var(--dl,0s) + 1.4s) infinite both;
-        }
-        @keyframes hx-card{
-          0%{opacity:0;transform:translateY(18px) scale(.9) rotate(var(--rot,0deg))}
-          10%{opacity:1;transform:translateY(0) scale(1) rotate(var(--rot,0deg))}
-          72%{opacity:1;transform:translateY(-8px) scale(1) rotate(var(--rot,0deg))}
-          88%,100%{opacity:0;transform:translateY(-20px) scale(.95) rotate(var(--rot,0deg))}
-        }
-
-        .hx-surface{
-          container-type:inline-size;
-          color:var(--foreground);
-          border-color:color-mix(in srgb,var(--foreground) 14%,transparent);
-          background:color-mix(in srgb,var(--foreground) 4%,var(--background,#fff));
-          box-shadow:0 18px 40px -18px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.06);
-        }
-
-        @media (prefers-reduced-motion:reduce){
-          .hx-letter,.hx-rise{opacity:1!important;animation:none!important;transform:none!important}
-          .hx-slot{opacity:.92!important;animation:none!important}
+        @media (prefers-reduced-motion: reduce){
+          .hx-letter,.hx-rise,.hx-fadein{ opacity:1!important; animation:none!important; transform:none!important; }
         }
       `}</style>
-
-      {/* ================= BACKGROUND ================= */}
-
 
       {/* Desktop social sidebar: absolute, so it does not affect the layout */}
       <aside className="absolute right-4 top-1/2 z-20 hidden -translate-y-1/2 flex-col gap-4 lg:flex xl:right-8">
@@ -1068,35 +330,61 @@ export default function Hero() {
       </aside>
 
       {/* ================= CONTENT ================= */}
-      <div className="hx-root relative z-10 mx-auto flex min-h-svh max-w-[1800px] flex-col px-5 pb-8 pt-28 sm:px-8">
-        {/* ---------- THE WORD + PROJECT CARDS (cards stay in this area only) ---------- */}
-        <div className="relative flex min-h-88 flex-1 items-center justify-center py-8 sm:min-h-104 lg:min-h-112">
-          <ProjectCards />
+      <div className="hx-root relative z-10 mx-auto flex min-h-svh max-w-[1800px] flex-col items-center px-5 pb-8 pt-24 sm:px-8">
+        {/* ---------- PHOTO STAGE ---------- */}
+        <div className="hx-stage">
+          {/* Layers 1-3: photo, cutout (colour window), edge fades */}
+          <div className="hx-fill hx-fadein">
+            {/* 1. hero-photo (full back) */}
+            <img
+              src={PHOTO_SRC}
+              alt="Khaled Ammar"
+              draggable={false}
+              className="hx-img hx-gray"
+            />
 
-          <div
-            ref={stageRef}
-            aria-hidden
-            className="hx-word relative z-10 w-fit select-none"
-          >
-            {/* Outline layer */}
+            {/* 2. hero-cutout (under the word) */}
+            <img
+              aria-hidden
+              src={CUTOUT_SRC}
+              alt=""
+              draggable={false}
+              className="hx-img"
+            />
+            <i aria-hidden className="hx-outline" />
+
+            {/* Edge fades (blend the photo into the background colour) */}
+            <i className="hx-fade hx-fade-t" />
+            <i className="hx-fade hx-fade-b" />
+            <i className="hx-fade hx-fade-l" />
+            <i className="hx-fade hx-fade-r" />
+          </div>
+
+          {/* 4. PORTFOLIO (above photo + cutout) */}
+          <div ref={wordRef} aria-hidden className={`hx-word ${wix.className}`}>
+            {/* Base layer */}
             <div className="hx-base">
               <Letters />
             </div>
 
             {/* Gold layer, revealed only under the spotlight */}
-            <div className="hx-lit pointer-events-none absolute inset-0">
+            <div className="hx-lit">
               <Letters />
             </div>
           </div>
+
+          {/* 5. hero-cutout2 (in front of the word) */}
+          <img
+            aria-hidden
+            src={CUTOUT2_SRC}
+            alt=""
+            draggable={false}
+            className="hx-img hx-fadein"
+          />
         </div>
 
         {/* ---------- NAME, ROLE, ACTIONS ---------- */}
-        <div
-          className="hx-rise grid gap-8 border-t pt-8 lg:grid-cols-[1fr_auto] lg:items-end"
-          style={{
-            borderColor: "color-mix(in srgb, var(--foreground) 14%, transparent)",
-          }}
-        >
+        <div className="hx-info hx-rise relative z-20 grid w-full gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
           <div className="text-center lg:text-left">
             <p className="text-base sm:text-lg" style={{ color: MUTED }}>
               Hello, I&apos;m

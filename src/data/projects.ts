@@ -20,7 +20,14 @@ export type Project = {
 
   github?: string;
   figma?: string;
+
+  featured?: boolean;   // show on the skills page (first 3 are used)
+  stat?: string;        // the big number on the skills page row
+  statLabel?: string;
 };
+
+// hides the "Coming Soon" placeholders from the skills page
+export const isPublished = (p: Project) => p.category !== "Coming Soon";
 
 export const projects: Project[] = [
   {
@@ -65,6 +72,11 @@ export const projects: Project[] = [
 
     github: "https://github.com/yourusername/natureverse",
     figma: "https://www.figma.com/design/your-file",
+
+    featured: true,
+    stat: "NPK",
+    statLabel: "soil data in, crop recommendations out",
+
   },
 
   {
@@ -99,32 +111,47 @@ export const projects: Project[] = [
       "Cross-fitted EACF reached 0.4628 mAP@0.5:0.95, above the best single model (0.4350). Confidence-weighted voting remained stronger (0.4841), so the advantage over simple voting still needs confirmation on an independent validation set.", 
     
     github: "https://github.com/yourusername/natureverse",
+    
+    featured: true,
+    stat: "0.4628",
+    statLabel: "mAP@0.5:0.95, above the best single model (0.4350)",
   },
 
   {
     id: 3,
     title: "LAW-BUDS",
-    category: "Coming Soon",
-    image: "/motion/ComingSoonCard2.gif",
+    category: "Productivity App", // TODO: Mobile App, Web App, etc.
+    image: "/motion/ComingSoonCard2.gif", // TODO: swap for a real cover image
 
+    overview:
+      "Buddy is a time-tracking app that helps people see where their hours go and plan their day around it.",
 
-    overview: "Coming Soon",
+    problem: [
+      "People lose track of time across tasks and only notice at the end of the day",
+      "Most trackers need too much manual input, so people stop using them",
+      "Plain lists of hours are hard to read at a glance",
+    ],
 
-    problem: ["Coming Soon"],
-
-    solution: ["Coming Soon"],
+    solution: [
+      "Designed a quick start-and-stop flow so tracking takes one tap",
+      "Grouped tracked time by task so the day reads at a glance",
+      "Built a simple summary view that shows where the time went",
+    ],
 
     info: {
-      client: "Coming Soon",
-      duration: "Coming Soon",
-      role: "Coming Soon",
+      client: "Personal Project", // TODO
+      duration: "2026",           // TODO
+      role: "UI/UX Design & Development", // TODO
     },
 
-    technologies: ["Coming Soon"],
+    technologies: ["Figma", "React", "Next.js", "Tailwind CSS"], // TODO: what you actually used
 
-    impact: "Coming Soon",
+    impact:
+      "A working prototype of a one-tap time tracker.", // TODO: add a real result when you have one
 
-
+    featured: true,
+    stat: "Buddy",
+    statLabel: "Keep track of your time",
   },
 
   {

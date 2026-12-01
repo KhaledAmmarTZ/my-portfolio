@@ -1,399 +1,502 @@
 "use client";
 
-import Navbar from "@/components/Navbar";
+import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import {
-  ArrowRight,
-  Code2,
-  
-  Layers3,
-  Lightbulb,
-  Palette,
-  Sparkles,
-} from "lucide-react";
+import { useRef } from "react";
+import { motion, useReducedMotion, useScroll } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
+import { Instrument_Serif } from "next/font/google";
+import Navbar from "@/components/Navbar";
 
-const highlights = [
+const display = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal"],
+});
+
+const themeCss = `
+.about-theme {
+  color-scheme: light dark;
+  --bg: #F6F6F3;
+  --fg: #111115;
+  --fg-1: rgba(17, 17, 21, 0.9);
+  --fg-2: rgba(17, 17, 21, 0.75);
+  --fg-3: rgba(17, 17, 21, 0.66);
+  --fg-4: rgba(17, 17, 21, 0.6);
+  --line: rgba(17, 17, 21, 0.12);
+  --line-strong: rgba(17, 17, 21, 0.22);
+  --surface: rgba(17, 17, 21, 0.03);
+  --surface-2: rgba(17, 17, 21, 0.05);
+  --accent: #7F6200;
+  --accent-fill: #B8921A;
+  --accent-line: rgba(184, 146, 26, 0.8);
+}
+@media (prefers-color-scheme: dark) {
+  .about-theme {
+    --bg: #0B0B0F;
+    --fg: #FFFFFF;
+    --fg-1: rgba(255, 255, 255, 0.85);
+    --fg-2: rgba(255, 255, 255, 0.65);
+    --fg-3: rgba(255, 255, 255, 0.55);
+    --fg-4: rgba(255, 255, 255, 0.5);
+    --line: rgba(255, 255, 255, 0.1);
+    --line-strong: rgba(255, 255, 255, 0.18);
+    --surface: rgba(255, 255, 255, 0.015);
+    --surface-2: rgba(255, 255, 255, 0.05);
+    --accent: #D4AF37;
+    --accent-fill: #D4AF37;
+    --accent-line: rgba(212, 175, 55, 0.7);
+  }
+}
+`;
+
+const focusRing =
+  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]";
+
+const facts = [
+  { label: "Based in", value: "Chattogram, Bangladesh" },
   {
-    number: "01",
-    title: "UI/UX Design",
-    description:
-      "Designing clean, intuitive interfaces with a strong focus on usability, visual hierarchy, and user experience.",
-    icon: Palette,
+    label: "Studied",
+    value: "BSc in Computer Science and Engineering, Premier University Chittagong (2022–2026)",
+  },
+  { label: "Experience", value: "UI/UX Designer Intern, NexGenix Ltd." },
+  { label: "Languages", value: "Bangla, English, Hindi" },
+];
+
+const numbers = [
+  { value: "6", label: "web and mobile apps designed in Figma during my internship" },
+  { value: "70+", label: "mockups across mobile, tablet, laptop and desktop sizes" },
+  { value: "20+", label: "screens designed for the Aspire Internship Program website" },
+];
+
+const work = [
+  {
+    date: "Jul – Sep 2026",
+    kind: "Project",
+    title: "NatureVerse",
+    role: "Lead UI/UX Designer and AI Model Designer",
+    points: [
+      "Designed a mobile app for novice farmers that recommends crops from soil parameters such as N, P, K and pH.",
+      "Designed the user flows and interfaces for AI features like crop disease detection and other farming assistance tools.",
+      "Co-created datasets with a teammate and helped train the machine learning models behind those features.",
+    ],
   },
   {
-    number: "02",
-    title: "Frontend Development",
-    description:
-      "Turning designs into responsive, interactive, and maintainable web experiences using modern frontend technologies.",
-    icon: Code2,
+    date: "Nov 2025 – Feb 2026",
+    kind: "Internship",
+    title: "UI/UX Designer Intern",
+    role: "NexGenix Ltd., IT Business Incubator, CUET",
+    points: [
+      "Designed 6 web and mobile applications in Figma, from wireframes to interactive prototypes.",
+      "Created 70+ mockups for four screen sizes so each product feels consistent on every device.",
+      "Ran user research and A/B tests to validate design decisions and find usability problems.",
+      "Worked with developers to turn designs into MVP implementations.",
+    ],
   },
   {
-    number: "03",
-    title: "Design Systems",
-    description:
-      "Creating consistent visual systems, reusable components, and scalable interfaces across digital products.",
-    icon: Layers3,
+    date: "Dec 2025 – Jan 2026",
+    kind: "Project",
+    title: "Aspire Internship Program website",
+    role: "Lead UI/UX Designer",
+    link: {
+      href: "https://aspireinternship.thenexgenix.com/",
+      label: "Visit the website",
+    },
+    points: [
+      "Designed 20+ screens with a modern, interactive and user-centered interface.",
+      "Defined the user flows, layouts and interactive prototypes, and kept the visual and usability direction consistent.",
+    ],
   },
 ];
 
-const principles = [
+const tools = [
   {
-    title: "User First",
-    description:
-      "Every design decision should make the product easier and more meaningful to use.",
-    icon: Lightbulb,
+    group: "UI/UX design",
+    items: [
+      "Figma",
+      "Wireframing",
+      "Prototyping",
+      "User research",
+      "Usability testing",
+      "Design systems",
+    ],
   },
   {
-    title: "Simple by Design",
-    description:
-      "I believe good design removes unnecessary complexity instead of adding more decoration.",
-    icon: Sparkles,
+    group: "Motion",
+    items: ["Figma Motion", "Micro-interactions", "Animated prototypes", "Smart Animate"],
   },
   {
-    title: "Design Meets Code",
-    description:
-      "Understanding development helps me create designs that are both visually strong and technically practical.",
-    icon: Code2,
+    group: "Frontend",
+    items: ["React", "Tailwind CSS", "Responsive design", "Git and GitHub", "VS Code"],
   },
+  {
+    group: "AI tools",
+    items: ["Claude", "ChatGPT", "Gemini", "AI-assisted coding"],
+  },
+  { group: "Video (beginner)", items: ["DaVinci Resolve"] },
+];
+
+const certifications = [
+  {
+    title: "User Experience (UX Design)",
+    meta: "EDGE Project, Bangladesh Computer Council (BCC), ICT Division, 2025",
+  },
+  {
+    title: "Aspire Internship Program",
+    meta: "PDA, held at IT Business Incubator (ITBI), CUET, 2026",
+  },
+];
+
+const languages = [
+  { name: "Bangla", level: "Native" },
+  { name: "English", level: "Intermediate" },
+  { name: "Hindi", level: "Conversational" },
+];
+
+const links = [
+  { label: "Email", href: "mailto:khaledammartz@gmail.com" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/khaled-ammar-a66a94340" },
+  { label: "GitHub", href: "https://github.com/KhaledAmmarTZ" },
 ];
 
 export default function AboutPage() {
+  const reduce = useReducedMotion();
+  const timelineRef = useRef<HTMLOListElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: timelineRef,
+    offset: ["start 70%", "end 60%"],
+  });
+
+  const handles = [
+    "left-0 top-0 -translate-x-1/2 -translate-y-1/2",
+    "right-0 top-0 translate-x-1/2 -translate-y-1/2",
+    "bottom-0 left-0 -translate-x-1/2 translate-y-1/2",
+    "bottom-0 right-0 translate-x-1/2 translate-y-1/2",
+  ];
+
   return (
-    <main className="min-h-screen overflow-hidden bg-[#0B0B0F] text-white">
+    <main className="about-theme min-h-screen overflow-x-hidden bg-[var(--bg)] text-[var(--fg)]">
+      <style>{themeCss}</style>
       <Navbar />
-      {/* HERO */}
-      <section className="relative">
-        {/* Background glow */}
-        <div className="pointer-events-none absolute left-1/2 top-0 h-125 w-125 -translate-x-1/2 rounded-full bg-[#D4AF37]/6 blur-[120px]" />
 
-        <div className="relative mx-auto max-w-7xl px-4 pb-20 pt-28 sm:px-6 sm:pb-24 sm:pt-32 lg:px-8 lg:pb-32 lg:pt-40">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-            className="mx-auto max-w-4xl text-center"
+      {/* HERO: the headline sits inside a design-tool selection frame */}
+      <section className="mx-auto max-w-6xl px-5 pb-20 pt-32 sm:px-8 sm:pt-40 lg:pb-28">
+        <div className="relative w-fit max-w-full px-5 py-6 sm:px-8 sm:py-9">
+          <motion.span
+            aria-hidden
+            className="pointer-events-none absolute inset-0 border border-[#4DA3FF]"
+            initial={reduce ? false : { clipPath: "inset(0% 100% 100% 0%)" }}
+            animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
+            transition={{ duration: 1, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+          />
+
+          <motion.span
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            initial={reduce ? false : { opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.4, delay: 1.1 }}
           >
-            <div className="mb-6 flex items-center justify-center gap-3">
-              <span className="h-px w-8 bg-[#D4AF37] sm:w-10" />
+            {handles.map((pos) => (
+              <span
+                key={pos}
+                className={`absolute h-2.5 w-2.5 border border-[#4DA3FF] bg-[var(--bg)] ${pos}`}
+              />
+            ))}
+            <span className="absolute left-1/2 top-full mt-3 -translate-x-1/2 whitespace-nowrap rounded bg-[#4DA3FF] px-2 py-1 text-xs font-medium text-[#06121F]">
+              Khaled Ammar, UI/UX Designer
+            </span>
+          </motion.span>
 
-              <span className="text-xs uppercase tracking-[0.25em] text-[#D4AF37] sm:text-sm sm:tracking-[0.3em]">
-                About Me
-              </span>
-
-              <span className="h-px w-8 bg-[#D4AF37] sm:w-10" />
-            </div>
-
-            <h1 className="text-4xl font-medium leading-tight tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
-              Designing ideas into
-              <span className="block text-[#D4AF37]">
-                meaningful experiences.
-              </span>
-            </h1>
-
-            <p className="mx-auto mt-6 max-w-2xl text-sm leading-7 text-white/55 sm:text-base sm:leading-8">
-              I&apos;m a UI/UX designer and frontend developer who enjoys
-              combining thoughtful design with modern technology to create
-              useful digital experiences.
-            </p>
-          </motion.div>
+          <h1
+            className={`${display.className} max-w-4xl text-[clamp(2.75rem,8vw,6.5rem)] leading-[0.98] tracking-tight`}
+          >
+            Clear interfaces, designed to be built.
+          </h1>
         </div>
+
+        <p className="mt-16 max-w-xl text-base leading-8 text-[var(--fg-2)] sm:text-lg">
+          I&apos;m a UI/UX designer and Computer Science graduate who works in Figma
+          and ships with React and Tailwind CSS. I care about products that are
+          simple to use and realistic to build.
+        </p>
+
+        <dl className="mt-16 grid gap-x-8 gap-y-8 border-t border-[var(--line)] pt-8 sm:grid-cols-2 lg:grid-cols-4">
+          {facts.map((fact) => (
+            <div key={fact.label}>
+              <dt className="text-sm text-[var(--fg-4)]">{fact.label}</dt>
+              <dd className="mt-2 text-sm leading-6 text-[var(--fg-1)]">{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
-      {/* INTRODUCTION */}
-      <section className="border-y border-white/8">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 lg:grid-cols-[0.85fr_1.15fr]">
-          {/* Left */}
-          <motion.div
-            initial={{ opacity: 0, x: -25 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.7 }}
-            className="border-b border-white/8 p-6 sm:p-10 lg:border-b-0 lg:border-r lg:p-14 xl:p-20"
-          >
-            <p className="text-xs uppercase tracking-[0.25em] text-[#D4AF37]">
-              Who I Am
-            </p>
+      {/* STORY */}
+      <section className="border-t border-[var(--line)]">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20 lg:py-28">
+          <div className="lg:sticky lg:top-28 lg:self-start">
 
-            <h2 className="mt-5 text-3xl font-medium leading-tight sm:text-4xl">
-              More than just
-              <span className="block text-white/45">
-                pixels and code.
-              </span>
-            </h2>
-          </motion.div>
+            {/* Portrait: artboard-style label plus an offset gold outline */}
+            <figure className="group mt-10 max-w-xs pb-3 pr-3 sm:max-w-sm">
 
-          {/* Right */}
-          <motion.div
-            initial={{ opacity: 0, x: 25 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.7 }}
-            className="p-6 sm:p-10 lg:p-14 xl:p-20"
-          >
-            <p className="text-base leading-8 text-white/65 sm:text-lg">
-              I&apos;m passionate about creating digital products that feel
-              simple, purposeful, and enjoyable to use. My work sits between
-              design and development, allowing me to think about both how a
-              product looks and how it actually works.
-            </p>
-
-            <p className="mt-6 text-base leading-8 text-white/65 sm:text-lg">
-              From wireframes and prototypes to responsive interfaces and
-              frontend implementation, I enjoy being involved throughout the
-              process. I&apos;m constantly learning, experimenting, and
-              improving my approach to digital product design.
-            </p>
-
-            <div className="mt-8">
-              <Link
-                href="/projects"
-                className="group inline-flex items-center gap-3 text-sm font-medium text-[#D4AF37]"
-              >
-                Explore my work
-
-                <ArrowRight
-                  size={17}
-                  className="transition-transform duration-300 group-hover:translate-x-1"
+              <div className="relative">
+                <span
+                  aria-hidden
+                  className="absolute inset-0 translate-x-3 translate-y-3 rounded-md border border-[var(--accent-line)] transition-transform duration-300 group-hover:translate-x-1.5 group-hover:translate-y-1.5"
                 />
-              </Link>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* HIGHLIGHTS */}
-      <section>
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8 lg:py-32">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="mb-12 max-w-2xl sm:mb-16"
-          >
-            <div className="flex items-center gap-3">
-              <span className="h-px w-10 bg-[#D4AF37]" />
-
-              <span className="text-xs uppercase tracking-[0.25em] text-[#D4AF37]">
-                What I Do
-              </span>
-            </div>
-
-            <h2 className="mt-5 text-3xl font-medium sm:text-4xl md:text-5xl">
-              Where design meets
-              <span className="text-white/40"> technology.</span>
-            </h2>
-          </motion.div>
-
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            {highlights.map((item, index) => {
-              const Icon = item.icon;
-
-              return (
-                <motion.div
-                  key={item.number}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{
-                    duration: 0.6,
-                    delay: index * 0.1,
-                  }}
-                  className="group relative rounded-[14px] border border-white/10 bg-white/2.5 p-6 transition-all duration-300 hover:border-[#D4AF37]/40 hover:bg-white/4 sm:p-8"
-                >
-                  <div className="flex items-start justify-between">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-[#D4AF37]/20 bg-[#D4AF37]/5">
-                      <Icon size={20} className="text-[#D4AF37]" />
-                    </div>
-
-                    <span className="text-xs tracking-widest text-white/20">
-                      {item.number}
-                    </span>
-                  </div>
-
-                  <h3 className="mt-8 text-xl font-medium">
-                    {item.title}
-                  </h3>
-
-                  <p className="mt-3 text-sm leading-7 text-white/50">
-                    {item.description}
-                  </p>
-
-                  <div className="mt-8 h-px w-0 bg-[#D4AF37] transition-all duration-500 group-hover:w-full" />
-                </motion.div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* APPROACH */}
-      <section className="border-y border-white/8 bg-white/1.5">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8 lg:py-32">
-          <div className="grid grid-cols-1 gap-14 lg:grid-cols-[0.75fr_1.25fr] lg:gap-20">
-            {/* Heading */}
-            <motion.div
-              initial={{ opacity: 0, x: -25 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7 }}
-            >
-              <div className="flex items-center gap-3">
-                <span className="h-px w-10 bg-[#D4AF37]" />
-
-                <span className="text-xs uppercase tracking-[0.25em] text-[#D4AF37]">
-                  My Approach
-                </span>
-              </div>
-
-              <h2 className="mt-5 text-3xl font-medium leading-tight sm:text-4xl md:text-5xl">
-                Thoughtful design,
-                <span className="block text-white/40">
-                  practical solutions.
-                </span>
-              </h2>
-
-              <p className="mt-6 max-w-md text-sm leading-7 text-white/45">
-                I try to keep every project focused on the actual problem
-                rather than adding complexity for the sake of visual
-                decoration.
-              </p>
-            </motion.div>
-
-            {/* Principles */}
-            <div className="space-y-0">
-              {principles.map((item, index) => {
-                const Icon = item.icon;
-
-                return (
-                  <motion.div
-                    key={item.title}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{
-                      duration: 0.6,
-                      delay: index * 0.1,
-                    }}
-                    className="group flex gap-5 border-b border-white/10 py-7 first:pt-0 last:border-b-0"
-                  >
-                    <div className="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 transition-colors duration-300 group-hover:border-[#D4AF37]/40">
-                      <Icon
-                        size={17}
-                        className="text-white/45 transition-colors duration-300 group-hover:text-[#D4AF37]"
-                      />
-                    </div>
-
-                    <div>
-                      <h3 className="text-lg font-medium">
-                        {item.title}
-                      </h3>
-
-                      <p className="mt-2 max-w-xl text-sm leading-7 text-white/45">
-                        {item.description}
-                      </p>
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* DESIGN + CODE */}
-      <section>
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8 lg:py-32">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.98 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
-            className="relative overflow-hidden rounded-2xl border border-[#D4AF37]/20 bg-[#D4AF37]/3 p-7 sm:p-10 md:p-14 lg:p-16"
-          >
-            {/* Decorative elements */}
-            <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#D4AF37]/8 blur-[90px]" />
-
-            <div className="relative grid grid-cols-1 items-center gap-10 md:grid-cols-[1fr_auto]">
-              <div>
-                <p className="text-xs uppercase tracking-[0.25em] text-[#D4AF37]">
-                  Design + Development
-                </p>
-
-                <h2 className="mt-4 max-w-2xl text-3xl font-medium leading-tight sm:text-4xl md:text-5xl">
-                  I don&apos;t just design the interface.
-                  <span className="text-white/40">
-                    {" "}
-                    I understand how to build it.
-                  </span>
-                </h2>
-
-                <p className="mt-5 max-w-2xl text-sm leading-7 text-white/50 sm:text-base">
-                  Working across both design and development helps me create
-                  interfaces that are visually consistent, responsive, and
-                  realistic to implement.
-                </p>
-              </div>
-
-              <div className="flex items-center gap-3">
-                
-
-                <div className="h-px w-7 bg-[#D4AF37]/50" />
-
-                <div className="flex h-14 w-14 items-center justify-center rounded-xl border border-white/10 bg-black/20">
-                  <Code2 size={23} className="text-white/70" />
+                <div className="relative aspect-[4/5] overflow-hidden rounded-md border border-[var(--line)] bg-[var(--surface-2)]">
+                  <Image
+                    src="/images/COVER_1.png"
+                    alt="Portrait of Khaled Ammar"
+                    fill
+                    sizes="(min-width: 1024px) 24rem, 80vw"
+                    className="object-cover object-top"
+                  />
                 </div>
               </div>
-            </div>
-          </motion.div>
+            </figure>
+          </div>
+
+          <div className="max-w-2xl space-y-6 text-base leading-8 text-[var(--fg-2)] sm:text-lg">
+            <p>
+              I studied Computer Science and Engineering at Premier University
+              Chittagong. My thesis was on automated fault detection in algorithm
+              flowcharts, so I&apos;m used to thinking in systems. I bring that to
+              interfaces: clear flows, consistent components and no surprises.
+            </p>
+            <p>
+              During my internship at NexGenix Ltd. I designed six web and mobile
+              apps, ran user research and A/B tests, and worked with developers to
+              get designs into MVPs. I also led the design of the Aspire Internship
+              Program website and of NatureVerse, a mobile app that helps new
+              farmers choose crops.
+            </p>
+            <p>
+              I build front ends with React and Tailwind CSS, using Claude,
+              ChatGPT and Gemini to move faster, so what I hand over is something
+              I know can be built. Beyond design, I&apos;m learning motion graphics
+              and video editing with Figma Motion and DaVinci Resolve.
+            </p>
+          </div>
+        </div>
+
+        <div className="mx-auto max-w-6xl px-5 pb-20 sm:px-8 lg:pb-28">
+          <ul className="grid border-t border-[var(--line)] md:grid-cols-3">
+            {numbers.map((item, i) => (
+              <li
+                key={item.value}
+                className={`py-8 md:px-8 md:py-10 ${
+                  i === 0 ? "md:pl-0" : "md:border-l md:border-[var(--line)]"
+                } ${i < numbers.length - 1 ? "border-b border-[var(--line)] md:border-b-0" : ""}`}
+              >
+                <p className={`${display.className} text-6xl text-[var(--accent)]`}>
+                  {item.value}
+                </p>
+                <p className="mt-3 max-w-[16rem] text-sm leading-6 text-[var(--fg-3)]">
+                  {item.label}
+                </p>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="border-t border-white/8">
-        <div className="mx-auto max-w-7xl px-4 py-20 text-center sm:px-6 sm:py-24 lg:px-8 lg:py-28">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
+      {/* WORK TIMELINE */}
+      <section className="border-t border-[var(--line)] bg-[var(--surface)]">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20 lg:py-28">
+          <h2
+            className={`${display.className} text-4xl leading-tight sm:text-5xl lg:sticky lg:top-28 lg:self-start`}
           >
-            <p className="text-xs uppercase tracking-[0.25em] text-[#D4AF37]">
-              Let&apos;s Connect
-            </p>
+            Recent work and experience.
+          </h2>
 
-            <h2 className="mx-auto mt-5 max-w-3xl text-3xl font-medium leading-tight sm:text-4xl md:text-5xl">
-              Have an idea worth
-              <span className="text-[#D4AF37]"> building?</span>
-            </h2>
+          <ol ref={timelineRef} className="relative space-y-14 pl-8">
+            <span
+              aria-hidden
+              className="absolute bottom-0 left-0 top-0 w-px bg-[var(--line)]"
+            />
+            <motion.span
+              aria-hidden
+              className="absolute bottom-0 left-0 top-0 w-px origin-top bg-[var(--accent-fill)]"
+              style={{ scaleY: reduce ? 1 : scrollYProgress }}
+            />
 
-            <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-white/45 sm:text-base">
-              Explore my work or get in touch if you&apos;d like to discuss a
-              project, collaboration, or opportunity.
-            </p>
-
-            <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Link
-                href="/projects"
-                className="group inline-flex w-full items-center justify-center gap-3 rounded-[10px] bg-[#D4AF37] px-6 py-3 text-sm font-medium text-black transition-all duration-300 hover:bg-[#E1BF55] sm:w-auto"
-              >
-                View Projects
-
-                <ArrowRight
-                  size={17}
-                  className="transition-transform duration-300 group-hover:translate-x-1"
+            {work.map((item) => (
+              <li key={item.title} className="relative">
+                <span
+                  aria-hidden
+                  className="absolute -left-9 top-2.5 h-[9px] w-[9px] rounded-full border border-[var(--accent-fill)] bg-[var(--bg)]"
                 />
-              </Link>
 
-              <Link
-                href="/contact"
-                className="inline-flex w-full items-center justify-center rounded-[10px] border border-white/10 px-6 py-3 text-sm font-medium text-white/75 transition-all duration-300 hover:border-[#D4AF37]/50 hover:text-white sm:w-auto"
+                <p className="text-sm text-[var(--fg-4)]">
+                  {item.date}
+                  <span className="ml-3 rounded-full border border-[var(--line)] px-2.5 py-0.5 text-xs text-[var(--fg-3)]">
+                    {item.kind}
+                  </span>
+                </p>
+
+                <h3 className={`${display.className} mt-3 text-3xl sm:text-4xl`}>
+                  {item.title}
+                </h3>
+                <p className="mt-2 text-sm text-[var(--accent)]">{item.role}</p>
+
+                <ul className="mt-5 space-y-3 text-sm leading-7 text-[var(--fg-2)] sm:text-base">
+                  {item.points.map((point) => (
+                    <li
+                      key={point}
+                      className="relative pl-5 before:absolute before:left-0 before:top-3.5 before:h-px before:w-2.5 before:bg-[var(--accent-line)]"
+                    >
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+
+                {item.link && (
+                  <a
+                    href={item.link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`group mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--fg-1)] underline decoration-[var(--line-strong)] underline-offset-4 transition-colors hover:text-[var(--accent)] hover:decoration-[var(--accent)] ${focusRing}`}
+                  >
+                    {item.link.label}
+                    <ArrowUpRight
+                      size={15}
+                      className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    />
+                  </a>
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* TOOLS */}
+      <section className="border-t border-[var(--line)]">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20 lg:py-28">
+          <h2
+            className={`${display.className} text-4xl leading-tight sm:text-5xl lg:sticky lg:top-28 lg:self-start`}
+          >
+            Tools I work with.
+          </h2>
+
+          <div>
+            {tools.map((row) => (
+              <div
+                key={row.group}
+                className="grid gap-3 border-t border-[var(--line)] py-6 first:border-t-0 first:pt-0 sm:grid-cols-[9rem_1fr] sm:gap-6"
               >
-                Contact Me
-              </Link>
-            </div>
-          </motion.div>
+                <h3 className="text-sm text-[var(--fg-4)]">{row.group}</h3>
+                <ul className="flex flex-wrap gap-2">
+                  {row.items.map((item) => (
+                    <li
+                      key={item}
+                      className="rounded-full border border-[var(--line)] px-3.5 py-1.5 text-sm text-[var(--fg-1)]"
+                    >
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* EDUCATION, CERTIFICATIONS, LANGUAGES */}
+      <section className="border-t border-[var(--line)] bg-[var(--surface)]">
+        <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 sm:px-8 md:grid-cols-3 lg:py-24">
+          <div>
+            <h2 className="text-lg font-medium">Education</h2>
+            <p className="mt-5 text-sm leading-6 text-[var(--fg-1)]">
+              BSc in Computer Science and Engineering
+            </p>
+            <p className="mt-1 text-sm leading-6 text-[var(--fg-4)]">
+              Premier University Chittagong, 2022–2026
+            </p>
+            <p className="mt-1 text-sm leading-6 text-[var(--fg-4)]">CGPA 3.46 / 4.00</p>
+            <p className="mt-4 text-sm leading-6 text-[var(--fg-4)]">
+              Thesis: Automated Fault Detection and Localization in Algorithm
+              Flowchart.
+            </p>
+          </div>
+
+          <div>
+            <h2 className="text-lg font-medium">Certifications</h2>
+            <ul className="mt-5 space-y-5">
+              {certifications.map((cert) => (
+                <li key={cert.title}>
+                  <p className="text-sm leading-6 text-[var(--fg-1)]">{cert.title}</p>
+                  <p className="mt-1 text-sm leading-6 text-[var(--fg-4)]">{cert.meta}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h2 className="text-lg font-medium">Languages</h2>
+            <ul className="mt-5 space-y-3">
+              {languages.map((lang) => (
+                <li
+                  key={lang.name}
+                  className="flex items-baseline justify-between gap-4 border-b border-[var(--line)] pb-3 text-sm last:border-b-0"
+                >
+                  <span className="text-[var(--fg-1)]">{lang.name}</span>
+                  <span className="text-[var(--fg-4)]">{lang.level}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* CONTACT */}
+      <section className="border-t border-[var(--line)]">
+        <div className="mx-auto max-w-6xl px-5 py-24 sm:px-8 lg:py-32">
+          <h2
+            className={`${display.className} max-w-3xl text-5xl leading-[1.02] sm:text-6xl lg:text-7xl`}
+          >
+            Have something worth building?
+          </h2>
+
+          <p className="mt-6 max-w-xl text-base leading-8 text-[var(--fg-2)]">
+            See what I&apos;ve made, or get in touch about a project,
+            collaboration or role.
+          </p>
+
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+            <Link
+              href="/projects"
+              className={`inline-flex items-center justify-center rounded-[10px] bg-[#D4AF37] px-6 py-3 text-sm font-medium text-black transition-colors hover:bg-[#E1BF55] ${focusRing}`}
+            >
+              View projects
+            </Link>
+            <Link
+              href="/contact"
+              className={`inline-flex items-center justify-center rounded-[10px] border border-[var(--line-strong)] px-6 py-3 text-sm font-medium text-[var(--fg-1)] transition-colors hover:border-[var(--accent)] hover:text-[var(--fg)] ${focusRing}`}
+            >
+              Contact me
+            </Link>
+          </div>
+
+          <ul className="mt-12 flex flex-wrap gap-x-8 gap-y-3 border-t border-[var(--line)] pt-6">
+            {links.map((link) => (
+              <li key={link.label}>
+                <a
+                  href={link.href}
+                  target={link.href.startsWith("http") ? "_blank" : undefined}
+                  rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                  className={`group inline-flex items-center gap-1.5 text-sm text-[var(--fg-3)] transition-colors hover:text-[var(--accent)] ${focusRing}`}
+                >
+                  {link.label}
+                  <ArrowUpRight
+                    size={14}
+                    className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
     </main>

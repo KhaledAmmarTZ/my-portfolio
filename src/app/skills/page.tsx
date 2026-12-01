@@ -1,497 +1,743 @@
 "use client";
 
-import Navbar from "@/components/Navbar";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import {
-  ArrowRight,
-  Code2,
+  AnimatePresence,
+  animate,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from "framer-motion";
+import { ArrowUpRight, Bot, Code2, GitBranch, Palette, Sparkles } from "lucide-react";
+import Navbar from "@/components/Navbar";
+import { projects, isPublished } from "@/data/projects";
 
-  GitBranch,
-  Layers3,
-  Palette,
-  Smartphone,
-  Workflow,
-} from "lucide-react";
+/* ================================================================== */
+/*  THEME  (follows the browser: light / dark)                         */
+/*  Palette: mist, ink, vermilion, pine. No purple, no glow, no dots.  */
+/* ================================================================== */
 
-const skillGroups = [
+const THEME_CSS = `
+@import url('https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Schibsted+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+
+.sk{
+  --bg:#E7EAE3; --paper:#F7F8F4; --fg:#101512; --muted:rgba(16,21,18,.72); --faint:rgba(16,21,18,.55);
+  --line:rgba(16,21,18,.22); --accent:#E8472B; --accent-text:#BF361B; --on-accent:#101512;
+  --ring:#2E6F5E;
+  background:var(--bg); color:var(--fg);
+  font-family:'Schibsted Grotesk',ui-sans-serif,system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  .sk{
+    --bg:#0F1411; --paper:#1A211C; --fg:#E7EAE3; --muted:rgba(231,234,227,.72); --faint:rgba(231,234,227,.55);
+    --line:rgba(231,234,227,.2); --accent:#FF6A45; --accent-text:#FF6A45; --on-accent:#101512;
+    --ring:#BFE3C8;
+  }
+}
+
+.sk-display{font-family:'Familjen Grotesk',ui-sans-serif,system-ui,sans-serif;letter-spacing:-0.04em;line-height:.98}
+.sk-mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.sk-fg{color:var(--fg)} .sk-muted{color:var(--muted)} .sk-faint{color:var(--faint)} .sk-accent{color:var(--accent-text)}
+.sk-bdr{border-color:var(--line)}
+.sk-line-bg{background:var(--line)}
+.sk-accent-bg{background:var(--accent)}
+.sk-paper{background:var(--paper)}
+.sk-btn{background:var(--accent);color:var(--on-accent)}
+.sk-btn:focus-visible,.sk-link:focus-visible,.sk-pill:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+
+.sk-pill{background:var(--paper);border:1.5px solid var(--fg);color:var(--fg);box-shadow:3px 3px 0 var(--fg)}
+.sk-pill[data-active="true"]{background:var(--accent);color:var(--on-accent)}
+
+/* process band is always dark */
+.sk-night{--bg:#101512;--fg:#E7EAE3;--muted:rgba(231,234,227,.72);--faint:rgba(231,234,227,.55);--line:rgba(231,234,227,.22);--accent-text:#FF6A45;
+  background:#101512;color:#E7EAE3}
+/* cta band is always vermilion */
+.sk-hot{--fg:#101512;--line:rgba(16,21,18,.35);background:#E8472B;color:#101512}
+`;
+
+/* ================================================================== */
+/*  DATA  (from the CV)                                                */
+/*  level: 1 Learning · 2 Working · 3 Strong · 4 Core                  */
+/* ================================================================== */
+
+const LEVEL_LABEL = ["", "Learning", "Working", "Strong", "Core"];
+
+const layers = [
   {
-    number: "01",
-    title: "UI/UX Design",
-    description:
-      "Designing user-centered digital experiences with clear visual hierarchy, intuitive interaction, and strong attention to detail.",
+    id: "design",
+    name: "UI/UX Design",
     icon: Palette,
+    blurb:
+      "My main craft. I take a problem from research to a clickable prototype, and test it before it goes to development.",
+    proof: "6 web and mobile apps designed in Figma during my NexGenix internship.",
     skills: [
-      "User Research",
-      "Wireframing",
-      "UI Design",
-      "Prototyping",
-      "Design Systems",
-      "Responsive Design",
-      "Interaction Design",
-      "Usability",
+      { name: "Figma", level: 4 },
+      { name: "Wireframing", level: 4 },
+      { name: "Prototyping", level: 4 },
+      { name: "Responsive layouts", level: 4 },
+      { name: "User research", level: 3 },
+      { name: "Usability testing", level: 3 },
+      { name: "Design systems", level: 3 },
     ],
   },
   {
-    number: "02",
-    title: "Frontend Development",
-    description:
-      "Building responsive and interactive interfaces from design concepts using modern frontend technologies.",
+    id: "motion",
+    name: "Motion",
+    icon: Sparkles,
+    blurb:
+      "Small movements that explain what changed on screen. I build them inside Figma so developers can see exactly what I mean.",
+    proof: "Animated prototypes with Smart Animate and micro-interactions.",
+    skills: [
+      { name: "Micro-interactions", level: 3 },
+      { name: "Smart Animate", level: 3 },
+      { name: "Animated prototypes", level: 3 },
+      { name: "Figma Motion", level: 2 },
+      { name: "DaVinci Resolve (video)", level: 1 },
+    ],
+  },
+  {
+    id: "frontend",
+    name: "Frontend",
     icon: Code2,
+    blurb:
+      "I build my own designs with AI-assisted coding, and I know enough to design things that are realistic to build.",
+    proof: "This portfolio: Next.js, Tailwind CSS and Framer Motion.",
     skills: [
-      "HTML",
-      "CSS",
-      "JavaScript",
-      "TypeScript",
-      "React",
-      "Next.js",
-      "Tailwind CSS",
-      "Responsive Development",
+      { name: "React", level: 2 },
+      { name: "Next.js", level: 2 },
+      { name: "Tailwind CSS", level: 2 },
+      { name: "Responsive development", level: 3 },
     ],
   },
   {
-    number: "03",
-    title: "Tools & Workflow",
-    description:
-      "Using modern design and development tools to move efficiently from an initial idea to a polished product.",
-    icon: Workflow,
+    id: "ai",
+    name: "AI",
+    icon: Bot,
+    blurb:
+      "AI is part of my daily workflow, and I have also worked on the AI features inside a product.",
+    proof: "Prepared datasets and helped train the models behind NatureVerse.",
     skills: [
-      "Figma",
-      "Git",
-      "GitHub",
-      "VS Code",
-      "Framer Motion",
-      "Component Design",
-      "Version Control",
-      "Design Handoff",
+      { name: "AI-assisted coding", level: 3 },
+      { name: "Claude, ChatGPT, Gemini", level: 3 },
+      { name: "Dataset preparation", level: 2 },
+      { name: "Designing AI features", level: 3 },
+    ],
+  },
+  {
+    id: "tools",
+    name: "Workflow",
+    icon: GitBranch,
+    blurb:
+      "The everyday tools that keep design and code in sync, from the first frame to the merged pull request.",
+    proof: "Worked with the NexGenix dev team to turn designs into an MVP.",
+    skills: [
+      { name: "Git & GitHub", level: 3 },
+      { name: "VS Code", level: 3 },
+      { name: "Design handoff", level: 3 },
     ],
   },
 ];
 
-const workflow = [
+const process = [
+  ["Research", "Talk to users and find the real problem."],
+  ["Wireframe", "Sketch structure and flow before any colour."],
+  ["Prototype", "Make it clickable and add motion."],
+  ["Test", "Check it with people, including A/B tests."],
+  ["Hand off", "Work with developers until it ships."],
+];
+
+const rad = (d: number) => (d * Math.PI) / 180;
+
+/* ================================================================== */
+/*  HERO: click any part of the screen to inspect it                   */
+/*  Shows the design spec and the code for that part, like a dev mode  */
+/* ================================================================== */
+
+const parts = [
   {
-    number: "01",
-    title: "Understand",
-    description:
-      "Understand the problem, users, goals, and requirements before jumping into visual design.",
+    id: "title",
+    name: "Title",
+    spec: [
+      ["Font", "Familjen Grotesk"],
+      ["Size", "24 / 600"],
+      ["Fill", "Ink"],
+    ],
+    code: `<h1 className="text-2xl font-semibold">
+  Soil report
+</h1>`,
   },
   {
-    number: "02",
-    title: "Explore",
-    description:
-      "Explore ideas through research, information architecture, sketches, and wireframes.",
+    id: "bars",
+    name: "Nutrient bars",
+    spec: [
+      ["Height", "12"],
+      ["Radius", "Full"],
+      ["Gap", "12"],
+    ],
+    code: `<Bar label="N" value={72}
+  className="h-3 rounded-full" />`,
   },
   {
-    number: "03",
-    title: "Design",
-    description:
-      "Turn the strongest ideas into a consistent and refined visual experience.",
+    id: "result",
+    name: "Result card",
+    spec: [
+      ["Fill", "Vermilion"],
+      ["Radius", "16"],
+      ["Padding", "20"],
+    ],
+    code: `<Result crop="Maize"
+  className="rounded-2xl bg-accent p-5" />`,
   },
   {
-    number: "04",
-    title: "Build",
-    description:
-      "Translate the design into a responsive and functional frontend implementation.",
+    id: "button",
+    name: "Button",
+    spec: [
+      ["Height", "44"],
+      ["Stroke", "2 Ink"],
+      ["Radius", "12"],
+    ],
+    code: `<Button variant="outline"
+  className="h-11 rounded-xl border-2">
+  Scan a leaf
+</Button>`,
   },
 ];
+
+function Handles() {
+  const h = "absolute h-2.5 w-2.5 border-2 bg-[color:var(--paper)] border-[color:var(--accent)]";
+  return (
+    <>
+      <span aria-hidden className={`${h} -left-[6px] -top-[6px]`} />
+      <span aria-hidden className={`${h} -right-[6px] -top-[6px]`} />
+      <span aria-hidden className={`${h} -bottom-[6px] -left-[6px]`} />
+      <span aria-hidden className={`${h} -bottom-[6px] -right-[6px]`} />
+    </>
+  );
+}
+
+function Inspector() {
+  const reduce = useReducedMotion();
+  const [sel, setSel] = useState(0);
+  const touched = useRef(false);
+
+  // one intro: the selection walks through the parts once, then stops
+  useEffect(() => {
+    if (reduce) return;
+    const timers = [1, 2, 3, 0].map((n, k) =>
+      setTimeout(() => {
+        if (!touched.current) setSel(n);
+      }, 1400 * (k + 1)),
+    );
+    return () => timers.forEach(clearTimeout);
+  }, [reduce]);
+
+  const pick = (i: number) => {
+    touched.current = true;
+    setSel(i);
+  };
+
+  const wrap = (i: number) =>
+    `relative block w-full text-left outline-none transition-[outline-color] ${
+      sel === i ? "outline outline-2 outline-offset-4 outline-[color:var(--accent)]" : "hover:outline hover:outline-1 hover:outline-offset-4 hover:outline-[color:var(--line)]"
+    } focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[color:var(--fg)]`;
+
+  const p = parts[sel];
+
+  return (
+    <div className="mx-auto w-full max-w-[520px]">
+      {/* the screen */}
+      <div
+        className="sk-paper flex flex-col gap-7 rounded-xl border-2 p-7 sm:p-8"
+        style={{ borderColor: "var(--fg)", boxShadow: "8px 8px 0 var(--fg)" }}
+      >
+        <button type="button" className={wrap(0)} onClick={() => pick(0)} onPointerEnter={() => pick(0)} aria-pressed={sel === 0}>
+          <span className="sk-display block text-2xl font-semibold">Soil report</span>
+          {sel === 0 && <Handles />}
+        </button>
+
+        <button type="button" className={wrap(1)} onClick={() => pick(1)} onPointerEnter={() => pick(1)} aria-pressed={sel === 1}>
+          <span className="block space-y-3">
+            {(
+              [
+                ["N", 72],
+                ["P", 38],
+                ["K", 55],
+              ] as const
+            ).map(([k, v]) => (
+              <span key={k} className="flex items-center gap-3">
+                <span className="sk-mono w-4 text-sm">{k}</span>
+                <span className="h-3 flex-1 rounded-full sk-line-bg">
+                  <span className="block h-3 rounded-full" style={{ width: `${v}%`, background: "var(--ring)" }} />
+                </span>
+                <span className="sk-mono w-9 text-right text-xs sk-muted">{v}%</span>
+              </span>
+            ))}
+          </span>
+          {sel === 1 && <Handles />}
+        </button>
+
+        <button type="button" className={wrap(2)} onClick={() => pick(2)} onPointerEnter={() => pick(2)} aria-pressed={sel === 2}>
+          <span className="sk-accent-bg block rounded-2xl p-5" style={{ color: "#101512" }}>
+            <span className="block text-sm font-medium">Best crop for this soil</span>
+            <span className="sk-display mt-1 block text-4xl font-bold">Maize</span>
+            <span className="mt-2 block text-sm">Add phosphorus before sowing.</span>
+          </span>
+          {sel === 2 && <Handles />}
+        </button>
+
+        <button type="button" className={wrap(3)} onClick={() => pick(3)} onPointerEnter={() => pick(3)} aria-pressed={sel === 3}>
+          <span className="block rounded-xl border-2 py-3 text-center text-sm font-semibold" style={{ borderColor: "var(--fg)" }}>
+            Scan a leaf
+          </span>
+          {sel === 3 && <Handles />}
+        </button>
+      </div>
+
+      {/* the inspector: design on the left, code on the right */}
+      <div
+        className="mt-6 grid overflow-hidden rounded-xl border-2 sm:grid-cols-[170px_1fr]"
+        style={{ borderColor: "var(--fg)" }}
+        aria-live="polite"
+      >
+        <div className="sk-paper p-4">
+          <p className="text-sm font-semibold">{p.name}</p>
+          <dl className="mt-3 space-y-1.5 text-xs">
+            {p.spec.map(([k, v]) => (
+              <div key={k} className="flex justify-between gap-3">
+                <dt className="sk-faint">{k}</dt>
+                <dd className="sk-mono sk-fg">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+        <pre
+          key={p.id}
+          className="sk-mono min-h-[110px] overflow-x-auto p-4 text-[11.5px] leading-6"
+          style={{ background: "#101512", color: "#BFE3C8" }}
+        >
+          {p.code}
+        </pre>
+      </div>
+
+      <p className="mt-5 text-sm sk-faint">Point at any part of the screen. The spec and the code for it appear below.</p>
+    </div>
+  );
+}
+
+/* ================================================================== */
+/*  PLANET: a complete ringed planet in SVG (bands, shading, ring      */
+/*  passing behind and in front of the sphere)                         */
+/* ================================================================== */
+
+function Planet({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 300 300" className={className} aria-hidden>
+      <defs>
+        <clipPath id="sk-sphere">
+          <circle cx="150" cy="150" r="62" />
+        </clipPath>
+        <radialGradient id="sk-shade" cx="0.3" cy="0.28" r="0.9">
+          <stop offset="0.45" stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.42" />
+        </radialGradient>
+      </defs>
+
+      <g transform="rotate(-16 150 150)">
+        {/* ring, back half */}
+        <path d="M32 150 A118 30 0 0 1 268 150" fill="none" stroke="var(--ring)" strokeWidth="12" />
+        <path d="M56 150 A94 23 0 0 1 244 150" fill="none" stroke="var(--ring)" strokeWidth="4" />
+      </g>
+
+      {/* sphere */}
+      <g clipPath="url(#sk-sphere)">
+        <rect x="80" y="80" width="140" height="140" fill="#E8472B" />
+        <rect x="80" y="112" width="140" height="14" fill="#F2A65A" />
+        <rect x="80" y="134" width="140" height="22" fill="#BF361B" />
+        <rect x="80" y="162" width="140" height="10" fill="#F2A65A" />
+        <rect x="80" y="180" width="140" height="18" fill="#C93F24" />
+        <circle cx="150" cy="150" r="62" fill="url(#sk-shade)" />
+      </g>
+      <circle cx="150" cy="150" r="62" fill="none" stroke="var(--fg)" strokeWidth="2" />
+
+      <g transform="rotate(-16 150 150)">
+        {/* ring, front half (over the sphere) */}
+        <path d="M32 150 A118 30 0 0 0 268 150" fill="none" stroke="var(--ring)" strokeWidth="12" />
+        <path d="M56 150 A94 23 0 0 0 244 150" fill="none" stroke="var(--ring)" strokeWidth="4" />
+      </g>
+    </svg>
+  );
+}
+
+/* ================================================================== */
+/*  ORBIT: skill groups as pills around the planet                     */
+/* ================================================================== */
+
+function LevelBar({ level, delay }: { level: number; delay: number }) {
+  return (
+    <div className="flex items-center gap-3" role="img" aria-label={`${LEVEL_LABEL[level]} level`}>
+      <div className="flex gap-1">
+        {[1, 2, 3, 4].map((n) => (
+          <motion.span
+            key={n}
+            initial={{ scaleX: 0 }}
+            animate={{ scaleX: 1 }}
+            transition={{ delay: delay + n * 0.04, duration: 0.3 }}
+            style={{ originX: 0, background: n <= level ? "var(--fg)" : "var(--line)" }}
+            className="h-2 w-6 sm:w-8"
+          />
+        ))}
+      </div>
+      <span className="w-16 text-xs sk-muted">{LEVEL_LABEL[level]}</span>
+    </div>
+  );
+}
+
+function OrbitItem({
+  i,
+  angle,
+  rx,
+  ry,
+  active,
+  onSelect,
+}: {
+  i: number;
+  angle: MotionValue<number>;
+  rx: number;
+  ry: number;
+  active: boolean;
+  onSelect: () => void;
+}) {
+  const layer = layers[i];
+  const Icon = layer.icon;
+  const step = 360 / layers.length;
+
+  const x = useTransform(angle, (a: number) => Math.cos(rad(a + i * step)) * rx);
+  const y = useTransform(angle, (a: number) => Math.sin(rad(a + i * step)) * ry);
+  const depth = useTransform(angle, (a: number) => (Math.sin(rad(a + i * step)) + 1) / 2);
+  const scale = useTransform(depth, (d: number) => 0.78 + 0.32 * d);
+  const zIndex = useTransform(depth, (d: number) => Math.round(d * 10) + 1);
+
+  return (
+    <div className="absolute left-1/2 top-1/2 h-0 w-0">
+      <motion.button
+        type="button"
+        onClick={onSelect}
+        data-active={active}
+        aria-pressed={active}
+        style={{ x, y, scale, zIndex }}
+        className="sk-pill absolute -ml-[62px] -mt-6 flex h-12 w-[124px] items-center justify-center gap-2 rounded-full text-xs font-semibold sm:-ml-[74px] sm:w-[148px] sm:text-sm"
+      >
+        <Icon size={15} />
+        {layer.name}
+      </motion.button>
+    </div>
+  );
+}
+
+function Galaxy() {
+  const reduce = useReducedMotion();
+  const angle = useMotionValue(90); // item at 90° sits at the front
+  const [active, setActive] = useState(0);
+  const [w, setW] = useState(1024);
+
+  useEffect(() => {
+    const f = () => setW(window.innerWidth);
+    f();
+    window.addEventListener("resize", f);
+    return () => window.removeEventListener("resize", f);
+  }, []);
+
+  const rx = Math.max(120, Math.min(330, w * 0.33));
+  const ry = rx * 0.3;
+  const step = 360 / layers.length;
+
+  const select = (i: number) => {
+    setActive(i);
+    const base = 90 - i * step;
+    const k = Math.round((angle.get() - base) / 360);
+    animate(angle, base + k * 360, {
+      duration: reduce ? 0 : 1.1,
+      ease: [0.22, 1, 0.36, 1],
+    });
+  };
+
+  const layer = layers[active];
+  const Icon = layer.icon;
+
+  return (
+    <div>
+      <div className="relative mx-auto w-full max-w-4xl" style={{ height: ry * 2 + 230 }}>
+        {/* orbit path */}
+        <div
+          aria-hidden
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 sk-bdr"
+          style={{ width: rx * 2, height: ry * 2 }}
+        />
+
+        {/* planet */}
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+          <Planet className="h-[230px] w-[230px] sm:h-[300px] sm:w-[300px]" />
+        </div>
+
+        {layers.map((l, i) => (
+          <OrbitItem
+            key={l.id}
+            i={i}
+            angle={angle}
+            rx={rx}
+            ry={ry}
+            active={i === active}
+            onSelect={() => select(i)}
+          />
+        ))}
+      </div>
+
+      {/* detail */}
+      <div
+        className="sk-paper mx-auto mt-4 max-w-4xl rounded-xl border-2 p-6 sm:p-8"
+        style={{ borderColor: "var(--fg)" }}
+      >
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={layer.id}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.22 }}
+            className="grid gap-8 md:grid-cols-[1fr_1.15fr]"
+          >
+            <div>
+              <div className="flex items-center gap-3">
+                <span className="sk-accent-bg flex h-10 w-10 items-center justify-center rounded-lg" style={{ color: "#101512" }}>
+                  <Icon size={18} />
+                </span>
+                <h3 className="sk-display text-2xl font-semibold">{layer.name}</h3>
+              </div>
+              <p className="mt-4 text-sm leading-7 sk-muted">{layer.blurb}</p>
+              <p className="mt-5 text-sm leading-6 sk-fg">{layer.proof}</p>
+            </div>
+
+            <ul className="divide-y border-y sk-bdr [&>li]:border-[color:var(--line)]">
+              {layer.skills.map((s, i) => (
+                <li
+                  key={s.name}
+                  className="flex flex-col gap-2 py-3 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <span className="text-sm">{s.name}</span>
+                  <LevelBar level={s.level} delay={i * 0.05} />
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
+
+/* ================================================================== */
+/*  PROCESS: scroll fills the line and lights each step                */
+/* ================================================================== */
+
+function Step({
+  i,
+  n,
+  title,
+  text,
+  progress,
+  reduce,
+}: {
+  i: number;
+  n: number;
+  title: string;
+  text: string;
+  progress: MotionValue<number>;
+  reduce: boolean | null;
+}) {
+  const o = useTransform(progress, [i / n - 0.1, i / n + 0.04], [0.3, 1]);
+  return (
+    <motion.li
+      style={{ opacity: reduce ? 1 : o }}
+      className="grid gap-2 py-8 md:grid-cols-[1.2fr_1fr] md:items-baseline md:gap-10"
+    >
+      <h3 className="sk-display text-5xl font-semibold sm:text-7xl">{title}</h3>
+      <p className="max-w-sm text-base leading-7 sk-muted">{text}</p>
+    </motion.li>
+  );
+}
+
+function Process() {
+  const reduce = useReducedMotion();
+  const ref = useRef<HTMLOListElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 65%", "end 55%"] });
+
+  return (
+    <div className="relative pl-8 sm:pl-12">
+      <span aria-hidden className="absolute bottom-0 left-0 top-0 w-0.5 sk-line-bg" />
+      <motion.span
+        aria-hidden
+        style={{ scaleY: reduce ? 1 : scrollYProgress, originY: 0, background: "#FF6A45" }}
+        className="absolute bottom-0 left-0 top-0 w-0.5"
+      />
+      <ol ref={ref} className="divide-y sk-bdr">
+        {process.map(([title, text], i) => (
+          <Step key={title} i={i} n={process.length} title={title} text={text} progress={scrollYProgress} reduce={reduce} />
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+/* ================================================================== */
+/*  PAGE                                                               */
+/* ================================================================== */
 
 export default function SkillsPage() {
+  const published = projects.filter(isPublished);
+  const featured = published.filter((p) => p.featured).slice(0, 3);
   return (
-    <main className="min-h-screen overflow-hidden bg-[#0B0B0F] text-white">
-    <Navbar />
-      {/* =========================================================
-          HERO
-      ========================================================= */}
-      <section className="relative">
-        <div className="pointer-events-none absolute left-1/2 top-0 h-125 w-125 -translate-x-1/2 rounded-full bg-[#D4AF37]/6 blur-[120px]" />
+    <main className="sk min-h-screen overflow-hidden">
+      <style>{THEME_CSS}</style>
+      <Navbar />
 
-        <div className="relative mx-auto max-w-7xl px-4 pb-20 pt-28 sm:px-6 sm:pb-24 sm:pt-32 lg:px-8 lg:pb-32 lg:pt-40">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-            className="mx-auto max-w-4xl text-center"
-          >
-            <div className="mb-6 flex items-center justify-center gap-3">
-              <span className="h-px w-8 bg-[#D4AF37] sm:w-10" />
-
-              <span className="text-xs uppercase tracking-[0.25em] text-[#D4AF37] sm:text-sm sm:tracking-[0.3em]">
-                Skills & Expertise
-              </span>
-
-              <span className="h-px w-8 bg-[#D4AF37] sm:w-10" />
-            </div>
-
-            <h1 className="text-4xl font-medium leading-tight tracking-tight sm:text-5xl md:text-6xl lg:text-7xl">
-              Skills that turn
-              <span className="block text-[#D4AF37]">
-                ideas into products.
-              </span>
-            </h1>
-
-            <p className="mx-auto mt-6 max-w-2xl text-sm leading-7 text-white/55 sm:text-base sm:leading-8">
-              A combination of design thinking and frontend development that
-              helps me create digital experiences from the first idea to the
-              final interface.
-            </p>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* =========================================================
-          SKILL GROUPS
-      ========================================================= */}
-      <section className="border-y border-white/8">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8 lg:py-32">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="mb-12 max-w-2xl sm:mb-16"
-          >
-            <div className="flex items-center gap-3">
-              <span className="h-px w-10 bg-[#D4AF37]" />
-
-              <span className="text-xs uppercase tracking-[0.25em] text-[#D4AF37]">
-                Expertise
-              </span>
-            </div>
-
-            <h2 className="mt-5 text-3xl font-medium sm:text-4xl md:text-5xl">
-              What I
-              <span className="text-white/40"> work with.</span>
-            </h2>
-          </motion.div>
-
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-            {skillGroups.map((group, index) => {
-              const Icon = group.icon;
-
-              return (
-                <motion.div
-                  key={group.number}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{
-                    duration: 0.6,
-                    delay: index * 0.1,
-                  }}
-                  className="group rounded-[14px] border border-white/10 bg-white/2.5 p-6 transition-all duration-300 hover:border-[#D4AF37]/40 hover:bg-white/4 sm:p-8"
-                >
-                  {/* Card header */}
-                  <div className="flex items-start justify-between">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-[10px] border border-[#D4AF37]/20 bg-[#D4AF37]/5">
-                      <Icon
-                        size={21}
-                        className="text-[#D4AF37]"
-                      />
-                    </div>
-
-                    <span className="text-xs tracking-widest text-white/20">
-                      {group.number}
-                    </span>
-                  </div>
-
-                  <h3 className="mt-8 text-xl font-medium">
-                    {group.title}
-                  </h3>
-
-                  <p className="mt-3 text-sm leading-7 text-white/50">
-                    {group.description}
-                  </p>
-
-                  {/* Skills */}
-                  <div className="mt-7 flex flex-wrap gap-2">
-                    {group.skills.map((skill) => (
-                      <span
-                        key={skill}
-                        className="rounded-full border border-white/10 bg-white/2.5 px-3 py-1.5 text-xs text-white/55 transition-colors duration-300 group-hover:border-white/15 group-hover:text-white/70"
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="mt-8 h-px w-0 bg-[#D4AF37] transition-all duration-500 group-hover:w-full" />
-                </motion.div>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================
-          TOOLKIT
-      ========================================================= */}
+      {/* HERO: split view */}
       <section>
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8 lg:py-32">
-          <div className="grid grid-cols-1 gap-12 lg:grid-cols-[0.7fr_1.3fr] lg:gap-20">
-            {/* Left */}
-            <motion.div
-              initial={{ opacity: 0, x: -25 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7 }}
-            >
-              <div className="flex items-center gap-3">
-                <span className="h-px w-10 bg-[#D4AF37]" />
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 pb-20 pt-28 sm:px-6 lg:grid-cols-[1fr_520px] lg:gap-16 lg:px-8 lg:pb-28 lg:pt-36">
+          <div>
+            <h1 className="sk-display text-6xl font-bold sm:text-8xl">
+              I design it.
+              <br />
+              I can also build it.
+            </h1>
+            <p className="mt-8 max-w-md text-lg leading-8 sk-muted">
+              I&apos;m a UI/UX designer who can also code. Every screen I design is
+              something I know how to build, and that shows in the details.
+            </p>
+          </div>
 
-                <span className="text-xs uppercase tracking-[0.25em] text-[#D4AF37]">
-                  Toolkit
-                </span>
-              </div>
+          <Inspector />
+        </div>
+      </section>
 
-              <h2 className="mt-5 text-3xl font-medium leading-tight sm:text-4xl md:text-5xl">
-                Tools I use to
-                <span className="block text-white/40">
-                  bring ideas to life.
-                </span>
-              </h2>
+      {/* SKILLS: planet */}
+      <section className="border-y-2" style={{ borderColor: "var(--fg)" }}>
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
+          <div className="max-w-xl">
+            <h2 className="sk-display text-4xl font-bold sm:text-6xl">What I use, and how well.</h2>
+            <p className="mt-5 max-w-md text-base leading-7 sk-muted">
+              Choose a group around the planet to see its skills. Each one has my own
+              rating: Learning, Working, Strong or Core. Frontend is AI-assisted, and I
+              say so.
+            </p>
+          </div>
 
-              <p className="mt-6 max-w-md text-sm leading-7 text-white/45">
-                The tools are only part of the process. I focus on using the
-                right tool for the problem and keeping the workflow simple.
-              </p>
-            </motion.div>
-
-            {/* Right */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {[
-                
-                {
-                  title: "React",
-                  subtitle: "Frontend Development",
-                  icon: Code2,
-                },
-                {
-                  title: "Next.js",
-                  subtitle: "Web Applications",
-                  icon: Layers3,
-                },
-                {
-                  title: "Git & GitHub",
-                  subtitle: "Version Control",
-                  icon: GitBranch,
-                },
-                {
-                  title: "Responsive Design",
-                  subtitle: "Multi-device Interfaces",
-                  icon: Smartphone,
-                },
-                {
-                  title: "Design Systems",
-                  subtitle: "Reusable Components",
-                  icon: Layers3,
-                },
-              ].map((tool, index) => {
-                const Icon = tool.icon;
-
-                return (
-                  <motion.div
-                    key={tool.title}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{
-                      duration: 0.5,
-                      delay: index * 0.07,
-                    }}
-                    // className="group flex items-center gap-4 rounded-xl border border-white/10 bg-white/[0.025] p-5 transition-all duration-300 hover:border-[#D4AF37]/30 hover:bg-white/[0.04]"
-                  >
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[9px] border border-white/10 bg-black/20">
-                      <Icon
-                        size={19}
-                        className="text-white/55 transition-colors duration-300 group-hover:text-[#D4AF37]"
-                      />
-                    </div>
-
-                    <div className="min-w-0">
-                      <h3 className="text-sm font-medium text-white">
-                        {tool.title}
-                      </h3>
-
-                      <p className="mt-1 text-xs text-white/40">
-                        {tool.subtitle}
-                      </p>
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </div>
+          <div className="mt-8">
+            <Galaxy />
           </div>
         </div>
       </section>
 
-      {/* =========================================================
-          WORKFLOW
-      ========================================================= */}
-      <section className="border-y border-white/8 bg-white/1.5">
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8 lg:py-32">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="mx-auto max-w-3xl text-center"
-          >
-            <div className="flex items-center justify-center gap-3">
-              <span className="h-px w-10 bg-[#D4AF37]" />
+      {/* PROJECTS: case rows */}
+      <section>
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
+          <h2 className="sk-display max-w-2xl text-4xl font-bold sm:text-6xl">
+            Selected projects, and what I did in each.
+          </h2>
 
-              <span className="text-xs uppercase tracking-[0.25em] text-[#D4AF37]">
-                My Workflow
-              </span>
-
-              <span className="h-px w-10 bg-[#D4AF37]" />
-            </div>
-
-            <h2 className="mt-5 text-3xl font-medium sm:text-4xl md:text-5xl">
-              From idea to
-              <span className="text-white/40"> interface.</span>
-            </h2>
-
-            <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-white/45 sm:text-base">
-              A simple process that keeps design decisions connected to the
-              actual problem being solved.
-            </p>
-          </motion.div>
-
-          <div className="mt-14 grid grid-cols-1 gap-0 md:grid-cols-4">
-            {workflow.map((item, index) => (
-              <motion.div
-                key={item.number}
-                initial={{ opacity: 0, y: 25 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{
-                  duration: 0.6,
-                  delay: index * 0.1,
-                }}
-                className="relative border-b border-white/10 py-7 md:border-b-0 md:border-r md:px-7 md:py-0 md:first:pl-0 md:last:border-r-0"
+          <div className="mt-14 border-t-2" style={{ borderColor: "var(--fg)" }}>
+            {featured.map((f) => (
+              <article
+                key={f.id}
+                className="grid gap-6 border-b py-10 sk-bdr md:grid-cols-[230px_1fr_1fr] md:gap-10"
               >
-                {/* Number */}
-                <span className="text-xs tracking-widest text-[#D4AF37]">
-                  {item.number}
-                </span>
+                <div>
+                  {f.stat && <p className="sk-display sk-accent text-5xl font-bold md:text-6xl">{f.stat}</p>}
+                  {f.statLabel && <p className="mt-3 max-w-[200px] text-sm leading-5 sk-muted">{f.statLabel}</p>}
+                </div>
 
-                <h3 className="mt-5 text-lg font-medium">
-                  {item.title}
-                </h3>
+                <div>
+                  <p className="text-sm sk-faint">{f.category}</p>
+                  <h3 className="sk-display mt-2 text-3xl font-semibold">
+                    <Link href={`/projects/${f.id}`} className="sk-link underline-offset-4 hover:underline">
+                      {f.title}
+                    </Link>
+                  </h3>
+                </div>
 
-                <p className="mt-3 text-sm leading-7 text-white/45">
-                  {item.description}
-                </p>
-
-                {/* Arrow between items */}
-                {index < workflow.length - 1 && (
-                  <div className="absolute -right-2.5 top-0 hidden h-full items-center md:flex">
-                    <ArrowRight
-                      size={16}
-                      className="text-[#D4AF37]/50"
-                    />
-                  </div>
-                )}
-              </motion.div>
+                <div>
+                  <p className="text-base leading-7 sk-muted">{f.overview}</p>
+                  <ul className="mt-5 flex flex-wrap gap-2">
+                    {f.technologies.map((t) => (
+                      <li key={t} className="rounded-md border px-2.5 py-1 text-xs sk-bdr sk-fg">
+                        {t}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </article>
             ))}
           </div>
+
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-4">
+            <p className="text-sm sk-muted">
+              Showing {featured.length} of {published.length} projects.
+            </p>
+            <Link
+              href="/projects"
+              className="sk-link group inline-flex items-center gap-2 rounded-lg border-2 px-5 py-3 text-sm font-semibold"
+              style={{ borderColor: "var(--fg)" }}
+            >
+              See all {published.length} projects
+              <ArrowUpRight size={16} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* =========================================================
-          DESIGN + DEVELOPMENT STATEMENT
-      ========================================================= */}
-      <section>
-        <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-24 lg:px-8 lg:py-32">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.98 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
-            className="relative overflow-hidden rounded-2xl border border-[#D4AF37]/20 bg-[#D4AF37]/3 p-7 sm:p-10 md:p-14 lg:p-16"
-          >
-            <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#D4AF37]/8 blur-[90px]" />
-
-            <div className="relative">
-              <p className="text-xs uppercase tracking-[0.25em] text-[#D4AF37]">
-                The Advantage
-              </p>
-
-              <h2 className="mt-5 max-w-4xl text-3xl font-medium leading-tight sm:text-4xl md:text-5xl">
-                I understand both sides of the screen.
-              </h2>
-
-              <p className="mt-5 max-w-3xl text-sm leading-7 text-white/50 sm:text-base">
-                Being comfortable with both UI/UX design and frontend
-                development allows me to communicate ideas clearly, think
-                about technical constraints early, and create experiences
-                that are easier to build and maintain.
-              </p>
-
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link
-                  href="/projects"
-                  className="group inline-flex w-full items-center justify-center gap-3 rounded-[10px] bg-[#D4AF37] px-6 py-3 text-sm font-medium text-black transition-all duration-300 hover:bg-[#E1BF55] sm:w-auto"
-                >
-                  See My Work
-
-                  <ArrowRight
-                    size={17}
-                    className="transition-transform duration-300 group-hover:translate-x-1"
-                  />
-                </Link>
-
-                <Link
-                  href="/contact"
-                  className="inline-flex w-full items-center justify-center rounded-[10px] border border-white/10 px-6 py-3 text-sm font-medium text-white/70 transition-all duration-300 hover:border-[#D4AF37]/50 hover:text-white sm:w-auto"
-                >
-                  Let&apos;s Talk
-                </Link>
-              </div>
-            </div>
-          </motion.div>
+      {/* PROCESS: dark band */}
+      <section className="sk-night">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
+          <h2 className="sk-display max-w-2xl text-4xl font-bold sm:text-6xl">
+            How I take a project from idea to shipped.
+          </h2>
+          <div className="mt-14">
+            <Process />
+          </div>
         </div>
       </section>
 
-      {/* =========================================================
-          CTA
-      ========================================================= */}
-      <section className="border-t border-white/8">
-        <div className="mx-auto max-w-7xl px-4 py-20 text-center sm:px-6 sm:py-24 lg:px-8 lg:py-28">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7 }}
-          >
-            <p className="text-xs uppercase tracking-[0.25em] text-[#D4AF37]">
-              Next Step
-            </p>
+      {/* CTA: vermilion band */}
+      <section className="sk-hot">
+        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
+          <h2 className="sk-display max-w-3xl text-5xl font-bold sm:text-7xl">
+            Look through the projects.
+          </h2>
+          <p className="mt-6 max-w-md text-lg leading-8">
+            Every skill above is used somewhere in them.
+          </p>
 
-            <h2 className="mx-auto mt-5 max-w-3xl text-3xl font-medium leading-tight sm:text-4xl md:text-5xl">
-              Want to see these skills
-              <span className="text-[#D4AF37]"> in action?</span>
-            </h2>
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+            <Link
+              href="/projects"
+              className="sk-link group inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3.5 text-sm font-semibold transition-transform hover:-translate-y-0.5"
+              style={{ background: "#101512", color: "#E7EAE3" }}
+            >
+              View projects
+              <ArrowUpRight size={17} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
 
-            <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-white/45 sm:text-base">
-              Explore some of the projects where I&apos;ve applied design,
-              development, and problem-solving together.
-            </p>
-
-            <div className="mt-8">
-              <Link
-                href="/projects"
-                className="group inline-flex w-full items-center justify-center gap-3 rounded-[10px] bg-[#D4AF37] px-7 py-3 text-sm font-medium text-black transition-all duration-300 hover:bg-[#E1BF55] sm:w-auto"
-              >
-                Explore Projects
-
-                <ArrowRight
-                  size={17}
-                  className="transition-transform duration-300 group-hover:translate-x-1"
-                />
-              </Link>
-            </div>
-          </motion.div>
+            <Link
+              href="/contact"
+              className="sk-link inline-flex items-center justify-center rounded-lg border-2 px-6 py-3.5 text-sm font-semibold"
+              style={{ borderColor: "#101512" }}
+            >
+              Get in touch
+            </Link>
+          </div>
         </div>
       </section>
     </main>

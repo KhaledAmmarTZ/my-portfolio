@@ -18,23 +18,23 @@ import { projects, isPublished } from "@/data/projects";
 
 /* ================================================================== */
 /*  THEME  (follows the browser: light / dark)                         */
-/*  Palette: mist, ink, vermilion, pine. No purple, no glow, no dots.  */
+/*  Palette: mist, ink, gold, pine. No purple, no glow, no dots.  */
 /* ================================================================== */
 
 const THEME_CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Schibsted+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
 .sk{
-  --bg:#E7EAE3; --paper:#F7F8F4; --fg:#101512; --muted:rgba(16,21,18,.72); --faint:rgba(16,21,18,.55);
-  --line:rgba(16,21,18,.22); --accent:#E8472B; --accent-text:#BF361B; --on-accent:#101512;
+  --bg:#f7f5f0; --paper:#F7F8F4; --fg:#101512; --muted:rgba(16,21,18,.72); --faint:rgba(16,21,18,.55);
+  --line:rgba(16,21,18,.22); --accent:#D4AF37; --accent-text:#D4AF37; --on-accent:#101512;
   --ring:#2E6F5E;
   background:var(--bg); color:var(--fg);
   font-family:'Schibsted Grotesk',ui-sans-serif,system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){
   .sk{
-    --bg:#0F1411; --paper:#1A211C; --fg:#E7EAE3; --muted:rgba(231,234,227,.72); --faint:rgba(231,234,227,.55);
-    --line:rgba(231,234,227,.2); --accent:#FF6A45; --accent-text:#FF6A45; --on-accent:#101512;
+    --bg:#0b0b0f; --paper:#1A211C; --fg:#E7EAE3; --muted:rgba(231,234,227,.72); --faint:rgba(231,234,227,.55);
+    --line:rgba(231,234,227,.2); --accent:#D4AF37; --accent-text:#D4AF37; --on-accent:#101512;
     --ring:#BFE3C8;
   }
 }
@@ -53,10 +53,13 @@ const THEME_CSS = `
 .sk-pill[data-active="true"]{background:var(--accent);color:var(--on-accent)}
 
 /* process band is always dark */
-.sk-night{--bg:#101512;--fg:#E7EAE3;--muted:rgba(231,234,227,.72);--faint:rgba(231,234,227,.55);--line:rgba(231,234,227,.22);--accent-text:#FF6A45;
+.sk-night{--bg:#101512;--fg:#E7EAE3;--muted:rgba(231,234,227,.72);--faint:rgba(231,234,227,.55);--line:rgba(231,234,227,.22);--accent-text:#D4AF37;
   background:#101512;color:#E7EAE3}
-/* cta band is always vermilion */
-.sk-hot{--fg:#101512;--line:rgba(16,21,18,.35);background:#E8472B;color:#101512}
+/* Keep the original palette inside the skills section */
+.sk-skills{--accent:#E8472B;--accent-text:#BF361B}
+@media (prefers-color-scheme: dark){.sk-skills{--accent:#FF6A45;--accent-text:#FF6A45}}
+/* cta band is always gold */
+.sk-hot{--fg:#101512;--line:rgba(16,21,18,.35);background:#D4AF37;color:#101512}
 `;
 
 /* ================================================================== */
@@ -185,7 +188,7 @@ const parts = [
     id: "result",
     name: "Result card",
     spec: [
-      ["Fill", "Vermilion"],
+      ["Fill", "Gold"],
       ["Radius", "16"],
       ["Padding", "20"],
     ],
@@ -211,10 +214,10 @@ function Handles() {
   const h = "absolute h-2.5 w-2.5 border-2 bg-[color:var(--paper)] border-[color:var(--accent)]";
   return (
     <>
-      <span aria-hidden className={`${h} -left-[6px] -top-[6px]`} />
-      <span aria-hidden className={`${h} -right-[6px] -top-[6px]`} />
-      <span aria-hidden className={`${h} -bottom-[6px] -left-[6px]`} />
-      <span aria-hidden className={`${h} -bottom-[6px] -right-[6px]`} />
+      <span aria-hidden className={`${h} -left-1.5 -top-1.5`} />
+      <span aria-hidden className={`${h} -right-1.5 -top-1.5`} />
+      <span aria-hidden className={`${h} -bottom-1.5 -left-1.5`} />
+      <span aria-hidden className={`${h} -bottom-1.5 -right-1.5`} />
     </>
   );
 }
@@ -248,7 +251,7 @@ function Inspector() {
   const p = parts[sel];
 
   return (
-    <div className="mx-auto w-full max-w-[520px]">
+    <div className="mx-auto w-full max-w-130">
       {/* the screen */}
       <div
         className="sk-paper flex flex-col gap-7 rounded-xl border-2 p-7 sm:p-8"
@@ -316,7 +319,7 @@ function Inspector() {
         </div>
         <pre
           key={p.id}
-          className="sk-mono min-h-[110px] overflow-x-auto p-4 text-[11.5px] leading-6"
+          className="sk-mono min-h-27.5 overflow-x-auto p-4 text-[11.5px] leading-6"
           style={{ background: "#101512", color: "#BFE3C8" }}
         >
           {p.code}
@@ -429,7 +432,7 @@ function OrbitItem({
         data-active={active}
         aria-pressed={active}
         style={{ x, y, scale, zIndex }}
-        className="sk-pill absolute -ml-[62px] -mt-6 flex h-12 w-[124px] items-center justify-center gap-2 rounded-full text-xs font-semibold sm:-ml-[74px] sm:w-[148px] sm:text-sm"
+        className="sk-pill absolute -ml-15.5 -mt-6 flex h-12 w-31 items-center justify-center gap-2 rounded-full text-xs font-semibold sm:-ml-18.5 sm:w-37 sm:text-sm"
       >
         <Icon size={15} />
         {layer.name}
@@ -480,7 +483,7 @@ function Galaxy() {
 
         {/* planet */}
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-          <Planet className="h-[230px] w-[230px] sm:h-[300px] sm:w-[300px]" />
+          <Planet className="h-57.5 w-57.5 sm:h-75 sm:w-75" />
         </div>
 
         {layers.map((l, i) => (
@@ -521,7 +524,7 @@ function Galaxy() {
               <p className="mt-5 text-sm leading-6 sk-fg">{layer.proof}</p>
             </div>
 
-            <ul className="divide-y border-y sk-bdr [&>li]:border-[color:var(--line)]">
+            <ul className="divide-y border-y sk-bdr [&>li]:border-(--line)">
               {layer.skills.map((s, i) => (
                 <li
                   key={s.name}
@@ -580,7 +583,7 @@ function Process() {
       <span aria-hidden className="absolute bottom-0 left-0 top-0 w-0.5 sk-line-bg" />
       <motion.span
         aria-hidden
-        style={{ scaleY: reduce ? 1 : scrollYProgress, originY: 0, background: "#FF6A45" }}
+        style={{ scaleY: reduce ? 1 : scrollYProgress, originY: 0, background: "#D4AF37" }}
         className="absolute bottom-0 left-0 top-0 w-0.5"
       />
       <ol ref={ref} className="divide-y sk-bdr">
@@ -624,7 +627,7 @@ export default function SkillsPage() {
       </section>
 
       {/* SKILLS: planet */}
-      <section className="border-y-2" style={{ borderColor: "var(--fg)" }}>
+      <section className="sk-skills border-y-2" style={{ borderColor: "var(--fg)" }}>
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
           <div className="max-w-xl">
             <h2 className="sk-display text-4xl font-bold sm:text-6xl">What I use, and how well.</h2>
@@ -656,7 +659,7 @@ export default function SkillsPage() {
               >
                 <div>
                   {f.stat && <p className="sk-display sk-accent text-5xl font-bold md:text-6xl">{f.stat}</p>}
-                  {f.statLabel && <p className="mt-3 max-w-[200px] text-sm leading-5 sk-muted">{f.statLabel}</p>}
+                  {f.statLabel && <p className="mt-3 max-w-50 text-sm leading-5 sk-muted">{f.statLabel}</p>}
                 </div>
 
                 <div>
@@ -710,7 +713,7 @@ export default function SkillsPage() {
         </div>
       </section>
 
-      {/* CTA: vermilion band */}
+      {/* CTA: gold band */}
       <section className="sk-hot">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
           <h2 className="sk-display max-w-3xl text-5xl font-bold sm:text-7xl">

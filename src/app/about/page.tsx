@@ -17,7 +17,7 @@ const display = Instrument_Serif({
 const themeCss = `
 .about-theme {
   color-scheme: light dark;
-  --bg: #F6F6F3;
+  --bg: #f7f5f0;
   --fg: #111115;
   --fg-1: rgba(17, 17, 21, 0.9);
   --fg-2: rgba(17, 17, 21, 0.75);
@@ -175,7 +175,7 @@ export default function AboutPage() {
   ];
 
   return (
-    <main className="about-theme min-h-screen overflow-x-hidden bg-[var(--bg)] text-[var(--fg)]">
+    <main className="about-theme min-h-screen overflow-x-hidden bg-(--bg) text-(--fg)">
       <style>{themeCss}</style>
       <Navbar />
 
@@ -200,7 +200,7 @@ export default function AboutPage() {
             {handles.map((pos) => (
               <span
                 key={pos}
-                className={`absolute h-2.5 w-2.5 border border-[#4DA3FF] bg-[var(--bg)] ${pos}`}
+                className={`absolute h-2.5 w-2.5 border border-[#4DA3FF] bg-(--bg) ${pos}`}
               />
             ))}
             <span className="absolute left-1/2 top-full mt-3 -translate-x-1/2 whitespace-nowrap rounded bg-[#4DA3FF] px-2 py-1 text-xs font-medium text-[#06121F]">
@@ -215,24 +215,24 @@ export default function AboutPage() {
           </h1>
         </div>
 
-        <p className="mt-16 max-w-xl text-base leading-8 text-[var(--fg-2)] sm:text-lg">
+        <p className="mt-16 max-w-xl text-base leading-8 text-(--fg-2) sm:text-lg">
           I&apos;m a UI/UX designer and Computer Science graduate who works in Figma
           and ships with React and Tailwind CSS. I care about products that are
           simple to use and realistic to build.
         </p>
 
-        <dl className="mt-16 grid gap-x-8 gap-y-8 border-t border-[var(--line)] pt-8 sm:grid-cols-2 lg:grid-cols-4">
+        <dl className="mt-16 grid gap-x-8 gap-y-8 border-t border-(--line) pt-8 sm:grid-cols-2 lg:grid-cols-4">
           {facts.map((fact) => (
             <div key={fact.label}>
-              <dt className="text-sm text-[var(--fg-4)]">{fact.label}</dt>
-              <dd className="mt-2 text-sm leading-6 text-[var(--fg-1)]">{fact.value}</dd>
+              <dt className="text-sm text-(--fg-4)">{fact.label}</dt>
+              <dd className="mt-2 text-sm leading-6 text-(--fg-1)">{fact.value}</dd>
             </div>
           ))}
         </dl>
       </section>
 
       {/* STORY */}
-      <section className="border-t border-[var(--line)]">
+      <section className="border-t border-(--line)">
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20 lg:py-28">
           <div className="lg:sticky lg:top-28 lg:self-start">
 
@@ -242,9 +242,9 @@ export default function AboutPage() {
               <div className="relative">
                 <span
                   aria-hidden
-                  className="absolute inset-0 translate-x-3 translate-y-3 rounded-md border border-[var(--accent-line)] transition-transform duration-300 group-hover:translate-x-1.5 group-hover:translate-y-1.5"
+                  className="absolute inset-0 translate-x-3 translate-y-3 rounded-md border border-(--accent-line) transition-transform duration-300 group-hover:translate-x-1.5 group-hover:translate-y-1.5"
                 />
-                <div className="relative aspect-[4/5] overflow-hidden rounded-md border border-[var(--line)] bg-[var(--surface-2)]">
+                <div className="relative aspect-4/5 overflow-hidden rounded-md border border-(--line) bg-(--surface-2)">
                   <Image
                     src="/images/COVER_1.png"
                     alt="Portrait of Khaled Ammar"
@@ -257,7 +257,7 @@ export default function AboutPage() {
             </figure>
           </div>
 
-          <div className="max-w-2xl space-y-6 text-base leading-8 text-[var(--fg-2)] sm:text-lg">
+          <div className="max-w-2xl space-y-6 text-base leading-8 text-(--fg-2) sm:text-lg">
             <p>
               I studied Computer Science and Engineering at Premier University
               Chittagong. My thesis was on automated fault detection in algorithm
@@ -281,18 +281,18 @@ export default function AboutPage() {
         </div>
 
         <div className="mx-auto max-w-6xl px-5 pb-20 sm:px-8 lg:pb-28">
-          <ul className="grid border-t border-[var(--line)] md:grid-cols-3">
+          <ul className="grid border-t border-(--line) md:grid-cols-3">
             {numbers.map((item, i) => (
               <li
                 key={item.value}
                 className={`py-8 md:px-8 md:py-10 ${
-                  i === 0 ? "md:pl-0" : "md:border-l md:border-[var(--line)]"
-                } ${i < numbers.length - 1 ? "border-b border-[var(--line)] md:border-b-0" : ""}`}
+                  i === 0 ? "md:pl-0" : "md:border-l md:border-(--line)"
+                } ${i < numbers.length - 1 ? "border-b border-(--line) md:border-b-0" : ""}`}
               >
-                <p className={`${display.className} text-6xl text-[var(--accent)]`}>
+                <p className={`${display.className} text-6xl text-(--accent)`}>
                   {item.value}
                 </p>
-                <p className="mt-3 max-w-[16rem] text-sm leading-6 text-[var(--fg-3)]">
+                <p className="mt-3 max-w-[16rem] text-sm leading-6 text-(--fg-3)">
                   {item.label}
                 </p>
               </li>
@@ -302,7 +302,7 @@ export default function AboutPage() {
       </section>
 
       {/* WORK TIMELINE */}
-      <section className="border-t border-[var(--line)] bg-[var(--surface)]">
+      <section className="border-t border-(--line) bg-(--surface)">
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20 lg:py-28">
           <h2
             className={`${display.className} text-4xl leading-tight sm:text-5xl lg:sticky lg:top-28 lg:self-start`}
@@ -311,26 +311,24 @@ export default function AboutPage() {
           </h2>
 
           <ol ref={timelineRef} className="relative space-y-14 pl-8">
-            <span
-              aria-hidden
-              className="absolute bottom-0 left-0 top-0 w-px bg-[var(--line)]"
-            />
-            <motion.span
-              aria-hidden
-              className="absolute bottom-0 left-0 top-0 w-px origin-top bg-[var(--accent-fill)]"
-              style={{ scaleY: reduce ? 1 : scrollYProgress }}
-            />
+            <li aria-hidden className="pointer-events-none absolute inset-0 list-none">
+              <span className="absolute bottom-0 left-0 top-0 w-px bg-(--line)" />
+              <motion.span
+                className="absolute bottom-0 left-0 top-0 w-px origin-top bg-(--accent-fill)"
+                style={{ scaleY: reduce ? 1 : scrollYProgress }}
+              />
+            </li>
 
             {work.map((item) => (
               <li key={item.title} className="relative">
                 <span
                   aria-hidden
-                  className="absolute -left-9 top-2.5 h-[9px] w-[9px] rounded-full border border-[var(--accent-fill)] bg-[var(--bg)]"
+                  className="absolute -left-9 top-2.5 h-2.25 w-2.25 rounded-full border border-(--accent-fill) bg-(--bg)"
                 />
 
-                <p className="text-sm text-[var(--fg-4)]">
+                <p className="text-sm text-(--fg-4)">
                   {item.date}
-                  <span className="ml-3 rounded-full border border-[var(--line)] px-2.5 py-0.5 text-xs text-[var(--fg-3)]">
+                  <span className="ml-3 rounded-full border border-(--line) px-2.5 py-0.5 text-xs text-(--fg-3)">
                     {item.kind}
                   </span>
                 </p>
@@ -338,13 +336,13 @@ export default function AboutPage() {
                 <h3 className={`${display.className} mt-3 text-3xl sm:text-4xl`}>
                   {item.title}
                 </h3>
-                <p className="mt-2 text-sm text-[var(--accent)]">{item.role}</p>
+                <p className="mt-2 text-sm text-(--accent)">{item.role}</p>
 
-                <ul className="mt-5 space-y-3 text-sm leading-7 text-[var(--fg-2)] sm:text-base">
+                <ul className="mt-5 space-y-3 text-sm leading-7 text-(--fg-2) sm:text-base">
                   {item.points.map((point) => (
                     <li
                       key={point}
-                      className="relative pl-5 before:absolute before:left-0 before:top-3.5 before:h-px before:w-2.5 before:bg-[var(--accent-line)]"
+                      className="relative pl-5 before:absolute before:left-0 before:top-3.5 before:h-px before:w-2.5 before:bg-(--accent-line)"
                     >
                       {point}
                     </li>
@@ -356,7 +354,7 @@ export default function AboutPage() {
                     href={item.link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`group mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-[var(--fg-1)] underline decoration-[var(--line-strong)] underline-offset-4 transition-colors hover:text-[var(--accent)] hover:decoration-[var(--accent)] ${focusRing}`}
+                    className={`group mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-(--fg-1) underline decoration-(--line-strong) underline-offset-4 transition-colors hover:text-(--accent) hover:decoration-(--accent) ${focusRing}`}
                   >
                     {item.link.label}
                     <ArrowUpRight
@@ -372,7 +370,7 @@ export default function AboutPage() {
       </section>
 
       {/* TOOLS */}
-      <section className="border-t border-[var(--line)]">
+      <section className="border-t border-(--line)">
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20 lg:py-28">
           <h2
             className={`${display.className} text-4xl leading-tight sm:text-5xl lg:sticky lg:top-28 lg:self-start`}
@@ -384,14 +382,14 @@ export default function AboutPage() {
             {tools.map((row) => (
               <div
                 key={row.group}
-                className="grid gap-3 border-t border-[var(--line)] py-6 first:border-t-0 first:pt-0 sm:grid-cols-[9rem_1fr] sm:gap-6"
+                className="grid gap-3 border-t border-(--line) py-6 first:border-t-0 first:pt-0 sm:grid-cols-[9rem_1fr] sm:gap-6"
               >
-                <h3 className="text-sm text-[var(--fg-4)]">{row.group}</h3>
+                <h3 className="text-sm text-(--fg-4)">{row.group}</h3>
                 <ul className="flex flex-wrap gap-2">
                   {row.items.map((item) => (
                     <li
                       key={item}
-                      className="rounded-full border border-[var(--line)] px-3.5 py-1.5 text-sm text-[var(--fg-1)]"
+                      className="rounded-full border border-(--line) px-3.5 py-1.5 text-sm text-(--fg-1)"
                     >
                       {item}
                     </li>
@@ -404,18 +402,18 @@ export default function AboutPage() {
       </section>
 
       {/* EDUCATION, CERTIFICATIONS, LANGUAGES */}
-      <section className="border-t border-[var(--line)] bg-[var(--surface)]">
+      <section className="border-t border-(--line) bg-(--surface)">
         <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 sm:px-8 md:grid-cols-3 lg:py-24">
           <div>
             <h2 className="text-lg font-medium">Education</h2>
-            <p className="mt-5 text-sm leading-6 text-[var(--fg-1)]">
+            <p className="mt-5 text-sm leading-6 text-(--fg-1)">
               BSc in Computer Science and Engineering
             </p>
-            <p className="mt-1 text-sm leading-6 text-[var(--fg-4)]">
+            <p className="mt-1 text-sm leading-6 text-(--fg-4)">
               Premier University Chittagong, 2022–2026
             </p>
-            <p className="mt-1 text-sm leading-6 text-[var(--fg-4)]">CGPA 3.46 / 4.00</p>
-            <p className="mt-4 text-sm leading-6 text-[var(--fg-4)]">
+            <p className="mt-1 text-sm leading-6 text-(--fg-4)">CGPA 3.46 / 4.00</p>
+            <p className="mt-4 text-sm leading-6 text-(--fg-4)">
               Thesis: Automated Fault Detection and Localization in Algorithm
               Flowchart.
             </p>
@@ -426,8 +424,8 @@ export default function AboutPage() {
             <ul className="mt-5 space-y-5">
               {certifications.map((cert) => (
                 <li key={cert.title}>
-                  <p className="text-sm leading-6 text-[var(--fg-1)]">{cert.title}</p>
-                  <p className="mt-1 text-sm leading-6 text-[var(--fg-4)]">{cert.meta}</p>
+                  <p className="text-sm leading-6 text-(--fg-1)">{cert.title}</p>
+                  <p className="mt-1 text-sm leading-6 text-(--fg-4)">{cert.meta}</p>
                 </li>
               ))}
             </ul>
@@ -439,10 +437,10 @@ export default function AboutPage() {
               {languages.map((lang) => (
                 <li
                   key={lang.name}
-                  className="flex items-baseline justify-between gap-4 border-b border-[var(--line)] pb-3 text-sm last:border-b-0"
+                  className="flex items-baseline justify-between gap-4 border-b border-(--line) pb-3 text-sm last:border-b-0"
                 >
-                  <span className="text-[var(--fg-1)]">{lang.name}</span>
-                  <span className="text-[var(--fg-4)]">{lang.level}</span>
+                  <span className="text-(--fg-1)">{lang.name}</span>
+                  <span className="text-(--fg-4)">{lang.level}</span>
                 </li>
               ))}
             </ul>
@@ -451,7 +449,7 @@ export default function AboutPage() {
       </section>
 
       {/* CONTACT */}
-      <section className="border-t border-[var(--line)]">
+      <section className="border-t border-(--line)">
         <div className="mx-auto max-w-6xl px-5 py-24 sm:px-8 lg:py-32">
           <h2
             className={`${display.className} max-w-3xl text-5xl leading-[1.02] sm:text-6xl lg:text-7xl`}
@@ -459,7 +457,7 @@ export default function AboutPage() {
             Have something worth building?
           </h2>
 
-          <p className="mt-6 max-w-xl text-base leading-8 text-[var(--fg-2)]">
+          <p className="mt-6 max-w-xl text-base leading-8 text-(--fg-2)">
             See what I&apos;ve made, or get in touch about a project,
             collaboration or role.
           </p>
@@ -473,20 +471,20 @@ export default function AboutPage() {
             </Link>
             <Link
               href="/contact"
-              className={`inline-flex items-center justify-center rounded-[10px] border border-[var(--line-strong)] px-6 py-3 text-sm font-medium text-[var(--fg-1)] transition-colors hover:border-[var(--accent)] hover:text-[var(--fg)] ${focusRing}`}
+              className={`inline-flex items-center justify-center rounded-[10px] border border-(--line-strong) px-6 py-3 text-sm font-medium text-(--fg-1) transition-colors hover:border-(--accent) hover:text-(--fg) ${focusRing}`}
             >
               Contact me
             </Link>
           </div>
 
-          <ul className="mt-12 flex flex-wrap gap-x-8 gap-y-3 border-t border-[var(--line)] pt-6">
+          <ul className="mt-12 flex flex-wrap gap-x-8 gap-y-3 border-t border-(--line) pt-6">
             {links.map((link) => (
               <li key={link.label}>
                 <a
                   href={link.href}
                   target={link.href.startsWith("http") ? "_blank" : undefined}
                   rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                  className={`group inline-flex items-center gap-1.5 text-sm text-[var(--fg-3)] transition-colors hover:text-[var(--accent)] ${focusRing}`}
+                  className={`group inline-flex items-center gap-1.5 text-sm text-(--fg-3) transition-colors hover:text-(--accent) ${focusRing}`}
                 >
                   {link.label}
                   <ArrowUpRight

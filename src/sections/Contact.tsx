@@ -6,9 +6,45 @@ import RightSidebar from "@/components/RightSidebar";
 const CONFIG = {
   firstName: "Khaled",
   email: "khaledammartz@gmail.com",
-  whatsapp: "+999999999",
+  whatsapp: "+8801864488495",
   isAvailable: false,
   replyTime: "2 days",
+};
+
+/* -------------------------------------------------------------------------- */
+/*  Colour: change PRIMARY and the whole section follows                      */
+/* -------------------------------------------------------------------------- */
+
+const PRIMARY = "#FF7A3D";
+
+const hexToRgb = (hex: string): number[] => {
+  const h = hex.replace("#", "");
+  const full = h.length === 3 ? h.split("").map((c) => c + c).join("") : h;
+  const n = parseInt(full, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+
+/* Blend colour `a` toward colour `b` by amount t (0 = a, 1 = b) */
+const mix = (a: string, b: string, t: number) => {
+  const A = hexToRgb(a);
+  const B = hexToRgb(b);
+  return (
+    "#" +
+    A.map((v, i) => Math.round(v + (B[i] - v) * t))
+      .map((v) => v.toString(16).padStart(2, "0"))
+      .join("")
+  );
+};
+
+const triplet = (hex: string) => hexToRgb(hex).join(" ");
+
+const ACCENT = {
+  base: PRIMARY,
+  hover: mix(PRIMARY, "#FFFFFF", 0.14), // hover and top of gradients
+  soft: mix(PRIMARY, "#FFFFFF", 0.22), // lighter shade for gloss
+  on: mix(PRIMARY, "#000000", 0.92), // text on the accent colour
+  textOnLight: mix(PRIMARY, "#000000", 0.5), // accent text on light pages
+  lineOnLight: mix(PRIMARY, "#000000", 0.2), // accent borders on light pages
 };
 
 /* -------------------------------------------------------------------------- */
@@ -88,11 +124,35 @@ export type ContactData = {
   replyTo: string;
 };
 
-const NEXT: Partial<Record<StepId, StepId>> = {
-  name: "topic",
-  timing: "message",
-  message: "method",
-  contact: "review",
+/*
+  The next step is always the first one that has no answer yet. After a normal
+  answer that is simply the following question. After editing an old answer it
+  returns you to where you were (or to the review if everything is filled in),
+  so a half-finished chat can never jump to the review with missing answers.
+*/
+const firstOpenStep = (a: Answers): StepId => {
+  const steps = stepsFor(a.topic);
+
+  for (const id of steps) {
+    if (id === "review") break;
+
+    const done =
+      id === "name"
+        ? !!a.name
+        : id === "topic"
+          ? !!a.topic
+          : id === "timing"
+            ? a.timing !== undefined
+            : id === "message"
+              ? !!a.message
+              : id === "method"
+                ? !!a.method
+                : !!a.contact;
+
+    if (!done) return id;
+  }
+
+  return "review";
 };
 
 const stepsFor = (topicId?: TopicId): StepId[] => {
@@ -113,57 +173,61 @@ const stepsFor = (topicId?: TopicId): StepId[] => {
 /*  Theme tokens                                                              */
 /* -------------------------------------------------------------------------- */
 
+/*
+  Page colours (background, text, border) are inherited from globals.css:
+  --background, --foreground and --border. Everything below is derived from
+  those plus PRIMARY, so the light and dark themes follow your global setup.
+*/
+
+const LIGHT_TOKENS = `
+  --cc-accent: ${ACCENT.base};
+  --cc-accent-rgb: ${triplet(ACCENT.base)};
+  --cc-accent-hover: ${ACCENT.hover};
+  --cc-accent-soft: ${ACCENT.soft};
+  --cc-on-accent: ${ACCENT.on};
+  --cc-hi: #ffffff;
+  --cc-hi-rgb: 255 255 255;
+
+  /* inherited from globals.css */
+  --cc-ink: var(--foreground);
+  --cc-muted: color-mix(in srgb, var(--foreground) 66%, transparent);
+  --cc-placeholder: color-mix(in srgb, var(--foreground) 52%, transparent);
+  --cc-line: var(--border);
+  --cc-line-strong: color-mix(in srgb, var(--foreground) 30%, transparent);
+  --cc-bubble: color-mix(in srgb, var(--foreground) 5%, transparent);
+  --cc-ring: var(--foreground);
+
+  /* light theme */
+  --cc-field: rgba(255, 255, 255, 0.7);
+  --cc-tint: rgba(255, 255, 255, 0.55);
+  --cc-outline: rgba(11, 11, 15, 0.08);
+  --cc-shadow-rgb: 60 40 20;
+  --cc-accent-text: ${ACCENT.textOnLight};
+  --cc-accent-line: ${ACCENT.lineOnLight};
+  --cc-accent-wash: rgba(${triplet(ACCENT.lineOnLight).replace(/ /g, ", ")}, 0.12);
+  --cc-error: #b42318;
+`;
+
 const DARK_TOKENS = `
-  --cc-bg: #0b0b0f;
-  --cc-panel: #101116;
-  --cc-bubble: #1b1c22;
-  --cc-field: #0b0b0f;
-  --cc-ink: #ffffff;
-  --cc-muted: #a1a1aa;
-  --cc-placeholder: #8a8a93;
-  --cc-line: rgba(255, 255, 255, 0.12);
-  --cc-line-strong: rgba(255, 255, 255, 0.3);
-  --cc-accent: #d4af37;
-  --cc-accent-hover: #e6c65a;
-  --cc-on-accent: #0b0b0f;
-  --cc-accent-text: #d4af37;
-  --cc-accent-line: #d4af37;
-  --cc-accent-wash: rgba(212, 175, 55, 0.12);
+  --cc-field: rgba(0, 0, 0, 0.3);
+  --cc-tint: rgba(255, 255, 255, 0.06);
+  --cc-outline: rgba(255, 255, 255, 0.14);
+  --cc-shadow-rgb: 0 0 0;
+  --cc-accent-text: ${ACCENT.base};
+  --cc-accent-line: ${ACCENT.base};
+  --cc-accent-wash: rgba(${triplet(ACCENT.base).replace(/ /g, ", ")}, 0.14);
   --cc-error: #ff8a80;
-  --cc-ring: #ffffff;
 `;
 
 const THEME_CSS = `
 .cc {
-  --cc-bg: #f7f5f0;
-  --cc-panel: #ffffff;
-  --cc-bubble: #efece4;
-  --cc-field: #f7f5f0;
-  --cc-ink: #16161a;
-  --cc-muted: #5b5b63;
-  --cc-placeholder: #6e6e76;
-  --cc-line: #ddd8cc;
-  --cc-line-strong: #8f897c;
-  --cc-accent: #d4af37;
-  --cc-accent-hover: #e6c65a;
-  --cc-on-accent: #0b0b0f;
-  --cc-accent-text: #7a5c00;
-  --cc-accent-line: #a67f12;
-  --cc-accent-wash: rgba(166, 127, 18, 0.12);
-  --cc-error: #b42318;
-  --cc-ring: #16161a;
+  ${LIGHT_TOKENS}
 }
 
 @media (prefers-color-scheme: dark) {
-  .cc[data-theme="system"]:not(:is(.light, [data-theme="light"]) *) {
+  .cc {
     ${DARK_TOKENS}
   }
-}
-
-.dark .cc[data-theme="system"],
-[data-theme="dark"] .cc[data-theme="system"],
-.cc[data-theme="dark"] {
-  ${DARK_TOKENS}
 }
 `;
 
@@ -174,16 +238,24 @@ const THEME_CSS = `
 const focusRing =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--cc-ring)]";
 
+/* Glossy accent surface: lighter at the top, a bright rim line inside */
+const accentGloss =
+  "bg-linear-to-b from-(--cc-accent-soft) to-(--cc-accent) " +
+  "shadow-[inset_0_1.5px_0_rgb(var(--cc-hi-rgb)/0.5)]";
+
 const bubbleBase =
   "max-w-[88%] whitespace-pre-wrap break-words px-4 py-3 text-base leading-7";
 
 const khaledBubble =
   `${bubbleBase} self-start rounded-2xl rounded-bl-md border ` +
-  "border-[color:var(--cc-line)] bg-[color:var(--cc-bubble)] text-[color:var(--cc-ink)]";
+  "border-[color:var(--cc-line)] bg-[color:var(--cc-bubble)] " +
+  "text-[color:var(--cc-ink)] backdrop-blur-sm " +
+  "shadow-[inset_0_1px_0_rgb(var(--cc-hi-rgb)/0.18)]";
 
 const chip =
   "inline-flex items-center rounded-full border border-[color:var(--cc-line-strong)] " +
-  "px-4 py-2 text-base text-[color:var(--cc-ink)] transition " +
+  "bg-[color:var(--cc-bubble)] px-4 py-2 text-base text-[color:var(--cc-ink)] " +
+  "backdrop-blur-sm shadow-[inset_0_1px_0_rgb(var(--cc-hi-rgb)/0.18)] transition " +
   "hover:border-[color:var(--cc-accent-line)] " +
   "hover:bg-[color:var(--cc-accent-wash)] active:scale-95 " +
   focusRing;
@@ -191,15 +263,16 @@ const chip =
 const composerInput =
   "min-w-0 flex-1 rounded-3xl border border-[color:var(--cc-line-strong)] " +
   "bg-[color:var(--cc-field)] px-5 text-base text-[color:var(--cc-ink)] " +
+  "backdrop-blur-sm shadow-[inset_0_1px_2px_rgb(var(--cc-shadow-rgb)/0.25)] " +
   "outline-none transition-colors placeholder:text-[color:var(--cc-placeholder)] " +
   "hover:border-[color:var(--cc-muted)] " +
   "focus:border-[color:var(--cc-accent-line)] " +
   "aria-[invalid=true]:border-[color:var(--cc-error)]";
 
 const sendButton =
-  "flex h-12 w-12 shrink-0 items-center justify-center rounded-full " +
-  "bg-[color:var(--cc-accent)] text-[color:var(--cc-on-accent)] transition " +
-  "hover:bg-[color:var(--cc-accent-hover)] active:scale-90 " +
+  `flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${accentGloss} ` +
+  "text-[color:var(--cc-on-accent)] transition " +
+  "hover:brightness-110 active:scale-90 " +
   focusRing;
 
 const pillSm =
@@ -334,11 +407,11 @@ function AnswerBubble({
       onClick={onEdit}
       disabled={disabled}
       className={
-        `group ${bubbleBase} self-end rounded-2xl rounded-br-md ` +
-        "bg-(--cc-accent) text-left " +
+        `group ${bubbleBase} ${accentGloss} self-end rounded-2xl rounded-br-md ` +
+        "text-left " +
         "text-(--cc-on-accent) transition " +
-        "hover:bg-(--cc-accent-hover) active:scale-[0.98] " +
-        "disabled:cursor-default disabled:hover:bg-(--cc-accent) " +
+        "hover:brightness-110 active:scale-[0.98] " +
+        "disabled:cursor-default disabled:hover:brightness-100 " +
         "disabled:active:scale-100 " +
         focusRing
       }
@@ -370,8 +443,8 @@ function AnswerBubble({
 
 export default function ContactChat({
   onSubmit,
-  theme = "system",
 }: {
+  /** Kept so existing usages still compile. Theme now follows globals.css. */
   theme?: "system" | "light" | "dark";
   onSubmit?: (data: ContactData) => Promise<void> | void;
 }) {
@@ -381,7 +454,6 @@ export default function ContactChat({
   const [answers, setAnswers] = useState<Answers>({});
   const [draft, setDraft] = useState("");
   const [typing, setTyping] = useState(true);
-  const [editing, setEditing] = useState(false);
   const [composerError, setComposerError] = useState<string | null>(null);
   const [status, setStatus] = useState<"idle" | "sending" | "error">(
     "idle"
@@ -390,6 +462,8 @@ export default function ContactChat({
   const logRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLDivElement>(null);
   const interacted = useRef(false);
+  /* An unsent draft, kept while you jump back to edit an earlier answer */
+  const stash = useRef<{ step: StepId; text: string } | null>(null);
 
   const topic = TOPICS.find((item) => item.id === answers.topic);
   const order = stepsFor(answers.topic);
@@ -447,16 +521,19 @@ export default function ContactChat({
     return "";
   };
 
-  const goTo = (
-    id: StepId,
-    currentAnswers: Answers,
-    edit = false
-  ) => {
+  const goTo = (id: StepId, currentAnswers: Answers) => {
     interacted.current = true;
-    setEditing(edit);
     setStep(id);
     setTyping(true);
-    setDraft(draftFor(id, currentAnswers));
+
+    let nextDraft = draftFor(id, currentAnswers);
+
+    if (stash.current && stash.current.step === id && !nextDraft) {
+      nextDraft = stash.current.text;
+      stash.current = null;
+    }
+
+    setDraft(nextDraft);
     setComposerError(null);
   };
 
@@ -530,50 +607,20 @@ export default function ContactChat({
   const submitAnswer = (id: StepId, value: string) => {
     const next = { ...answers, [id]: value } as Answers;
 
-    let to: StepId;
-    let keepEditing = false;
-
     if (id === "topic") {
       const selectedTopic = TOPICS.find((item) => item.id === value)!;
 
       if (!selectedTopic.askTiming) {
         delete next.timing;
       }
+    }
 
-      if (editing) {
-        if (
-          selectedTopic.askTiming &&
-          next.timing === undefined
-        ) {
-          to = "timing";
-          keepEditing = true;
-        } else {
-          to = "review";
-        }
-      } else {
-        to = selectedTopic.askTiming ? "timing" : "message";
-      }
-    } else if (id === "method") {
-      const changed = answers.method !== value;
-
-      if (changed) {
-        delete next.contact;
-      }
-
-      if (editing && !changed) {
-        to = "review";
-      } else {
-        to = "contact";
-        keepEditing = editing;
-      }
-    } else if (editing) {
-      to = "review";
-    } else {
-      to = NEXT[id]!;
+    if (id === "method" && answers.method !== value) {
+      delete next.contact;
     }
 
     setAnswers(next);
-    goTo(to, next, keepEditing);
+    goTo(firstOpenStep(next), next);
   };
 
   const submitDraft = () => {
@@ -607,10 +654,24 @@ export default function ContactChat({
   };
 
   const startEdit = (currentStep: StepId) => {
-    goTo(currentStep, answers, true);
+    if (
+      (step === "name" || step === "message" || step === "contact") &&
+      draft.trim()
+    ) {
+      stash.current = { step, text: draft };
+    }
+
+    goTo(currentStep, answers);
   };
 
   const send = async () => {
+    const missing = firstOpenStep(answers);
+
+    if (missing !== "review") {
+      goTo(missing, answers);
+      return;
+    }
+
     const data: ContactData = {
       name: answers.name!,
       topic: topic!.subject,
@@ -644,6 +705,7 @@ export default function ContactChat({
       }
 
       setStatus("idle");
+      stash.current = null;
       goTo("sent", answers);
     } catch {
       setStatus("error");
@@ -651,6 +713,7 @@ export default function ContactChat({
   };
 
   const reset = () => {
+    stash.current = null;
     setAnswers({});
     setStatus("idle");
     goTo("name", {});
@@ -661,7 +724,7 @@ export default function ContactChat({
   /* ------------------------------------------------------------------------ */
 
   const Summary = () => (
-    <dl className="grid max-w-[92%] grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 gap-y-3 self-start rounded-2xl border border-(--cc-line) bg-(--cc-bubble) p-4 text-sm leading-6">
+    <dl className="grid max-w-[92%] grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 gap-y-3 self-start rounded-2xl border border-(--cc-line) bg-(--cc-bubble) p-4 text-sm leading-6 shadow-[inset_0_1px_0_rgb(var(--cc-hi-rgb)/0.18)] backdrop-blur-sm">
       <dt className="text-(--cc-muted)">Name</dt>
       <dd className="wrap-break-word text-(--cc-ink)">
         {answers.name}
@@ -888,10 +951,10 @@ export default function ContactChat({
               onClick={send}
               disabled={status === "sending"}
               className={
-                "group inline-flex h-12 items-center gap-3 rounded-full " +
-                "bg-(--cc-accent) px-7 text-base font-medium " +
+                `group inline-flex h-12 items-center gap-3 rounded-full ${accentGloss} ` +
+                "px-7 text-base font-medium " +
                 "text-(--cc-on-accent) transition " +
-                "hover:bg-(--cc-accent-hover) " +
+                "hover:brightness-110 " +
                 "active:scale-[0.98] disabled:cursor-wait disabled:opacity-70 " +
                 focusRing
               }
@@ -961,22 +1024,21 @@ export default function ContactChat({
   return (
     <section
       id="contact"
-      className="cc w-full bg-(--cc-bg) py-20 sm:py-28"
-      data-theme={theme}
+      className="cc relative w-full py-20 sm:py-28"
     >
       <style>{THEME_CSS}</style>
 
       {/* Full-width responsive container */}
-      <div className="mx-auto grid w-full max-w-none gap-x-16 gap-y-12 px-4 sm:px-8 md:px-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr] lg:px-16 xl:px-20">
+      <div className="relative mx-auto grid w-full max-w-none gap-x-16 gap-y-12 px-4 sm:px-8 md:px-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:grid-rows-[auto_1fr] lg:px-16 xl:px-20">
 
         {/* ================= HEADING ================= */}
         <header className="w-full min-w-0 lg:col-start-1 lg:row-start-1">
 
-          {/* Gold section label */}
+          {/* Section label */}
           <div className="mb-6 flex items-center gap-3">
-            <span className="h-px w-10 bg-[#D4AF37]" />
+            <span className="h-px w-10 bg-(--cc-accent)" />
 
-            <span className="text-sm uppercase tracking-[0.3em] text-[#D4AF37]">
+            <span className="text-sm uppercase tracking-[0.3em] text-(--cc-accent-text)">
               Get In Touch
             </span>
           </div>
@@ -992,14 +1054,21 @@ export default function ContactChat({
           </p>
         </header>
 
-        {/* ================= CHAT WINDOW ================= */}
-        <div className="flex h-144 min-w-0 flex-col overflow-hidden rounded-3xl border border-(--cc-line) bg-(--cc-panel) lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-160">
+        {/* ================= CHAT WINDOW (frosted glass) ================= */}
+        <div
+          className="relative isolate flex h-144 min-w-0 flex-col overflow-hidden rounded-3xl border border-(--cc-outline) bg-(--cc-tint) shadow-[0_24px_60px_-24px_rgb(var(--cc-shadow-rgb)/0.45),inset_0_1px_0_rgb(var(--cc-hi-rgb)/0.55)] backdrop-blur-[20px] backdrop-saturate-150 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-160"
+        >
+          {/* Soft sheen across the top third: the only "gloss" layer */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-1/3 bg-linear-to-b from-(--cc-hi)/15 to-transparent"
+          />
 
           {/* Chat header */}
-          <div className="flex items-center gap-3 border-b border-(--cc-line) px-5 py-4">
+          <div className="flex items-center gap-3 border-b border-(--cc-line) bg-linear-to-b from-(--cc-hi)/10 to-transparent px-5 py-4">
             <span
               aria-hidden="true"
-              className="flex h-10 w-10 items-center justify-center rounded-full bg-(--cc-accent) text-lg font-medium text-(--cc-on-accent)"
+              className={`flex h-10 w-10 items-center justify-center rounded-full ${accentGloss} text-lg font-medium text-(--cc-on-accent)`}
             >
               {firstName[0]}
             </span>
@@ -1091,7 +1160,7 @@ export default function ContactChat({
           <div
             ref={composerRef}
             className={
-              `border-t border-(--cc-line) p-3 sm:p-4 ${
+              `border-t border-(--cc-line) bg-linear-to-t from-(--cc-hi)/6 to-transparent p-3 sm:p-4 ${
                 typing ? "invisible" : ""
               }`
             }

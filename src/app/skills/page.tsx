@@ -18,23 +18,27 @@ import { projects, isPublished } from "@/data/projects";
 
 /* ================================================================== */
 /*  THEME  (follows the browser: light / dark)                         */
-/*  Palette: mist, ink, gold, pine. No purple, no glow, no dots.  */
+/*  Page background and base text color come from globals.css          */
+/*  (--background / --foreground). Accent is orange #FF7A3D; in light  */
+/*  mode, orange TEXT uses the darker #B8470F for contrast.            */
 /* ================================================================== */
 
 const THEME_CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Schibsted+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
 .sk{
-  --bg:#f7f5f0; --paper:#F7F8F4; --fg:#101512; --muted:rgba(16,21,18,.72); --faint:rgba(16,21,18,.55);
-  --line:rgba(16,21,18,.22); --accent:#D4AF37; --accent-text:#D4AF37; --on-accent:#101512;
+  --bg:var(--background); --paper:#F7F8F4; --fg:var(--foreground);
+  --muted:rgba(11,11,15,.72); --faint:rgba(11,11,15,.55);
+  --line:rgba(11,11,15,.22); --accent:#FF7A3D; --accent-text:#B8470F; --on-accent:#0B0B0F;
   --ring:#2E6F5E;
-  background:var(--bg); color:var(--fg);
+  color:var(--fg);
   font-family:'Schibsted Grotesk',ui-sans-serif,system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){
   .sk{
-    --bg:#0b0b0f; --paper:#1A211C; --fg:#E7EAE3; --muted:rgba(231,234,227,.72); --faint:rgba(231,234,227,.55);
-    --line:rgba(231,234,227,.2); --accent:#D4AF37; --accent-text:#D4AF37; --on-accent:#101512;
+    --paper:#0E1A2A;
+    --muted:rgba(240,247,255,.72); --faint:rgba(240,247,255,.55);
+    --line:rgba(240,247,255,.2); --accent:#FF7A3D; --accent-text:#FF7A3D; --on-accent:#0B0B0F;
     --ring:#BFE3C8;
   }
 }
@@ -53,13 +57,13 @@ const THEME_CSS = `
 .sk-pill[data-active="true"]{background:var(--accent);color:var(--on-accent)}
 
 /* process band is always dark */
-.sk-night{--bg:#101512;--fg:#E7EAE3;--muted:rgba(231,234,227,.72);--faint:rgba(231,234,227,.55);--line:rgba(231,234,227,.22);--accent-text:#D4AF37;
-  background:#101512;color:#E7EAE3}
+.sk-night{--bg:#050E1A;--fg:#E7EAE3;--muted:rgba(231,234,227,.72);--faint:rgba(231,234,227,.55);--line:rgba(231,234,227,.22);--accent-text:#FF7A3D;
+  background:#050E1A;color:#E7EAE3}
 /* Keep the original palette inside the skills section */
 .sk-skills{--accent:#E8472B;--accent-text:#BF361B}
 @media (prefers-color-scheme: dark){.sk-skills{--accent:#FF6A45;--accent-text:#FF6A45}}
-/* cta band is always gold */
-.sk-hot{--fg:#101512;--line:rgba(16,21,18,.35);background:#D4AF37;color:#101512}
+/* cta band is always orange */
+.sk-hot{--fg:#0B0B0F;--line:rgba(11,11,15,.35);background:#FF7A3D;color:#0B0B0F}
 `;
 
 /* ================================================================== */
@@ -188,7 +192,7 @@ const parts = [
     id: "result",
     name: "Result card",
     spec: [
-      ["Fill", "Gold"],
+      ["Fill", "Orange"],
       ["Radius", "16"],
       ["Padding", "20"],
     ],
@@ -284,7 +288,7 @@ function Inspector() {
         </button>
 
         <button type="button" className={wrap(2)} onClick={() => pick(2)} onPointerEnter={() => pick(2)} aria-pressed={sel === 2}>
-          <span className="sk-accent-bg block rounded-2xl p-5" style={{ color: "#101512" }}>
+          <span className="sk-accent-bg block rounded-2xl p-5" style={{ color: "#0B0B0F" }}>
             <span className="block text-sm font-medium">Best crop for this soil</span>
             <span className="sk-display mt-1 block text-4xl font-bold">Maize</span>
             <span className="mt-2 block text-sm">Add phosphorus before sowing.</span>
@@ -515,7 +519,7 @@ function Galaxy() {
           >
             <div>
               <div className="flex items-center gap-3">
-                <span className="sk-accent-bg flex h-10 w-10 items-center justify-center rounded-lg" style={{ color: "#101512" }}>
+                <span className="sk-accent-bg flex h-10 w-10 items-center justify-center rounded-lg" style={{ color: "#0B0B0F" }}>
                   <Icon size={18} />
                 </span>
                 <h3 className="sk-display text-2xl font-semibold">{layer.name}</h3>
@@ -583,7 +587,7 @@ function Process() {
       <span aria-hidden className="absolute bottom-0 left-0 top-0 w-0.5 sk-line-bg" />
       <motion.span
         aria-hidden
-        style={{ scaleY: reduce ? 1 : scrollYProgress, originY: 0, background: "#D4AF37" }}
+        style={{ scaleY: reduce ? 1 : scrollYProgress, originY: 0, background: "#FF7A3D" }}
         className="absolute bottom-0 left-0 top-0 w-0.5"
       />
       <ol ref={ref} className="divide-y sk-bdr">
@@ -713,7 +717,7 @@ export default function SkillsPage() {
         </div>
       </section>
 
-      {/* CTA: gold band */}
+      {/* CTA: orange band */}
       <section className="sk-hot">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
           <h2 className="sk-display max-w-3xl text-5xl font-bold sm:text-7xl">
@@ -727,7 +731,7 @@ export default function SkillsPage() {
             <Link
               href="/projects"
               className="sk-link group inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3.5 text-sm font-semibold transition-transform hover:-translate-y-0.5"
-              style={{ background: "#101512", color: "#E7EAE3" }}
+              style={{ background: "#0B0B0F", color: "#F0F7FF" }}
             >
               View projects
               <ArrowUpRight size={17} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -736,7 +740,7 @@ export default function SkillsPage() {
             <Link
               href="/contact"
               className="sk-link inline-flex items-center justify-center rounded-lg border-2 px-6 py-3.5 text-sm font-semibold"
-              style={{ borderColor: "#101512" }}
+              style={{ borderColor: "#0B0B0F" }}
             >
               Get in touch
             </Link>

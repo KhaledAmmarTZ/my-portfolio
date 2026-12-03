@@ -17,9 +17,9 @@ const wix = Wix_Madefor_Text({
 /* ------------------------------------------------------------------
    Tweakables
 ------------------------------------------------------------------- */
-const GOLD = "#D4AF37";
+const GOLD = "#FF7A3D";
 const MUTED = "color-mix(in srgb, var(--foreground) 68%, transparent)";
-const GOLD_INK = "color-mix(in srgb, #D4AF37 62%, var(--foreground))";
+const GOLD_INK = "color-mix(in srgb, #FF7A3D 62%, var(--foreground))";
 
 // ASSETS, stacked bottom -> top:
 //  1. PHOTO    -> full back image (fills the whole stage)
@@ -507,7 +507,7 @@ export default function Hero() {
               <button
                 type="button"
                 onClick={handleDownloadCV}
-                className="flex-1 rounded-xl bg-[#D4AF37] px-5 py-3 font-mono text-sm font-semibold text-[#0B0B0F] transition hover:bg-[#E5C454] active:scale-[0.98]"
+                className="flex-1 rounded-xl bg-[#FF7A3D] px-5 py-3 font-mono text-sm font-semibold text-[#0B0B0F] transition hover:bg-[#f79263] active:scale-[0.98]"
               >
                 Yes, Download
               </button>

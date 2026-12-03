@@ -8,24 +8,28 @@ import { ArrowLeft, ArrowRight, ArrowDown, ArrowUp, ArrowUpRight, Search, Shuffl
 import Navbar from "@/components/Navbar";
 import { projects, isPublished, type Project } from "@/data/projects";
 
-/* Same tokens as the skills and experience pages (gold accent). */
+/*
+  Same tokens as the skills and experience pages (orange accent #FF7A3D).
+  Page background and base text color come from globals.css (--background / --foreground).
+  In light mode, orange TEXT uses the darker #B8470F for contrast.
+  Dark surfaces (paper, board, printer slot) use #050E1A.
+*/
 const THEME_CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Schibsted+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 .sk{
-  --bg:#f7f5f0; --paper:#F7F8F4; --fg:#101512; --muted:rgba(16,21,18,.72); --faint:rgba(16,21,18,.55);
-  --line:rgba(16,21,18,.22); --accent:#D4AF37; --accent-text:#8F6A08;
-  background:var(--bg); color:var(--fg);
+  --bg:var(--background); --paper:#F7F8F4; --fg:var(--foreground);
+  --muted:rgba(11,11,15,.72); --faint:rgba(11,11,15,.55);
+  --line:rgba(11,11,15,.22); --accent:#FF7A3D; --accent-text:#B8470F;
+  color:var(--fg);
   font-family:'Schibsted Grotesk',ui-sans-serif,system-ui,sans-serif;
-  color-scheme:light;
-  --board:#F7F8F4; --t-bg:#FFFFFF; --t-edge:rgba(16,21,18,.25); --t-line:rgba(16,21,18,.3);
-  --t-fg:#101512; --t-dim:rgba(16,21,18,.62); --t-num:#8F6A08; --t-sel:#8F6A08; --t-ok:#2E6F5E; --t-soon:rgba(16,21,18,.4);
+  --board:#F7F8F4; --slot:#0B0B0F; --t-bg:#FFFFFF; --t-edge:rgba(11,11,15,.25); --t-line:rgba(11,11,15,.3);
+  --t-fg:#0B0B0F; --t-dim:rgba(11,11,15,.62); --t-num:#B8470F; --t-sel:#B8470F; --t-ok:#2E6F5E; --t-soon:rgba(11,11,15,.4);
 }
 @media (prefers-color-scheme: dark){
-  .sk{ --bg:#0b0b0f; --paper:#1A211C; --fg:#E7EAE3; --muted:rgba(231,234,227,.72); --faint:rgba(231,234,227,.55);
-       --line:rgba(231,234,227,.2); --accent:#D4AF37; --accent-text:#D4AF37;
-       color-scheme:dark;
-       --board:#0A0D0B; --t-bg:#1A211C; --t-edge:rgba(255,255,255,.05); --t-line:rgba(0,0,0,.7);
-       --t-fg:#E7EAE3; --t-dim:rgba(231,234,227,.7); --t-num:#D4AF37; --t-sel:#D4AF37; --t-ok:#BFE3C8; --t-soon:rgba(231,234,227,.45); }
+  .sk{ --paper:#050E1A; --muted:rgba(240,247,255,.72); --faint:rgba(240,247,255,.55);
+       --line:rgba(240,247,255,.2); --accent:#FF7A3D; --accent-text:#FF7A3D;
+       --board:#050E1A; --slot:#050E1A; --t-bg:#0C1B2D; --t-edge:rgba(255,255,255,.05); --t-line:rgba(0,0,0,.7);
+       --t-fg:#F0F7FF; --t-dim:rgba(240,247,255,.7); --t-num:#FF7A3D; --t-sel:#FF7A3D; --t-ok:#BFE3C8; --t-soon:rgba(240,247,255,.45); }
 }
 .sk-display{font-family:'Familjen Grotesk',ui-sans-serif,system-ui,sans-serif;letter-spacing:-0.04em;line-height:.98}
 .sk-mono{font-family:'JetBrains Mono',ui-monospace,monospace}
@@ -34,7 +38,7 @@ const THEME_CSS = `
 .sk-accent-bg{background:var(--accent)}
 .sk-link:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
 .sk-link:disabled{opacity:.3;cursor:not-allowed}
-.sk-hot{--fg:#101512;--line:rgba(16,21,18,.35);background:#D4AF37;color:#101512}
+.sk-hot{--fg:#0B0B0F;--line:rgba(11,11,15,.35);background:#FF7A3D;color:#0B0B0F}
 .sk-ticket{background:var(--paper);color:var(--fg);border:2px solid var(--fg);border-top:0}
 @keyframes sk-flip{from{transform:scaleY(.15)}to{transform:scaleY(1)}}
 .sk-flip{display:inline-block;animation:sk-flip .1s ease-out}
@@ -119,7 +123,7 @@ function useMedia(query: string) {
 
 const num = (id: number) => String(id).padStart(2, "0");
 const typeOf = (p: Project) => (isPublished(p) ? p.category.split("·")[0].trim() : "Coming soon");
-const GOLD = "#D4AF37";
+const ACCENT = "#FF7A3D";
 const PAGE = 8;
 type SortKey = "no" | "title" | "type";
 
@@ -140,8 +144,8 @@ function Pass({ cur, idx, total, onStep, reduce }: { cur: Project; idx: number; 
       </div>
 
       {/* printer slot */}
-      <div className="relative mx-auto h-3 rounded-full border-2" style={{ background: "#0A0D0B", borderColor: "var(--fg)" }} aria-hidden>
-        <span className="absolute right-4 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full" style={{ background: GOLD }} />
+      <div className="relative mx-auto h-3 rounded-full border-2" style={{ background: "var(--slot)", borderColor: "var(--fg)" }} aria-hidden>
+        <span className="absolute right-4 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full" style={{ background: ACCENT }} />
       </div>
 
       <motion.article
@@ -204,7 +208,7 @@ function Pass({ cur, idx, total, onStep, reduce }: { cur: Project; idx: number; 
 
         {pub && (
           <div className="flex flex-col gap-2 px-5 pb-5">
-            <Link href={`/projects/${cur.id}`} className="sk-link sk-accent-bg inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold" style={{ color: "#101512" }}>
+            <Link href={`/projects/${cur.id}`} className="sk-link sk-accent-bg inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold" style={{ color: "#0B0B0F" }}>
               Open project <ArrowUpRight size={16} />
             </Link>
             {(cur.github || cur.figma) && (
@@ -358,7 +362,7 @@ export default function ProjectsPage() {
     </button>
   );
 
-  const chip = (on: boolean) => ({ borderColor: "var(--fg)", background: on ? GOLD : "transparent", color: on ? "#101512" : "var(--fg)" });
+  const chip = (on: boolean) => ({ borderColor: "var(--fg)", background: on ? ACCENT : "transparent", color: on ? "#0B0B0F" : "var(--fg)" });
   const from = rows.length ? page * PAGE + 1 : 0;
   const to = Math.min(rows.length, page * PAGE + PAGE);
 
@@ -368,7 +372,7 @@ export default function ProjectsPage() {
       <Navbar />
 
       <section className="border-t-2" style={{ borderColor: "var(--fg)" }}>
-        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:py-20">
+        <div className="mx-auto max-w-6xl px-4 pb-14 pt-28 sm:px-6 sm:pt-32 lg:pb-20 lg:pt-40">
           <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <h1 className="sk-display text-5xl font-bold sm:text-7xl">Project departures</h1>
             <p className="max-w-xs text-sm leading-6 sk-muted">
@@ -415,14 +419,7 @@ export default function ProjectsPage() {
               ))}
             </div>
 
-            <div role="radiogroup" aria-label="Filter by tool" className="flex items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible">
-              <span className="sk-mono shrink-0 text-[11px] uppercase tracking-widest sk-faint">Tool</span>
-              {techs.map(([t]) => (
-                <button key={t} type="button" role="radio" aria-checked={t === tech} onClick={() => setTech(t === tech ? "" : t)} className="sk-link shrink-0 rounded-md border px-2.5 py-1 text-xs font-medium" style={{ ...chip(t === tech), borderColor: t === tech ? "var(--fg)" : "var(--line)" }}>
-                  {t}
-                </button>
-              ))}
-            </div>
+            
           </div>
 
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
@@ -439,7 +436,7 @@ export default function ProjectsPage() {
 
               {/* runway: where the selected project sits in the full list */}
               <div className="relative mb-4 h-0.75 w-full" style={{ background: "var(--line)" }} aria-hidden>
-                <motion.div className="absolute inset-y-0 left-0" style={{ background: GOLD }} animate={{ width: rows.length ? `${((idx + 1) / rows.length) * 100}%` : "0%" }} transition={{ type: "spring", stiffness: 160, damping: 24 }} />
+                <motion.div className="absolute inset-y-0 left-0" style={{ background: ACCENT }} animate={{ width: rows.length ? `${((idx + 1) / rows.length) * 100}%` : "0%" }} transition={{ type: "spring", stiffness: 160, damping: 24 }} />
               </div>
 
               <div className="overflow-hidden text-[12px] sm:text-base lg:text-[15px] xl:text-base">
@@ -482,9 +479,9 @@ export default function ProjectsPage() {
                               if (sheetMode) setSheet(true);
                             }}
                             className="sk-link relative flex w-full items-center gap-3 py-2 pl-3 text-left outline-none transition-colors sm:gap-5"
-                            style={{ background: on ? "rgba(212,175,55,.1)" : "transparent" }}
+                            style={{ background: on ? "rgba(255,122,61,.1)" : "transparent" }}
                           >
-                            <span aria-hidden className="absolute inset-y-0 left-0 w-1 transition-opacity" style={{ background: GOLD, opacity: on ? 1 : 0 }} />
+                            <span aria-hidden className="absolute inset-y-0 left-0 w-1 transition-opacity" style={{ background: ACCENT, opacity: on ? 1 : 0 }} />
                             {inner}
                           </button>
                         ) : (
@@ -572,7 +569,7 @@ export default function ProjectsPage() {
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
           <h2 className="sk-display max-w-3xl text-5xl font-bold sm:text-7xl">Have a project in mind?</h2>
           <p className="mt-6 max-w-md text-lg leading-8">I&apos;m always interested in working on meaningful digital experiences and creative projects.</p>
-          <Link href="/#contact" className="sk-link group mt-10 inline-flex items-center gap-2 rounded-lg px-6 py-3.5 text-sm font-semibold transition-transform hover:-translate-y-0.5" style={{ background: "#101512", color: "#E7EAE3" }}>
+          <Link href="/#contact" className="sk-link group mt-10 inline-flex items-center gap-2 rounded-lg px-6 py-3.5 text-sm font-semibold transition-transform hover:-translate-y-0.5" style={{ background: "#0B0B0F", color: "#F0F7FF" }}>
             Let&apos;s talk
             <ArrowUpRight size={17} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </Link>

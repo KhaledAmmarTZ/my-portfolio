@@ -44,7 +44,7 @@ className={`         relative min-w-0 flex-1
         overflow-hidden
         cursor-pointer
         ${marginTop}
-        border border-[#D4AF37]/60
+        border border-[#FF7A3D]/60
         transition-[flex] duration-500 ease-out
         hover:flex-[2.1]
         group

@@ -5,9 +5,9 @@ import { useReducedMotion } from "framer-motion";
 import { Code2, Film, PenTool, Sparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-const GOLD = "#D4AF37";
+const GOLD = "#FF7A3D";
 const MUTED = "color-mix(in srgb, var(--foreground) 68%, transparent)";
-const GOLD_INK = "color-mix(in srgb, #D4AF37 62%, var(--foreground))";
+const GOLD_INK = "color-mix(in srgb, #FF7A3D 62%, var(--foreground))";
 const HAIR = "color-mix(in srgb, var(--foreground) 16%, transparent)";
 const AUTO_MS = 4500;
 const CELL = 9; // glyph grid size in px

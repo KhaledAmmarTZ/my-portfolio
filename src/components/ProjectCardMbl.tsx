@@ -35,13 +35,13 @@ export default function ProjectCardMbl({
       className="
         group relative w-full min-w-0 cursor-pointer
         overflow-hidden rounded-md
-        border border-[#D4AF37]/30
+        border border-[#FF7A3D]/30
         bg-transparent
         transition-all duration-300
-        hover:border-[#D4AF37]/80
+        hover:border-[#FF7A3D]/80
         focus-visible:outline-2
         focus-visible:outline-offset-4
-        focus-visible:outline-[#D4AF37]
+        focus-visible:outline-[#FF7A3D]
       "
     >
       {/* Project image */}

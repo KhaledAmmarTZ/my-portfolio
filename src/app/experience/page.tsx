@@ -18,21 +18,26 @@ import Navbar from "@/components/Navbar";
 
 /* ================================================================== */
 /*  THEME  (same tokens as the skills page; move to globals.css later) */
+/*  Page background and base text color come from globals.css          */
+/*  (--background / --foreground). Accent is orange #FF7A3D; in light  */
+/*  mode, orange TEXT uses the darker #B8470F for contrast.            */
 /* ================================================================== */
 
 const THEME_CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Schibsted+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
 
 .sk{
-  --bg:#f7f5f0; --paper:#F7F8F4; --fg:#101512; --muted:rgba(16,21,18,.72); --faint:rgba(16,21,18,.55);
-  --line:rgba(16,21,18,.22); --accent:#D4AF37; --accent-text:#8F6A08; --on-accent:#101512; --ring:#2E6F5E;
-  background:var(--bg); color:var(--fg);
+  --bg:var(--background); --paper:#F7F8F4; --fg:var(--foreground);
+  --muted:rgba(11,11,15,.72); --faint:rgba(11,11,15,.55);
+  --line:rgba(11,11,15,.22); --accent:#FF7A3D; --accent-text:#B8470F; --on-accent:#0B0B0F; --ring:#2E6F5E;
+  color:var(--fg);
   font-family:'Schibsted Grotesk',ui-sans-serif,system-ui,sans-serif;
 }
 @media (prefers-color-scheme: dark){
   .sk{
-    --bg:#0b0b0f; --paper:#1A211C; --fg:#E7EAE3; --muted:rgba(231,234,227,.72); --faint:rgba(231,234,227,.55);
-    --line:rgba(231,234,227,.2); --accent:#D4AF37; --accent-text:#D4AF37; --on-accent:#101512; --ring:#BFE3C8;
+    --paper:#0E1A2A;
+    --muted:rgba(240,247,255,.72); --faint:rgba(240,247,255,.55);
+    --line:rgba(240,247,255,.2); --accent:#FF7A3D; --accent-text:#FF7A3D; --on-accent:#0B0B0F; --ring:#BFE3C8;
   }
 }
 .sk-display{font-family:'Familjen Grotesk',ui-sans-serif,system-ui,sans-serif;letter-spacing:-0.04em;line-height:.98}
@@ -43,9 +48,9 @@ const THEME_CSS = `
 .sk-accent-bg{background:var(--accent)}
 .sk-paper{background:var(--paper)}
 .sk-link:focus-visible,.sk-btn:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
-.sk-night{--bg:#101512;--fg:#E7EAE3;--muted:rgba(231,234,227,.72);--faint:rgba(231,234,227,.55);--line:rgba(231,234,227,.22);--accent-text:#D4AF37;
-  background:#101512;color:#E7EAE3}
-.sk-hot{--fg:#101512;--line:rgba(16,21,18,.35);background:#D4AF37;color:#101512}
+.sk-night{--bg:#050E1A;--fg:#E7EAE3;--muted:rgba(231,234,227,.72);--faint:rgba(231,234,227,.55);--line:rgba(231,234,227,.22);--accent-text:#FF7A3D;
+  background:#050E1A;color:#E7EAE3}
+.sk-hot{--fg:#0B0B0F;--line:rgba(11,11,15,.35);background:#FF7A3D;color:#0B0B0F}
 `;
 
 /* ================================================================== */
@@ -265,7 +270,7 @@ function Timeline() {
           type="button"
           onClick={togglePlay}
           className="sk-link inline-flex items-center gap-2 rounded-lg border-2 px-4 py-2 text-sm font-semibold"
-          style={{ borderColor: "var(--fg)", background: playing ? "var(--accent)" : "var(--paper)", color: playing ? "#101512" : "var(--fg)" }}
+          style={{ borderColor: "var(--fg)", background: playing ? "var(--accent)" : "var(--paper)", color: playing ? "#0B0B0F" : "var(--fg)" }}
         >
           {playing ? <Pause size={15} /> : <Play size={15} />}
           {playing ? "Pause" : "Play 2022 to 2026"}
@@ -284,7 +289,7 @@ function Timeline() {
               type="button"
               onClick={() => jump(it)}
               className="sk-link rounded-full border-2 px-3 py-1 text-xs font-semibold sm:text-sm"
-              style={{ borderColor: "var(--fg)", background: on ? "var(--accent)" : "var(--paper)", color: on ? "#101512" : "var(--fg)" }}
+              style={{ borderColor: "var(--fg)", background: on ? "var(--accent)" : "var(--paper)", color: on ? "#0B0B0F" : "var(--fg)" }}
             >
               {it.chip}
             </button>
@@ -380,7 +385,7 @@ function Timeline() {
           >
             <span
               className="sk-mono absolute top-1 whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-medium sm:text-xs"
-              style={{ background: "var(--accent)", color: "#101512", border: "1px solid var(--fg)", transform: `translateX(${flagShift})` }}
+              style={{ background: "var(--accent)", color: "#0B0B0F", border: "1px solid var(--fg)", transform: `translateX(${flagShift})` }}
             >
               {fmt(m)}
             </span>
@@ -505,7 +510,7 @@ function ScreenSizes() {
             aria-checked={k === i}
             onClick={() => setI(k)}
             className="sk-link rounded-lg border-2 px-4 py-2 text-sm font-semibold"
-            style={{ borderColor: "var(--fg)", background: k === i ? "var(--accent)" : "var(--paper)", color: k === i ? "#101512" : "var(--fg)" }}
+            style={{ borderColor: "var(--fg)", background: k === i ? "var(--accent)" : "var(--paper)", color: k === i ? "#0B0B0F" : "var(--fg)" }}
           >
             {z.label}
           </button>
@@ -536,7 +541,7 @@ function ScreenSizes() {
                   </span>
                 </div>
               ))}
-              <div className={`sk-accent-bg rounded-lg p-3 ${i >= 2 ? "col-span-2" : ""}`} style={{ color: "#101512" }}>
+              <div className={`sk-accent-bg rounded-lg p-3 ${i >= 2 ? "col-span-2" : ""}`} style={{ color: "#0B0B0F" }}>
                 <p className="text-xs">Best crop</p>
                 <p className="sk-display mt-1 text-3xl font-bold">Maize</p>
               </div>
@@ -580,7 +585,7 @@ function LedProjects() {
               </span>
               <span
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2"
-                style={{ borderColor: "var(--fg)", background: isOpen ? "var(--accent)" : "transparent", color: isOpen ? "#101512" : "var(--fg)" }}
+                style={{ borderColor: "var(--fg)", background: isOpen ? "var(--accent)" : "transparent", color: isOpen ? "#0B0B0F" : "var(--fg)" }}
               >
                 {isOpen ? <Minus size={18} /> : <Plus size={18} />}
               </span>
@@ -709,7 +714,7 @@ function FindMe() {
             <span className="block text-sm sk-faint">Email</span>
             <span className="sk-display mt-1 block break-all text-2xl font-semibold sm:text-4xl">{EMAIL}</span>
           </span>
-          <span className="flex shrink-0 items-center gap-2 rounded-lg border-2 px-3 py-2 text-sm font-semibold" style={{ borderColor: "var(--fg)", background: copied ? "var(--accent)" : "transparent", color: copied ? "#101512" : "var(--fg)" }} aria-live="polite">
+          <span className="flex shrink-0 items-center gap-2 rounded-lg border-2 px-3 py-2 text-sm font-semibold" style={{ borderColor: "var(--fg)", background: copied ? "var(--accent)" : "transparent", color: copied ? "#0B0B0F" : "var(--fg)" }} aria-live="polite">
             {copied ? <Check size={16} /> : <Copy size={16} />}
             {copied ? "Copied" : "Copy"}
           </span>
@@ -795,7 +800,7 @@ export default function ExperiencePage() {
       <section>
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
           <h2 className="sk-display max-w-2xl text-4xl font-bold sm:text-6xl">One design, four screen sizes.</h2>
-          
+
           <div className="mt-12">
             <ScreenSizes />
           </div>
@@ -920,7 +925,7 @@ export default function ExperiencePage() {
             <Link
               href="/contact"
               className="sk-link group inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3.5 text-sm font-semibold transition-transform hover:-translate-y-0.5"
-              style={{ background: "#101512", color: "#E7EAE3" }}
+              style={{ background: "#0B0B0F", color: "#F0F7FF" }}
             >
               Get in touch
               <ArrowUpRight size={17} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -928,7 +933,7 @@ export default function ExperiencePage() {
             <Link
               href="/projects"
               className="sk-link inline-flex items-center justify-center rounded-lg border-2 px-6 py-3.5 text-sm font-semibold"
-              style={{ borderColor: "#101512" }}
+              style={{ borderColor: "#0B0B0F" }}
             >
               View projects
             </Link>

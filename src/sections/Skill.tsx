@@ -188,15 +188,15 @@ const STARS = (() => {
 /* -------------------------------------------------------------------------- */
 
 const DARK_TOKENS = `
-  --sk-bg: #0B0B0F; --sk-card: #1d222a; --sk-card-hover: #252c36; --sk-ink: #f0f2f5;
-  --sk-muted: #a9b1bd; --sk-line: #3a424e; --sk-accent: #D4AF37;
+  --sk-bg: #010A16; --sk-card: #010A16; --sk-card-hover: #252c36; --sk-ink: #f0f2f5;
+  --sk-muted: #a9b1bd; --sk-line: #3a424e; --sk-accent: #FF7A3D;
 `;
 
 const CSS = `
 .sk {
   --sk-bg: #FBF8F2; --sk-card: #e9e7e2; --sk-card-hover: #dfdcd5; --sk-ink: #000000;
-  --sk-muted: #55514a; --sk-line: #a9a9a9; --sk-accent: #D4AF37;
-  --sk-gold-ink: color-mix(in srgb, #D4AF37 62%, var(--sk-ink));
+  --sk-muted: #55514a; --sk-line: #a9a9a9; --sk-accent: #FF7A3D;
+  --sk-gold-ink: color-mix(in srgb, #FF7A3D 62%, var(--sk-ink));
   box-sizing: border-box;
   width: 100%;
   max-width: none;

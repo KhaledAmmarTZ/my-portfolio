@@ -1,7 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 
 /* -------------------------------------------------------------------------- */
 /*  Edit these                                                                */
@@ -26,7 +32,38 @@ const ELSEWHERE = [
 ];
 
 /* -------------------------------------------------------------------------- */
-/*  Illustration data – the golden tree (generated once, same on server+client) */
+/*  Scene constants (SVG viewBox is 1440 x 440)                               */
+/* -------------------------------------------------------------------------- */
+
+const VB_W = 1440;
+const VB_H = 440;
+const HORIZON = 300; // where the sea of stars begins
+const BOAT_Y = 328;
+const BOAT_X0 = 470; // boat position at the top of the footer
+const BOAT_X1 = 735; // boat position when you reach the bottom of the page
+const BOAT_MAX = 768; // closest it can ever get to Earth
+const BOAT_NEAR = 768; // where the boat sails to after being dragged away
+const DRAG_MIN = 60; // furthest left you can drag it
+const EARTH = { x: 925, y: 235, r: 100 };
+
+/* The Moon: a tilted ellipse around Earth, passing behind and in front of it */
+const MOON = { rx: 140, ry: 34, tilt: 0.17, r: 26, period: 32 };
+const MOON_PHI0 = -0.9;
+
+function moonPose(phi: number) {
+  const px = Math.cos(phi) * MOON.rx;
+  const py = Math.sin(phi) * MOON.ry;
+  const c = Math.cos(MOON.tilt);
+  const sn = Math.sin(MOON.tilt);
+  return {
+    x: EARTH.x + px * c - py * sn,
+    y: EARTH.y + px * sn + py * c,
+    depth: Math.sin(phi), // > 0 means on our side of Earth
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Deterministic scene data (identical on server and client)                 */
 /* -------------------------------------------------------------------------- */
 
 function rng(seed: number) {
@@ -39,232 +76,133 @@ function rng(seed: number) {
   };
 }
 
-type TreeLeaf = { x: number; y: number; r: number; s: number; v: 1 | 2 | 3 };
+/* A "dot" is a zero-length round-capped segment, so a whole field of stars is one <path>. */
+const dot = (x: number, y: number) => `M${x.toFixed(1)} ${y.toFixed(1)}h.01`;
 
-const RAW_BRANCHES = [
-  // Main left and right branches
-  {
-    d: "M1168 262 C1140 252 1100 240 1070 205",
-    w: 7, pivot: [1168, 262], tip: [1070, 205],
-    n: 25, amp: 1.4, dur: 7.5,
-  },
-  {
-    d: "M1180 250 C1215 242 1260 228 1290 196",
-    w: 7, pivot: [1180, 250], tip: [1290, 196],
-    n: 25, amp: 1.5, dur: 8.5,
-  },
+function skyLayer(seed: number, n: number) {
+  const r = rng(seed);
+  let d = "";
+  for (let i = 0; i < n; i++) d += dot(r() * VB_W, 6 + r() * (HORIZON - 22));
+  return d;
+}
 
-  // Upper-middle branches
-  {
-    d: "M1163 215 C1140 195 1120 175 1100 140",
-    w: 6, pivot: [1163, 215], tip: [1100, 140],
-    n: 22, amp: 1.8, dur: 6.5,
-  },
-  {
-    d: "M1172 200 C1200 185 1228 160 1250 128",
-    w: 6, pivot: [1172, 200], tip: [1250, 128],
-    n: 22, amp: 1.9, dur: 7.2,
-  },
+const SKY_FAR = skyLayer(11, 260);
+const SKY_MID = skyLayer(23, 120);
+const SKY_NEAR = skyLayer(37, 36);
 
-  // Top branches
-  {
-    d: "M1160 180 C1156 150 1162 120 1172 92",
-    w: 6, pivot: [1160, 180], tip: [1172, 92],
-    n: 20, amp: 2.2, dur: 6.8,
-  },
-  {
-    d: "M1158 175 C1148 150 1138 125 1130 100",
-    w: 4, pivot: [1158, 175], tip: [1130, 100],
-    n: 16, amp: 2.4, dur: 5.8,
-  },
-  {
-    d: "M1164 170 C1185 150 1200 125 1215 98",
-    w: 4, pivot: [1164, 170], tip: [1215, 98],
-    n: 16, amp: 2.4, dur: 6.2,
-  },
+const TWINKLES = (() => {
+  const r = rng(5);
+  return Array.from({ length: 20 }, () => ({
+    x: +(r() * VB_W).toFixed(0),
+    y: +(6 + r() * 270).toFixed(0),
+    s: +(1 + r() * 1.4).toFixed(1),
+    d: +(-r() * 6).toFixed(1),
+    t: +(2.4 + r() * 3).toFixed(1),
+  }));
+})();
 
-  // Additional left-side branches
-  {
-    d: "M1168 270 C1135 275 1100 270 1060 250",
-    w: 5, pivot: [1168, 270], tip: [1060, 250],
-    n: 20, amp: 1.7, dur: 8.1,
-  },
-  {
-    d: "M1150 235 C1115 225 1085 205 1050 175",
-    w: 5, pivot: [1150, 235], tip: [1050, 175],
-    n: 20, amp: 1.8, dur: 7.4,
-  },
-  {
-    d: "M1140 205 C1110 185 1090 155 1078 125",
-    w: 4, pivot: [1140, 205], tip: [1078, 125],
-    n: 18, amp: 2.0, dur: 6.7,
-  },
-  {
-    d: "M1138 180 C1110 155 1090 130 1080 95",
-    w: 4, pivot: [1138, 180], tip: [1080, 95],
-    n: 17, amp: 2.1, dur: 6.4,
-  },
-  {
-    d: "M1150 155 C1130 125 1115 100 1110 70",
-    w: 4, pivot: [1150, 155], tip: [1110, 70],
-    n: 16, amp: 2.2, dur: 6.1,
-  },
-
-  // Additional right-side branches
-  {
-    d: "M1180 275 C1215 278 1255 265 1300 245",
-    w: 5, pivot: [1180, 275], tip: [1300, 245],
-    n: 21, amp: 1.6, dur: 8.3,
-  },
-  {
-    d: "M1195 235 C1230 220 1265 200 1305 170",
-    w: 5, pivot: [1195, 235], tip: [1305, 170],
-    n: 20, amp: 1.8, dur: 7.6,
-  },
-  {
-    d: "M1190 205 C1220 180 1250 150 1275 115",
-    w: 4, pivot: [1190, 205], tip: [1275, 115],
-    n: 18, amp: 2.0, dur: 6.9,
-  },
-  {
-    d: "M1180 170 C1205 140 1230 115 1245 80",
-    w: 4, pivot: [1180, 170], tip: [1245, 80],
-    n: 17, amp: 2.2, dur: 6.5,
-  },
-  {
-    d: "M1175 145 C1195 115 1205 90 1205 60",
-    w: 4, pivot: [1175, 145], tip: [1205, 60],
-    n: 16, amp: 2.3, dur: 6.0,
-  },
-
-  // Short inner branches to fill gaps
-  {
-    d: "M1160 245 C1140 230 1125 215 1115 195",
-    w: 3, pivot: [1160, 245], tip: [1115, 195],
-    n: 12, amp: 1.5, dur: 5.7,
-  },
-  {
-    d: "M1180 225 C1200 210 1215 190 1225 170",
-    w: 3, pivot: [1180, 225], tip: [1225, 170],
-    n: 12, amp: 1.6, dur: 5.9,
-  },
+const SPARKS = [
+  { x: 330, y: 70, s: 0.9, d: 0 },
+  { x: 800, y: 62, s: 0.7, d: -1.2 },
+  { x: 1180, y: 150, s: 1, d: -2.1 },
+  { x: 1340, y: 52, s: 0.6, d: -0.6 },
+  { x: 120, y: 205, s: 0.8, d: -1.8 },
+  { x: 1050, y: 38, s: 0.7, d: -2.7 },
 ];
 
-
-const BRANCHES = RAW_BRANCHES.map((b, i) => {
-  const r = rng(101 + i * 17);
-  const leaves: TreeLeaf[] = [];
-
-  for (let k = 0; k < b.n; k++) {
-    // Spread leaves across more of each branch, not just its tip.
-    const t = 0.2 + r() * 0.8;
-
-    const bx = b.pivot[0] + (b.tip[0] - b.pivot[0]) * t;
-    const by = b.pivot[1] + (b.tip[1] - b.pivot[1]) * t;
-
-    const ang = r() * Math.PI * 2;
-
-    // A slightly wider distribution fills the bare branch edges.
-    const rad = r() * (18 + t * 26);
-
-    leaves.push({
-      x: +(bx + Math.cos(ang) * rad).toFixed(1),
-      y: +(by + Math.sin(ang) * rad).toFixed(1),
-      r: +(
-        (ang * 180) / Math.PI +
-        90 +
-        (r() - 0.5) * 50
-      ).toFixed(0),
-      s: +(0.65 + r() * 0.55).toFixed(2),
-      v: (1 + Math.floor(r() * 3)) as 1 | 2 | 3,
-    });
+/* The sea: rows of stars that follow a wave and get bigger toward the viewer */
+const SEA = Array.from({ length: 10 }, (_, i) => {
+  const t = i / 9;
+  const r = rng(900 + i * 13);
+  const y = HORIZON + 4 + Math.pow(t, 1.35) * 128;
+  const gap = 15 + t * 24;
+  const amp = 1 + t * 3.2;
+  const wl = 80 + t * 70;
+  let d = "";
+  for (let x = -60; x < VB_W + 60; x += gap) {
+    if (r() < 0.1) continue;
+    const xx = x + (r() - 0.5) * gap * 0.5;
+    d += dot(xx, y + Math.sin((xx / wl) * Math.PI * 2 + i * 0.9) * amp + (r() - 0.5) * 1.5);
   }
-
   return {
-    ...b,
-    delay: -(i * 1.3),
-    leaves,
+    d,
+    size: +(1 + t * 2.1).toFixed(2),
+    o: +(0.28 + t * 0.5).toFixed(2),
+    dur: +(3.2 + i * 0.35).toFixed(1),
+    delay: +(-i * 0.7).toFixed(1),
+    front: i >= 4, // rows drawn in front of the boat's hull
   };
 });
 
+/* Earth's reflection on the star sea */
+function reflection(seed: number, n: number) {
+  const r = rng(seed);
+  let d = "";
+  for (let i = 0; i < n; i++) {
+    const t = r();
+    const w = 12 + t * 62;
+    d += dot(EARTH.x + (r() - 0.5) * 2 * w, HORIZON + 6 + t * 124);
+  }
+  return d;
+}
+const REFLECT_A = reflection(77, 90);
+const REFLECT_B = reflection(78, 26);
 
-/* leaves that detach from the canopy and drift down to the ground */
-const DROPS = [
-  { x: 1090, y: 215, dy: 155, dx: 46, dur: 11, delay: -2, v: 1 },
-  { x: 1270, y: 200, dy: 170, dx: -52, dur: 13, delay: -7, v: 2 },
-  { x: 1120, y: 150, dy: 220, dx: 64, dur: 15, delay: -11, v: 3 },
-  { x: 1235, y: 140, dy: 230, dx: -40, dur: 12, delay: -4, v: 1 },
-];
-
-/* leaves already resting on the ground (drawn flattened) */
-const GROUND_LEAVES: TreeLeaf[] = [
-  { x: 1010, y: 380, r: 70, s: 0.8, v: 1 },
-  { x: 1090, y: 388, r: -30, s: 0.7, v: 2 },
-  { x: 1150, y: 376, r: 120, s: 0.9, v: 3 },
-  { x: 1235, y: 384, r: 10, s: 0.8, v: 1 },
-  { x: 1310, y: 378, r: -80, s: 0.7, v: 2 },
-  { x: 1390, y: 390, r: 40, s: 0.9, v: 3 },
-  { x: 820, y: 386, r: -50, s: 0.7, v: 2 },
-  { x: 560, y: 380, r: 100, s: 0.6, v: 1 },
-  { x: 300, y: 388, r: 20, s: 0.7, v: 3 },
-];
+/* A spiral galaxy built from dots */
+function galaxy(seed: number, n: number, arms: number, R: number, twist: number) {
+  const r = rng(seed);
+  let a = "";
+  let b = "";
+  let c = "";
+  for (let i = 0; i < n; i++) {
+    const arm = i % arms;
+    const t = Math.pow(r(), 0.75);
+    const rad = 4 + t * R;
+    const ang = (arm * 2 * Math.PI) / arms + t * twist + (r() - 0.5) * (0.7 - 0.35 * t);
+    const x = Math.cos(ang) * rad + (r() - 0.5) * (5 + t * 10);
+    const y = Math.sin(ang) * rad + (r() - 0.5) * (5 + t * 10);
+    const k = r();
+    if (k < 0.62) a += dot(x, y);
+    else if (k < 0.92) b += dot(x, y);
+    else c += dot(x, y);
+  }
+  return { a, b, c };
+}
+const GAL_BIG = galaxy(3, 560, 2, 120, 4.4);
+const GAL_SMALL = galaxy(8, 220, 2, 60, 3.6);
 
 /* -------------------------------------------------------------------------- */
-/*  Styles – theme tokens + motion                                            */
-/*  Gold is a fill in both modes; as TEXT it darkens in light mode so it stays  */
-/*  readable (#D4AF37 on white is only 2.1:1).                                 */
+/*  Styles                                                                    */
+/*  Everything inherits --background / --foreground from globals.css.         */
 /* -------------------------------------------------------------------------- */
-
-const DARK_TOKENS = `
-  --ft-bg: #0b0b0f;
-  --ft-ink: #ffffff;
-  --ft-muted: #a1a1aa;
-  --ft-line: rgba(255, 255, 255, 0.12);
-  --ft-line-strong: rgba(255, 255, 255, 0.3);
-  --ft-accent: #d4af37;
-  --ft-accent-hover: #e6c65a;
-  --ft-on-accent: #0b0b0f;
-  --ft-accent-text: #d4af37;
-  --ft-accent-line: #d4af37;
-  --ft-accent-wash: rgba(212, 175, 55, 0.12);
-  --ft-ring: #ffffff;
-  --ft-hill-far: #13110a;
-  --ft-hill-mid: #181408;
-  --ft-ground: #1d180a;
-  --ft-trunk: #4a3a17;
-  --ft-leaf-1: #d4af37;
-  --ft-leaf-2: #e9c85a;
-  --ft-leaf-3: #b08a1f;
-  --ft-vein: rgba(60, 40, 0, 0.4);
-  --ft-glow: #d4af37;
-  --ft-glow-a: 0.08;
-`;
 
 const CSS = `
 .ft {
-  --p: 1;
-  --ft-bg: #f7f5f0;
-  --ft-ink: #16161a;
-  --ft-muted: #55514a;
-  --ft-line: #ddd8cc;
-  --ft-line-strong: #8f897c;
-  --ft-accent: #d4af37;
-  --ft-accent-hover: #e6c65a;
-  --ft-on-accent: #0b0b0f;
-  --ft-accent-text: #7a5c00;
-  --ft-accent-line: #a67f12;
-  --ft-accent-wash: rgba(166, 127, 18, 0.12);
-  --ft-ring: #16161a;
-  --ft-hill-far: #f0ead8;
-  --ft-hill-mid: #e9e0c4;
-  --ft-ground: #e2d6b0;
-  --ft-trunk: #6b5426;
-  --ft-leaf-1: #c99a21;
-  --ft-leaf-2: #ddb540;
-  --ft-leaf-3: #a87b10;
-  --ft-vein: rgba(70, 45, 0, 0.35);
-  --ft-glow: #d4af37;
-  --ft-glow-a: 0.35;
+  --ft-bg: var(--background, #FBF8F2);
+  --ft-ink: var(--foreground, #0B0B0F);
+  --ft-muted: color-mix(in srgb, var(--ft-ink) 62%, transparent);
+  --ft-line: color-mix(in srgb, var(--ft-ink) 14%, transparent);
+  --ft-line-strong: color-mix(in srgb, var(--ft-ink) 32%, transparent);
+  --ft-accent: #FF7A3D;
+  --ft-accent-hover: #FF9663;
+  --ft-on-accent: #0B0B0F;
+  --ft-accent-text: #FF7A3D;
+  --ft-accent-wash: rgba(255, 122, 61, 0.12);
+  --ft-ring: var(--ft-ink);
+
+  /* scene */
+  --ft-star: var(--ft-ink);
+  --ft-figure: #0B0B0F;
+  --ft-rim: transparent;
+  --ft-ocean: #1E6BD0;
+  --ft-land: #3F9E62;
+  --ft-reflect: #2F7FD6;
+  --ft-moon: #c9ccd4;
+  --ft-moon-crater: #8d93a1;
+  --ft-atmo-a: 0.35;
+  --ft-neb-a: 0.16;
+  --mx: 0;
+  --my: 0;
 
   position: relative;
   overflow: hidden;
@@ -272,11 +210,15 @@ const CSS = `
   color: var(--ft-ink);
 }
 @media (prefers-color-scheme: dark) {
-  .ft[data-theme="system"]:not(:is(.light, [data-theme="light"]) *) { ${DARK_TOKENS} }
+  .ft {
+    --ft-rim: rgba(255, 255, 255, 0.75);
+    --ft-reflect: #8EC5FF;
+    --ft-moon: #dfe2e8;
+    --ft-moon-crater: #9aa0ae;
+    --ft-atmo-a: 0.5;
+    --ft-neb-a: 0.1;
+  }
 }
-.dark .ft[data-theme="system"],
-[data-theme="dark"] .ft[data-theme="system"],
-.ft[data-theme="dark"] { ${DARK_TOKENS} }
 
 .ft-muted { color: var(--ft-muted); }
 
@@ -322,55 +264,73 @@ const CSS = `
 .ft-cta:hover .ft-cta-arrow { transform: translateX(4px); }
 
 /* ---------- bottom bar ---------- */
-.ft-bar { background: var(--ft-ground); margin-top: -1px; }
+.ft-bar { border-top: 1px solid var(--ft-line); }
 .ft-top {
   display: inline-flex; align-items: center; gap: .6rem; height: 2.75rem; padding: 0 1.1rem 0 .9rem;
   border-radius: 999px; border: 1px solid var(--ft-line-strong); background: transparent;
   color: var(--ft-ink); font: inherit; font-size: .875rem; font-weight: 500; cursor: pointer;
   transition: border-color .2s, background-color .2s, transform .15s;
 }
-.ft-top:hover { border-color: var(--ft-accent-line); background: var(--ft-accent-wash); }
+.ft-top:hover { border-color: var(--ft-accent); background: var(--ft-accent-wash); }
 .ft-top:active { transform: scale(.96); }
 .ft-top svg { transition: transform .25s ease; }
 .ft-top:hover svg { transform: translateY(-3px); }
 .ft-heart { display: inline-block; transform-origin: center; animation: ft-beat 1.8s ease-in-out infinite; }
 
-/* ---------- illustration ---------- */
-.ft-scene { position: relative; margin-bottom: -1px; }
-
-.ft-px-far  { translate: 0 calc((1 - var(--p)) * 14px); }
-.ft-px-mid  { translate: 0 calc((1 - var(--p)) * 26px); }
-.ft-px-tree { translate: 0 calc((1 - var(--p)) * 44px); }
-
-.ft-sway {
-  transform-box: view-box;
-  transform-origin: var(--ox) var(--oy);
-  animation: ft-sway var(--dur) ease-in-out var(--delay) infinite alternate;
+/* ---------- scene ---------- */
+.ft-scene {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%);
+  mask-image: linear-gradient(to bottom, transparent, #000 14%);
 }
-.ft-pulse {
-  transform-box: fill-box; transform-origin: center;
-  animation: ft-pulse 6s ease-in-out infinite alternate;
-}
-.ft-drop  { animation: ft-drop var(--dur) linear var(--delay) infinite; }
-.ft-drift { animation: ft-drift 3.4s ease-in-out infinite alternate; }
-.ft-flip  { transform-box: fill-box; transform-origin: center; animation: ft-flip 5s linear infinite; }
+.ft-hint { transition: opacity .6s ease; }
+.ft-hit { cursor: grab; }
+.ft[data-drag="true"] .ft-hit, .ft[data-drag="true"] .ft-scene { cursor: grabbing; }
+.ft-wakes { opacity: calc(.3 + var(--spd, 0) * .7); }
 
-@keyframes ft-sway  { from { transform: rotate(calc(var(--amp) * -1deg)); } to { transform: rotate(calc(var(--amp) * 1deg)); } }
-@keyframes ft-pulse { from { opacity: .7; scale: 1; } to { opacity: 1; scale: 1.07; } }
-@keyframes ft-drop  {
+/* pointer parallax: three depth layers, the JS loop eases --mx / --my */
+.ft-l1 { translate: calc(var(--mx) * -8px)  calc(var(--my) * -4px); }
+.ft-l2 { translate: calc(var(--mx) * -16px) calc(var(--my) * -8px); }
+.ft-l3 { translate: calc(var(--mx) * -28px) calc(var(--my) * -12px); }
+
+.ft-twinkle { animation: ft-twinkle var(--t) ease-in-out var(--d) infinite; }
+.ft-spark   { transform-box: fill-box; transform-origin: center; animation: ft-spark 3.4s ease-in-out var(--d) infinite; }
+.ft-spin    { animation: ft-rot var(--spin, 170s) linear infinite; }
+
+.ft-sea-row { animation: ft-wave var(--dur) ease-in-out var(--delay) infinite alternate; }
+.ft-shimmer { animation: ft-shimmer 2.6s ease-in-out infinite alternate; }
+
+.ft-land   { animation: ft-slide 90s linear infinite; }
+.ft-clouds { animation: ft-slide 55s linear infinite; }
+.ft-pulse  { transform-box: fill-box; transform-origin: center; animation: ft-pulse 6s ease-in-out infinite alternate; }
+
+.ft-bob  { transform-origin: 0 0; animation: ft-bob 4.2s ease-in-out infinite alternate; }
+.ft-wake { animation: ft-wake 2.4s linear var(--d) infinite; }
+.ft-ripple { transform-box: fill-box; transform-origin: center; animation: ft-ripple 1.1s ease-out forwards; }
+.ft-shoot  { animation: ft-shoot 11s linear 3s infinite; opacity: 0; }
+
+@keyframes ft-twinkle { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+@keyframes ft-spark   { 0%, 100% { scale: .6; opacity: .4; } 50% { scale: 1; opacity: 1; } }
+@keyframes ft-rot     { to { rotate: 360deg; } }
+@keyframes ft-wave    { from { translate: -14px 0; opacity: calc(var(--o) * .6); } to { translate: 14px -2px; opacity: var(--o); } }
+@keyframes ft-shimmer { from { opacity: .35; } to { opacity: 1; } }
+@keyframes ft-slide   { from { translate: 0 0; } to { translate: -400px 0; } }
+@keyframes ft-pulse   { from { opacity: .75; scale: 1; } to { opacity: 1; scale: 1.05; } }
+@keyframes ft-bob     { from { translate: 0 -2px; rotate: -2.5deg; } to { translate: 0 3px; rotate: 2.5deg; } }
+@keyframes ft-wake    { from { translate: 0 0; opacity: .9; } to { translate: -34px 2px; opacity: 0; } }
+@keyframes ft-ripple  { from { scale: 1; opacity: .9; } to { scale: 7; opacity: 0; } }
+@keyframes ft-shoot   {
   0%   { translate: 0 0; opacity: 0; }
-  8%   { opacity: 1; }
-  88%  { opacity: 1; }
-  100% { translate: 0 var(--dy); opacity: 0; }
+  2%   { opacity: 1; }
+  9%   { translate: -360px 120px; opacity: 0; }
+  100% { translate: -360px 120px; opacity: 0; }
 }
-@keyframes ft-drift { from { translate: calc(var(--dx) * -.5) 0; } to { translate: var(--dx) 0; } }
-@keyframes ft-flip  { from { rotate: 0deg; } to { rotate: 360deg; } }
-@keyframes ft-beat  { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.22); } }
+@keyframes ft-beat    { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.22); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .ft-sway, .ft-pulse, .ft-drift, .ft-flip, .ft-heart { animation: none; }
-  .ft-drop { display: none; }
-  .ft-px-far, .ft-px-mid, .ft-px-tree { translate: none; }
+  .ft-twinkle, .ft-spark, .ft-spin, .ft-sea-row, .ft-shimmer, .ft-land, .ft-clouds,
+  .ft-pulse, .ft-bob, .ft-wake, .ft-ripple, .ft-shoot, .ft-heart { animation: none; }
+  .ft-shoot { display: none; }
+  .ft-l1, .ft-l2, .ft-l3 { translate: none; }
   .ft[data-ready="true"] .ft-rise { opacity: 1; transform: none; transition: none; }
   .ft-link, .ft-cta, .ft-top, .ft-arrow, .ft-cta-arrow, .ft-top svg { transition: none; }
 }
@@ -386,61 +346,164 @@ const ArrowUpRight = () => (
   </svg>
 );
 
-const LeafUse = ({ l, flat = false }: { l: TreeLeaf; flat?: boolean }) => (
-  <use
-    href="#ft-leaf"
-    style={{ fill: `var(--ft-leaf-${l.v})` }}
-    transform={`translate(${l.x} ${l.y}) rotate(${l.r}) scale(${l.s} ${flat ? +(l.s * 0.55).toFixed(2) : l.s})`}
-  />
-);
+const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+/* Oar / arm geometry for the rowing loop (pivot at the oarlock) */
+const ROW = {
+  dur: "2.8s",
+  splines: ".45 0 .55 1;.45 0 .55 1",
+  times: "0;.5;1",
+  pivot: "14 -8",
+};
 
 /* -------------------------------------------------------------------------- */
 /*  Component                                                                 */
 /* -------------------------------------------------------------------------- */
 
-export default function Footer({
-  theme = "system",
-}: {
-  /** "system" follows the OS (and a .dark / data-theme="dark" ancestor). Or force "light" / "dark". */
-  theme?: "system" | "light" | "dark";
-}) {
+export default function Footer() {
   const ref = useRef<HTMLElement>(null);
+  const boatRef = useRef<SVGGElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
+  const moonFrontRef = useRef<SVGGElement>(null);
+  const moonBackRef = useRef<SVGGElement>(null);
   const [ready, setReady] = useState(false);
   const [inView, setInView] = useState(false);
+  const [reduce, setReduce] = useState(false);
+  const [splash, setSplash] = useState(0);
+
+  /* Animated state lives in a ref: the rAF loop writes straight to the DOM */
+  const sim = useRef({
+    tp: 0, x: BOAT_X0, vx: 0, lift: 0, boost: 0,
+    mx: 0, my: 0, tmx: 0, tmy: 0,
+    dragging: false, dragX: BOAT_X0, grab: 0, moved: false, startX: 0, suppressClick: false,
+    auto: false, autoTp: 0,
+    visible: false,
+    kick: () => {},
+  });
+
+  /* client pixels -> scene units */
+  const toVB = (clientX: number) => {
+    const r = svgRef.current?.getBoundingClientRect();
+    return r ? ((clientX - r.left) / r.width) * VB_W : 0;
+  };
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    const boat = boatRef.current;
+    const moonF = moonFrontRef.current;
+    const moonB = moonBackRef.current;
+    if (!el || !boat || !moonF || !moonB) return;
 
     setReady(true);
+    const s = sim.current;
+
+    /* Moon: drawn behind Earth on the far half of its orbit, in front on the near half */
+    const placeMoon = (phi: number) => {
+      const m = moonPose(phi);
+      const tf = `translate(${m.x.toFixed(2)} ${m.y.toFixed(2)}) scale(${(1 + 0.16 * m.depth).toFixed(3)})`;
+      const front = m.depth > 0;
+      moonF.setAttribute("transform", tf);
+      moonB.setAttribute("transform", tf);
+      moonF.style.display = front ? "" : "none";
+      moonB.style.display = front ? "none" : "";
+    };
+
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setReduce(true);
       setInView(true);
+      placeMoon(MOON_PHI0);
+      boat.setAttribute("transform", `translate(${(BOAT_X0 + BOAT_X1) / 2} ${BOAT_Y})`);
       return;
     }
 
-    // 0 → 1 as the footer scrolls into view; drives the parallax rise of the hills and tree
+    const t0 = performance.now();
     let raf = 0;
-    const update = () => {
+    let last = 0;
+
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+    s.kick = schedule;
+
+    function frame(now: number) {
       raf = 0;
-      const r = el.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, (window.innerHeight - r.top) / Math.max(r.height, 1)));
-      el.style.setProperty("--p", p.toFixed(3));
-    };
+      const dt = last ? Math.min(now - last, 40) / 1000 : 1 / 60;
+      last = now;
+
+      /* ---- moon: one lap every MOON.period seconds, counter-clockwise ---- */
+      placeMoon(MOON_PHI0 - ((now - t0) / 1000) * ((Math.PI * 2) / MOON.period));
+
+      /* ---- boat ---- */
+      const km = 1 - Math.exp(-dt / 0.3);
+      s.mx += (s.tmx - s.mx) * km;
+      s.my += (s.tmy - s.my) * km;
+      s.boost *= Math.exp(-dt / 2.6); // the current slowly pulls the boat back
+      if (s.boost < 0.001) s.boost = 0;
+
+      /* scrolling again hands control back to the page */
+      if (s.auto && Math.abs(s.tp - s.autoTp) > 0.04) s.auto = false;
+
+      const prevX = s.x;
+      if (s.dragging) {
+        /* follows your pointer, with a little weight */
+        s.x += (s.dragX - s.x) * (1 - Math.exp(-dt / 0.05));
+      } else if (s.auto) {
+        /* rows home: quick at first, easing out as it nears Earth */
+        const d = BOAT_NEAR - s.x;
+        const step = clamp(Math.abs(d) * 0.9, 16, 120) * dt;
+        s.x = Math.abs(d) <= step ? BOAT_NEAR : s.x + Math.sign(d) * step;
+      } else {
+        /* follows the scroll position */
+        const target = Math.min(BOAT_X0 + (BOAT_X1 - BOAT_X0) * s.tp + s.boost * 60, BOAT_MAX);
+        s.x += (target - s.x) * (1 - Math.exp(-dt / 0.22));
+        if (Math.abs(target - s.x) < 0.05) s.x = target;
+      }
+
+      const vx = (s.x - prevX) / dt;
+      s.vx += (vx - s.vx) * (1 - Math.exp(-dt / 0.12));
+      s.lift += ((s.dragging ? 1 : 0) - s.lift) * (1 - Math.exp(-dt / 0.1));
+
+      const rot = -clamp(s.vx * 0.04 + s.boost * 4, -7, 7); // bow lifts when moving
+      const y = BOAT_Y - s.lift * 10;
+      const sc = 1 + s.lift * 0.06;
+      boat!.setAttribute(
+        "transform",
+        `translate(${s.x.toFixed(2)} ${y.toFixed(2)}) rotate(${rot.toFixed(2)}) scale(${sc.toFixed(3)})`
+      );
+      boat!.style.setProperty("--spd", clamp(Math.abs(s.vx) / 90).toFixed(2));
+
+      el!.style.setProperty("--mx", s.mx.toFixed(3));
+      el!.style.setProperty("--my", s.my.toFixed(3));
+
+      const moving =
+        Math.abs(s.vx) > 0.5 ||
+        s.dragging ||
+        s.boost > 0 ||
+        Math.abs(s.tmx - s.mx) > 0.001 ||
+        Math.abs(s.tmy - s.my) > 0.001;
+
+      if (s.visible || moving) schedule();
+      else last = 0;
+    }
+
+    /* 0 at the top of the footer coming into view, 1 at the very bottom of the page */
     const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
+      const r = el.getBoundingClientRect();
+      s.tp = clamp((window.innerHeight - r.top) / Math.max(r.height, 1));
+      schedule();
     };
-    update();
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
 
+    /* reveal the text once, and only animate the scene while it is on screen */
     const io = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          setInView(true);
-          io.disconnect();
-        }
+        s.visible = entry.isIntersecting;
+        if (entry.intersectionRatio >= 0.15) setInView(true);
+        if (s.visible) schedule();
       },
-      { threshold: 0.15 }
+      { threshold: [0, 0.15] }
     );
     io.observe(el);
 
@@ -452,6 +515,77 @@ export default function Footer({
     };
   }, []);
 
+  /* ---------- interaction ---------- */
+  const onSceneMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (reduce || e.pointerType === "touch") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const s = sim.current;
+    s.tmx = (e.clientX - r.left) / r.width - 0.5;
+    s.tmy = (e.clientY - r.top) / r.height - 0.5;
+    s.kick();
+  };
+
+  const onSceneLeave = () => {
+    const s = sim.current;
+    s.tmx = 0;
+    s.tmy = 0;
+    s.kick();
+  };
+
+  /* Click the stars: the boat surges toward Earth, then the current drags it back */
+  const onSceneClick = () => {
+    if (reduce) return;
+    const s = sim.current;
+    if (s.suppressClick) {
+      s.suppressClick = false; // this click was the end of a drag
+      return;
+    }
+    s.boost = Math.min(s.boost + 0.4, 1);
+    s.kick();
+    setSplash((n) => n + 1);
+  };
+
+  /* Grab the boat and pull it away from Earth; let go and it rows back on its own */
+  const onBoatDown = (e: ReactPointerEvent<SVGGElement>) => {
+    if (reduce) return;
+    const s = sim.current;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    s.dragging = true;
+    s.moved = false;
+    s.startX = e.clientX;
+    s.grab = s.x - toVB(e.clientX);
+    s.dragX = s.x;
+    ref.current?.setAttribute("data-drag", "true");
+    s.kick();
+  };
+
+  const onBoatMove = (e: ReactPointerEvent<SVGGElement>) => {
+    const s = sim.current;
+    if (!s.dragging) return;
+    if (Math.abs(e.clientX - s.startX) > 4) s.moved = true;
+    s.dragX = clamp(toVB(e.clientX) + s.grab, DRAG_MIN, BOAT_MAX);
+    s.kick();
+  };
+
+  const onBoatUp = (e: ReactPointerEvent<SVGGElement>) => {
+    const s = sim.current;
+    if (!s.dragging) return;
+    s.dragging = false;
+    ref.current?.removeAttribute("data-drag");
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+
+    if (s.moved) {
+      s.auto = true;
+      s.autoTp = s.tp;
+      s.suppressClick = true;
+      window.setTimeout(() => {
+        s.suppressClick = false;
+      }, 60);
+      setSplash((n) => n + 1);
+    }
+    s.kick();
+  };
+
   const toTop = () =>
     window.scrollTo({
       top: 0,
@@ -460,17 +594,19 @@ export default function Footer({
 
   const rise = (i: number) => ({ "--i": i }) as CSSProperties;
 
+  const SEA_PAD = "px-4 sm:px-8 md:px-12 lg:px-16 xl:px-20";
+
   return (
-    <footer ref={ref} id="footer" className="ft" data-theme={theme} data-ready={ready} data-in={inView}>
+    <footer ref={ref} id="footer" className="ft" data-ready={ready} data-in={inView}>
       <style>{CSS}</style>
 
       {/* ================= TOP: invitation + links ================= */}
-      <div className="mx-auto w-full px-4 pt-24 sm:px-8 sm:pt-32 md:px-12 lg:px-16 xl:px-20">
+      <div className={`mx-auto w-full pt-24 sm:pt-32 ${SEA_PAD}`}>
         <div className="grid gap-14 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-20">
           <div>
             <h2 className="ft-rise max-w-2xl text-4xl font-medium leading-[1.1] tracking-tight sm:text-5xl md:text-6xl" style={rise(0)}>
-              Got an idea? Let&apos;s{" "}
-              <span style={{ color: "var(--ft-accent-text)" }}>grow it together.</span>
+              Got a big idea?{" "}
+              <span style={{ color: "var(--ft-accent-text)" }}>Let&apos;s land it together.</span>
             </h2>
 
             <p className="ft-rise ft-muted mt-6 max-w-md text-base leading-7" style={rise(1)}>
@@ -527,107 +663,361 @@ export default function Footer({
         </div>
       </div>
 
-      {/* ================= ILLUSTRATION: the golden tree ================= */}
-      <div className="ft-scene mt-16 h-57.5 sm:h-75 lg:h-auto lg:max-h-160 lg:aspect-1440/400">
+      {/* ================= SCENE: a boat on a sea of stars, rowing toward Earth ================= */}
+      <div
+        aria-hidden="true"
+        className="ft-scene relative mt-12 cursor-pointer select-none overflow-hidden"
+        style={{ height: "max(240px, min(30.55vw, 640px))", touchAction: "pan-y" }}
+        onPointerMove={onSceneMove}
+        onPointerLeave={onSceneLeave}
+        onClick={onSceneClick}
+      >
         <svg
-          viewBox="0 0 1440 400"
-          preserveAspectRatio="xMaxYMax slice"
-          aria-hidden="true"
+          ref={svgRef}
+          viewBox={`0 0 ${VB_W} ${VB_H}`}
+          preserveAspectRatio="xMidYMax slice"
           focusable="false"
-          className="absolute inset-0 h-full w-full"
+          className="absolute bottom-0 left-1/2 -translate-x-1/2"
+          style={{ width: "max(100%, 780px)", height: "auto" }}
         >
           <defs>
-            <g id="ft-leaf">
-              <path d="M0 -16C7.5 -8.5 10 1.5 0 15 -10 1.5 -7.5 -8.5 0 -16Z" />
-              <path d="M0 -10V13" fill="none" strokeWidth="1" strokeLinecap="round" style={{ stroke: "var(--ft-vein)" }} />
+            {/* 4-point sparkle */}
+            <path id="ft-spark" d="M0 -9C1 -2 2 -1 9 0 2 1 1 2 0 9-1 2-2 1-9 0-2-1-1-2 0-9Z" />
+
+            {/* galaxies */}
+            <g id="ft-gal-big" strokeLinecap="round" fill="none">
+              <circle r="30" fill="url(#ft-core)" stroke="none" />
+              <path d={GAL_BIG.a} strokeWidth="1.1" style={{ stroke: "var(--ft-star)", strokeOpacity: 0.55 }} />
+              <path d={GAL_BIG.b} strokeWidth="1.8" style={{ stroke: "var(--ft-star)", strokeOpacity: 0.85 }} />
+              <path d={GAL_BIG.c} strokeWidth="2.4" style={{ stroke: "var(--ft-accent)" }} />
+              <circle r="2.6" style={{ fill: "var(--ft-accent)" }} stroke="none" />
             </g>
-            <radialGradient id="ft-glow" cx="50%" cy="50%" r="50%">
-              <stop offset="0" style={{ stopColor: "var(--ft-glow)", stopOpacity: "var(--ft-glow-a)" }} />
-              <stop offset="1" style={{ stopColor: "var(--ft-glow)", stopOpacity: 0 }} />
+            <g id="ft-gal-small" strokeLinecap="round" fill="none">
+              <circle r="16" fill="url(#ft-core)" stroke="none" />
+              <path d={GAL_SMALL.a} strokeWidth="1" style={{ stroke: "var(--ft-star)", strokeOpacity: 0.5 }} />
+              <path d={GAL_SMALL.b} strokeWidth="1.6" style={{ stroke: "var(--ft-star)", strokeOpacity: 0.8 }} />
+              <path d={GAL_SMALL.c} strokeWidth="2" style={{ stroke: "var(--ft-accent)" }} />
+            </g>
+
+            {/* Earth surface tiles (400 wide, they scroll sideways to fake rotation) */}
+            <g id="ft-land-tile">
+              <g style={{ fill: "var(--ft-land)" }}>
+                <path d="M40 -60C70 -70 95 -50 90 -25 85 -5 100 10 85 35 75 55 60 70 50 60 45 40 55 20 40 5 25 -10 20 -40 40 -60Z" />
+                <path d="M180 -62C205 -70 235 -60 245 -40 260 -20 250 5 238 25 228 45 215 65 200 55 190 35 195 15 180 0 165 -15 160 -45 180 -62Z" />
+                <path d="M270 -68C310 -76 355 -66 372 -44 380 -25 360 -12 340 -16 320 -6 300 -20 280 -30 262 -42 258 -58 270 -68Z" />
+                <path d="M120 20C132 14 142 22 138 32 132 40 118 36 120 20Z" />
+                <path d="M330 40C350 34 366 44 358 56 346 62 328 56 330 40Z" />
+              </g>
+              <g fill="#fff" fillOpacity=".88">
+                <path d="M0 -102H400V-88C360 -82 320 -92 280 -86 240 -80 200 -92 160 -86 120 -80 80 -90 40 -85 20 -83 10 -87 0 -86Z" />
+                <path d="M0 102H400V90C350 96 300 88 250 93 200 98 150 88 100 93 50 98 20 90 0 92Z" />
+              </g>
+            </g>
+            <g id="ft-cloud-tile" fill="#fff" fillOpacity=".55">
+              <ellipse cx="60" cy="-40" rx="26" ry="5" />
+              <ellipse cx="150" cy="-10" rx="30" ry="5" />
+              <ellipse cx="240" cy="30" rx="34" ry="6" />
+              <ellipse cx="330" cy="-60" rx="22" ry="4" />
+              <ellipse cx="120" cy="55" rx="28" ry="5" />
+              <ellipse cx="290" cy="72" rx="24" ry="4" />
+            </g>
+
+            {/* the Moon */}
+            <g id="ft-moon">
+              <circle r={MOON.r} style={{ fill: "var(--ft-moon)", stroke: "var(--ft-line-strong)" }} strokeWidth=".8" />
+              <g style={{ fill: "var(--ft-moon-crater)" }} fillOpacity=".55">
+                <circle cx="-8" cy="-6" r="6" />
+                <circle cx="9" cy="4" r="4.2" />
+                <circle cx="-3" cy="12" r="3" />
+                <circle cx="12" cy="-12" r="2.6" />
+                <circle cx="-15" cy="8" r="2.2" />
+              </g>
+              <circle r={MOON.r} fill="url(#ft-moon-shade)" />
+            </g>
+
+            <clipPath id="ft-earth-clip">
+              <circle r={EARTH.r} />
+            </clipPath>
+
+            {/* gradients */}
+            <radialGradient id="ft-atmo" cx="50%" cy="50%" r="50%">
+              <stop offset="0.58" stopColor="#6EB6FF" stopOpacity="0" />
+              <stop offset="0.62" style={{ stopColor: "#6EB6FF", stopOpacity: "var(--ft-atmo-a)" }} />
+              <stop offset="1" stopColor="#6EB6FF" stopOpacity="0" />
             </radialGradient>
+            <radialGradient id="ft-shade" cx="35%" cy="30%" r="85%">
+              <stop offset="0" stopColor="#00081c" stopOpacity="0" />
+              <stop offset="0.55" stopColor="#00081c" stopOpacity="0.08" />
+              <stop offset="1" stopColor="#00081c" stopOpacity="0.7" />
+            </radialGradient>
+            <radialGradient id="ft-moon-shade" cx="35%" cy="30%" r="85%">
+              <stop offset="0" stopColor="#00081c" stopOpacity="0" />
+              <stop offset="0.5" stopColor="#00081c" stopOpacity="0.1" />
+              <stop offset="1" stopColor="#00081c" stopOpacity="0.62" />
+            </radialGradient>
+            <radialGradient id="ft-core">
+              <stop offset="0" style={{ stopColor: "var(--ft-accent)", stopOpacity: 0.7 }} />
+              <stop offset="1" style={{ stopColor: "var(--ft-accent)", stopOpacity: 0 }} />
+            </radialGradient>
+            <radialGradient id="ft-neb">
+              <stop offset="0" style={{ stopColor: "var(--ft-accent)", stopOpacity: "var(--ft-neb-a)" }} />
+              <stop offset="1" style={{ stopColor: "var(--ft-accent)", stopOpacity: 0 }} />
+            </radialGradient>
+            <radialGradient id="ft-neb2">
+              <stop offset="0" style={{ stopColor: "#6EB6FF", stopOpacity: "calc(var(--ft-neb-a) * .8)" }} />
+              <stop offset="1" stopColor="#6EB6FF" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id="ft-horizon">
+              <stop offset="0" style={{ stopColor: "var(--ft-accent)", stopOpacity: 0.3 }} />
+              <stop offset="1" style={{ stopColor: "var(--ft-accent)", stopOpacity: 0 }} />
+            </radialGradient>
+            <linearGradient id="ft-haze" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" style={{ stopColor: "var(--ft-bg)", stopOpacity: 0 }} />
+              <stop offset="0.22" style={{ stopColor: "var(--ft-bg)", stopOpacity: 0.85 }} />
+              <stop offset="0.4" style={{ stopColor: "var(--ft-bg)", stopOpacity: 1 }} />
+            </linearGradient>
+            <linearGradient id="ft-trail" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="90" y2="-30">
+              <stop offset="0" style={{ stopColor: "var(--ft-star)", stopOpacity: 1 }} />
+              <stop offset="1" style={{ stopColor: "var(--ft-star)", stopOpacity: 0 }} />
+            </linearGradient>
           </defs>
 
-          {/* soft light behind the tree */}
-          <g className="ft-pulse">
-            <circle cx="1175" cy="185" r="190" fill="url(#ft-glow)" />
+          {/* ---------- sky ---------- */}
+          <g className="ft-l1">
+            <ellipse cx="640" cy="150" rx="720" ry="62" transform="rotate(-14 640 150)" fill="url(#ft-neb)" />
+            <ellipse cx="900" cy="110" rx="420" ry="40" transform="rotate(-14 900 110)" fill="url(#ft-neb2)" />
+            <path d={SKY_FAR} strokeLinecap="round" strokeWidth="1" fill="none" style={{ stroke: "var(--ft-star)", strokeOpacity: 0.45 }} />
           </g>
 
-          {/* far + mid hills */}
-          <g className="ft-px-far">
-            <path
-              fill="var(--ft-hill-far)"
-              d="M0 300 C200 260 380 290 560 275 C760 258 900 300 1100 285 C1250 275 1350 290 1440 280 V400 H0Z"
-            />
-          </g>
-          <g className="ft-px-mid">
-            <path
-              fill="var(--ft-hill-mid)"
-              d="M0 335 C220 305 420 330 640 318 C860 305 1020 335 1240 322 C1330 316 1400 322 1440 318 V400 H0Z"
-            />
-          </g>
-
-          {/* tree */}
-          <g className="ft-px-tree">
-            <path
-              fill="var(--ft-trunk)"
-              d="M1156 362 C1164 322 1166 290 1163 252 C1161 220 1156 196 1152 170 L1166 168 C1172 196 1180 222 1184 254 C1190 292 1192 326 1204 362 Z"
-            />
-
-            {BRANCHES.map((b, i) => (
-              <g
-                key={i}
-                className="ft-sway"
-                style={
-                  {
-                    "--ox": `${b.pivot[0]}px`,
-                    "--oy": `${b.pivot[1]}px`,
-                    "--amp": b.amp,
-                    "--dur": `${b.dur}s`,
-                    "--delay": `${b.delay}s`,
-                  } as CSSProperties
-                }
-              >
-                <path d={b.d} fill="none" strokeLinecap="round" strokeWidth={b.w} style={{ stroke: "var(--ft-trunk)" }} />
-                {b.leaves.map((l, k) => (
-                  <LeafUse key={k} l={l} />
-                ))}
+          <g className="ft-l1">
+            {/* far galaxies */}
+            <g transform="translate(205 150) rotate(18) scale(1 .45)">
+              <g className="ft-spin" style={{ "--spin": "220s" } as CSSProperties}>
+                <use href="#ft-gal-small" />
               </g>
-            ))}
+            </g>
+            <g transform="translate(1275 92) rotate(-35) scale(.8 .32)">
+              <g className="ft-spin" style={{ "--spin": "260s" } as CSSProperties}>
+                <use href="#ft-gal-small" />
+              </g>
+            </g>
+          </g>
 
-            {/* leaves letting go of the canopy */}
-            {DROPS.map((d, i) => (
-              <g key={i} transform={`translate(${d.x} ${d.y})`}>
-                <g
-                  className="ft-drop"
-                  style={{ "--dy": `${d.dy}px`, "--dur": `${d.dur}s`, "--delay": `${d.delay}s` } as CSSProperties}
-                >
-                  <g className="ft-drift" style={{ "--dx": `${d.dx}px` } as CSSProperties}>
-                    <g className="ft-flip">
-                      <use href="#ft-leaf" style={{ fill: `var(--ft-leaf-${d.v})` }} transform="scale(.9)" />
-                    </g>
-                  </g>
+          <g className="ft-l2">
+            {/* the main galaxy, tilted and slowly turning */}
+            <g transform="translate(610 105) rotate(-22) scale(1 .5)">
+              <g className="ft-spin">
+                <use href="#ft-gal-big" />
+              </g>
+            </g>
+            <path d={SKY_MID} strokeLinecap="round" strokeWidth="1.5" fill="none" style={{ stroke: "var(--ft-star)", strokeOpacity: 0.6 }} />
+          </g>
+
+          <g className="ft-l3">
+            <path d={SKY_NEAR} strokeLinecap="round" strokeWidth="2.2" fill="none" style={{ stroke: "var(--ft-star)", strokeOpacity: 0.85 }} />
+            {TWINKLES.map((t, i) => (
+              <circle
+                key={i}
+                className="ft-twinkle"
+                cx={t.x}
+                cy={t.y}
+                r={t.s}
+                style={{ fill: "var(--ft-star)", "--t": `${t.t}s`, "--d": `${t.d}s` } as CSSProperties}
+              />
+            ))}
+            {SPARKS.map((s, i) => (
+              <g key={i} transform={`translate(${s.x} ${s.y}) scale(${s.s})`}>
+                <g className="ft-spark" style={{ "--d": `${s.d}s` } as CSSProperties}>
+                  <use href="#ft-spark" style={{ fill: "var(--ft-accent)" }} />
                 </g>
               </g>
             ))}
           </g>
 
-          {/* front ground (same colour as the bottom bar) + fallen leaves */}
-          <path
-            fill="var(--ft-ground)"
-            d="M0 365 C260 345 520 368 780 358 C1040 348 1250 368 1440 356 V400 H0Z"
-          />
-          {GROUND_LEAVES.map((l, i) => (
-            <LeafUse key={i} l={l} flat />
+          {/* shooting star */}
+          <g transform="translate(1120 36)">
+            <g className="ft-shoot">
+              <path d="M0 0L90 -30" stroke="url(#ft-trail)" strokeWidth="2" strokeLinecap="round" fill="none" />
+            </g>
+          </g>
+
+          {/* warm glow along the horizon */}
+          <ellipse cx={VB_W / 2} cy={HORIZON + 2} rx="680" ry="26" fill="url(#ft-horizon)" />
+
+          {/* ---------- Moon orbit (far half) and Moon when it is behind Earth ---------- */}
+          <g transform={`translate(${EARTH.x} ${EARTH.y}) rotate(${((MOON.tilt * 180) / Math.PI).toFixed(1)})`}>
+            <path
+              d={`M${-MOON.rx} 0A${MOON.rx} ${MOON.ry} 0 0 1 ${MOON.rx} 0`}
+              fill="none" strokeLinecap="round" strokeDasharray="1 7" strokeWidth="1.4"
+              style={{ stroke: "var(--ft-star)", strokeOpacity: 0.3 }}
+            />
+          </g>
+          <g ref={moonBackRef} transform={`translate(${moonPose(MOON_PHI0).x.toFixed(2)} ${moonPose(MOON_PHI0).y.toFixed(2)})`} style={{ display: moonPose(MOON_PHI0).depth > 0 ? "none" : undefined }}>
+            <use href="#ft-moon" />
+          </g>
+
+          {/* ---------- Earth ---------- */}
+          <g transform={`translate(${EARTH.x} ${EARTH.y})`}>
+            <g className="ft-pulse">
+              <circle r={EARTH.r * 1.65} fill="url(#ft-atmo)" />
+            </g>
+            <g clipPath="url(#ft-earth-clip)">
+              <rect x={-EARTH.r} y={-EARTH.r} width={EARTH.r * 2} height={EARTH.r * 2} style={{ fill: "var(--ft-ocean)" }} />
+              <g transform={`translate(${-EARTH.r} 0)`}>
+                <g className="ft-land">
+                  <use href="#ft-land-tile" />
+                  <use href="#ft-land-tile" x="400" />
+                </g>
+              </g>
+              <g transform={`translate(${-EARTH.r} 0)`}>
+                <g className="ft-clouds">
+                  <use href="#ft-cloud-tile" />
+                  <use href="#ft-cloud-tile" x="400" />
+                </g>
+              </g>
+              <circle r={EARTH.r} fill="url(#ft-shade)" />
+            </g>
+            <circle r={EARTH.r} fill="none" stroke="#9fd0ff" strokeOpacity=".5" strokeWidth="1.5" />
+          </g>
+
+          {/* Moon orbit (near half) and Moon when it passes in front of Earth */}
+          <g transform={`translate(${EARTH.x} ${EARTH.y}) rotate(${((MOON.tilt * 180) / Math.PI).toFixed(1)})`}>
+            <path
+              d={`M${-MOON.rx} 0A${MOON.rx} ${MOON.ry} 0 0 0 ${MOON.rx} 0`}
+              fill="none" strokeLinecap="round" strokeDasharray="1 7" strokeWidth="1.4"
+              style={{ stroke: "var(--ft-star)", strokeOpacity: 0.3 }}
+            />
+          </g>
+          <g ref={moonFrontRef} transform={`translate(${moonPose(MOON_PHI0).x.toFixed(2)} ${moonPose(MOON_PHI0).y.toFixed(2)})`} style={{ display: moonPose(MOON_PHI0).depth > 0 ? undefined : "none" }}>
+            <use href="#ft-moon" />
+          </g>
+
+          {/* haze: the bottom of Earth sinks into the star sea */}
+          <rect x="0" y={HORIZON - 4} width={VB_W} height={VB_H - HORIZON + 4} fill="url(#ft-haze)" />
+
+          {/* ---------- sea of stars (back rows) ---------- */}
+          {SEA.filter((r) => !r.front).map((r, i) => (
+            <path
+              key={i}
+              className="ft-sea-row"
+              d={r.d}
+              fill="none"
+              strokeLinecap="round"
+              strokeWidth={r.size}
+              style={{ stroke: "var(--ft-star)", "--o": r.o, "--dur": `${r.dur}s`, "--delay": `${r.delay}s` } as CSSProperties}
+            />
+          ))}
+
+          {/* Earth's reflection */}
+          <g className="ft-shimmer">
+            <path d={REFLECT_A} fill="none" strokeLinecap="round" strokeWidth="1.8" style={{ stroke: "var(--ft-reflect)", strokeOpacity: 0.8 }} />
+            <path d={REFLECT_B} fill="none" strokeLinecap="round" strokeWidth="3" style={{ stroke: "var(--ft-reflect)" }} />
+          </g>
+
+          {/* ---------- the boat ---------- */}
+          <g
+            ref={boatRef}
+            transform={`translate(${BOAT_X0} ${BOAT_Y})`}
+            style={{ filter: "drop-shadow(0 0 1.2px var(--ft-rim))" }}
+            onPointerDown={onBoatDown}
+            onPointerMove={onBoatMove}
+            onPointerUp={onBoatUp}
+            onPointerCancel={onBoatUp}
+          >
+            {/* ripple when you nudge it */}
+            {splash > 0 && (
+              <ellipse key={splash} className="ft-ripple" cx="0" cy="14" rx="10" ry="2.6" fill="none" stroke="var(--ft-accent)" strokeWidth="1.2" />
+            )}
+
+            {/* wake: gets brighter the faster the boat moves */}
+            <g className="ft-wakes">
+            {[
+              { x: -64, y: 8, d: 0 },
+              { x: -78, y: 12, d: -0.5 },
+              { x: -92, y: 7, d: -1 },
+              { x: -66, y: 2, d: -1.5 },
+              { x: -84, y: 16, d: -2 },
+            ].map((w, i) => (
+              <circle key={i} className="ft-wake" cx={w.x} cy={w.y} r="1.7" style={{ fill: "var(--ft-accent)", "--d": `${w.d}s` } as CSSProperties} />
+            ))}
+            </g>
+
+            <g className="ft-bob">
+              {/* hull */}
+              <path d="M-52 -10C-46 12 -26 19 0 19 26 19 46 12 52 -10 26 -4 -26 -4 -52 -10Z" style={{ fill: "var(--ft-figure)" }} />
+              <path d="M-49 -8C-24 -2 24 -2 49 -8" fill="none" stroke="var(--ft-accent)" strokeWidth="1.6" strokeLinecap="round" />
+
+              {/* seat */}
+              <rect x="-14" y="-9" width="16" height="2.6" style={{ fill: "var(--ft-figure)" }} />
+
+              {/* the stick figure */}
+              <g fill="none" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={{ stroke: "var(--ft-figure)" }}>
+                <circle cx="-5" cy="-45" r="6.5" style={{ fill: "var(--ft-figure)" }} />
+                <path d="M-6 -37L-8 -12" />
+                <path d="M-8 -12L6 -15L9 -7" />
+
+                {/* arm follows the oar handle */}
+                <line x1="-6" y1="-35" x2="-8.2" y2="-25.8">
+                  {!reduce && (
+                    <>
+                      <animate attributeName="x2" values="-8.2;1;-8.2" keyTimes={ROW.times} calcMode="spline" keySplines={ROW.splines} dur={ROW.dur} repeatCount="indefinite" />
+                      <animate attributeName="y2" values="-25.8;-33.3;-25.8" keyTimes={ROW.times} calcMode="spline" keySplines={ROW.splines} dur={ROW.dur} repeatCount="indefinite" />
+                    </>
+                  )}
+                </line>
+              </g>
+
+              {/* oar */}
+              <g>
+                {!reduce && (
+                  <animateTransform
+                    attributeName="transform"
+                    type="rotate"
+                    values={`-12 ${ROW.pivot};12 ${ROW.pivot};-12 ${ROW.pivot}`}
+                    keyTimes={ROW.times}
+                    calcMode="spline"
+                    keySplines={ROW.splines}
+                    dur={ROW.dur}
+                    repeatCount="indefinite"
+                  />
+                )}
+                <line x1="-4" y1="-30" x2="28.9" y2="10.2" strokeWidth="2.2" strokeLinecap="round" style={{ stroke: "var(--ft-figure)" }} />
+                <line x1="28.9" y1="10.2" x2="35.2" y2="18" strokeWidth="4.6" strokeLinecap="round" stroke="var(--ft-accent)" />
+              </g>
+              <circle cx="14" cy="-8" r="2" style={{ fill: "var(--ft-figure)" }} />
+            </g>
+
+            {/* generous invisible grab area */}
+            <rect className="ft-hit" x="-72" y="-74" width="144" height="116" fill="transparent" />
+          </g>
+
+          {/* ---------- sea of stars (front rows, overlap the hull) ---------- */}
+          {SEA.filter((r) => r.front).map((r, i) => (
+            <path
+              key={i}
+              className="ft-sea-row"
+              d={r.d}
+              fill="none"
+              strokeLinecap="round"
+              strokeWidth={r.size}
+              style={{ stroke: "var(--ft-star)", "--o": r.o, "--dur": `${r.dur}s`, "--delay": `${r.delay}s` } as CSSProperties}
+            />
           ))}
         </svg>
+
+        <span
+          className={`ft-hint ft-muted pointer-events-none absolute bottom-4 left-4 text-xs sm:left-8 md:left-12 lg:left-16 xl:left-20 ${splash > 0 ? "opacity-0" : "opacity-100"}`}
+        >
+          Drag the boat away. It will row its way back
+        </span>
       </div>
 
       {/* ================= BOTTOM BAR ================= */}
       <div className="ft-bar">
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-4 px-4 py-6 text-sm sm:px-6 lg:px-8">
+        <div className={`mx-auto flex w-full flex-wrap items-center justify-between gap-x-6 gap-y-4 py-6 text-sm ${SEA_PAD}`}>
           <p className="ft-muted flex flex-wrap items-center gap-x-1.5">
             <span>Made with</span>
-            <svg className="ft-heart" aria-label="love" role="img" width="14" height="14" viewBox="0 0 24 24" fill="var(--ft-accent-text)">
+            <svg className="ft-heart" aria-label="love" role="img" width="14" height="14" viewBox="0 0 24 24" fill="var(--ft-accent)">
               <path d="M12 21s-6.7-4.35-9.33-8.2C-.43 8.12 1.5 3 6 3c2.1 0 4 1.2 5 3 1-1.8 2.9-3 5-3 4.5 0 6.43 5.12 3.33 9.8C18.7 16.65 12 21 12 21z" />
             </svg>
             <span>

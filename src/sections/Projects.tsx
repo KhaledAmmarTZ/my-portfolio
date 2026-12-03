@@ -21,9 +21,9 @@ export default function Projects() {
 
             {/* Featured Work */}
             <div className="flex items-center gap-3">
-              <span className="h-px w-10 bg-[#D4AF37]" />
+              <span className="h-px w-10 bg-[#FF7A3D]" />
 
-              <span className="text-sm uppercase tracking-[0.3em] text-[#D4AF37]">
+              <span className="text-sm uppercase tracking-[0.3em] text-[#FF7A3D]">
                 Featured Work
               </span>
             </div>

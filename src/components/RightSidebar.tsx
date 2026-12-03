@@ -94,14 +94,14 @@ export default function RightSidebar({
             w-12 h-12
             flex items-center justify-center
             rounded-xl
-            bg-[#15161A]
-            border border-[#D4AF37]/40
+            bg-[#041A35]
+            border border-[#FF7A3D]
             transition-all duration-150
             cursor-pointer
             select-none
             ${
               pressed === item.id
-                ? "shadow-[0_0_18px_rgba(212,175,55,0.45)] scale-95"
+                ? "shadow-[0_0_18px_rgba(255,122,61,0.45)]"
                 : ""
             }
           `}

@@ -48,22 +48,22 @@ export default function Button({
 
   // VARIANTS
   const gold =
-    "bg-[#D4AF37] text-black";
+    "bg-[#FF7A3D] text-black";
 
   const dark =
-    "bg-[#15161A] border border-[#D4AF37] text-white";
+    "bg-[#15161A] border border-[#FF7A3D] text-white";
 
   // PRESS GLOW
   const pressGlow =
     pressed
-      ? "shadow-[0_0_18px_rgba(212,175,55,0.45)]"
+      ? "shadow-[0_0_18px_rgba(255,122,61,0.45)]"
       : "";
 
   // TEXT COLOR
   const textColor =
     variant === "dark"
       ? pressed
-        ? "text-[#D4AF37]"
+        ? "text-[#FF7A3D]"
         : "text-white"
       : "text-black";
 

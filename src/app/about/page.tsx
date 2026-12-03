@@ -14,38 +14,40 @@ const display = Instrument_Serif({
   style: ["normal"],
 });
 
+/*
+  Background and base text color come from globals.css (--background / --foreground).
+  Light mode uses a darker orange for text (#B8470F) because #FF7A3D is too
+  low-contrast on the cream background. Fills and lines use #FF7A3D.
+*/
 const themeCss = `
 .about-theme {
-  color-scheme: light dark;
-  --bg: #f7f5f0;
-  --fg: #111115;
-  --fg-1: rgba(17, 17, 21, 0.9);
-  --fg-2: rgba(17, 17, 21, 0.75);
-  --fg-3: rgba(17, 17, 21, 0.66);
-  --fg-4: rgba(17, 17, 21, 0.6);
-  --line: rgba(17, 17, 21, 0.12);
-  --line-strong: rgba(17, 17, 21, 0.22);
-  --surface: rgba(17, 17, 21, 0.03);
-  --surface-2: rgba(17, 17, 21, 0.05);
-  --accent: #7F6200;
-  --accent-fill: #B8921A;
-  --accent-line: rgba(184, 146, 26, 0.8);
+  --bg: var(--background);
+  --fg: var(--foreground);
+  --fg-1: rgba(11, 11, 15, 0.9);
+  --fg-2: rgba(11, 11, 15, 0.75);
+  --fg-3: rgba(11, 11, 15, 0.66);
+  --fg-4: rgba(11, 11, 15, 0.6);
+  --line: rgba(11, 11, 15, 0.12);
+  --line-strong: rgba(11, 11, 15, 0.22);
+  --surface: rgba(11, 11, 15, 0.03);
+  --surface-2: rgba(11, 11, 15, 0.05);
+  --accent: #B8470F;
+  --accent-fill: #FF7A3D;
+  --accent-line: rgba(255, 122, 61, 0.8);
 }
 @media (prefers-color-scheme: dark) {
   .about-theme {
-    --bg: #0B0B0F;
-    --fg: #FFFFFF;
-    --fg-1: rgba(255, 255, 255, 0.85);
-    --fg-2: rgba(255, 255, 255, 0.65);
-    --fg-3: rgba(255, 255, 255, 0.55);
-    --fg-4: rgba(255, 255, 255, 0.5);
+    --fg-1: rgba(240, 247, 255, 0.85);
+    --fg-2: rgba(240, 247, 255, 0.65);
+    --fg-3: rgba(240, 247, 255, 0.55);
+    --fg-4: rgba(240, 247, 255, 0.5);
     --line: rgba(255, 255, 255, 0.1);
     --line-strong: rgba(255, 255, 255, 0.18);
     --surface: rgba(255, 255, 255, 0.015);
     --surface-2: rgba(255, 255, 255, 0.05);
-    --accent: #D4AF37;
-    --accent-fill: #D4AF37;
-    --accent-line: rgba(212, 175, 55, 0.7);
+    --accent: #FF7A3D;
+    --accent-fill: #FF7A3D;
+    --accent-line: rgba(255, 122, 61, 0.7);
   }
 }
 `;
@@ -175,7 +177,7 @@ export default function AboutPage() {
   ];
 
   return (
-    <main className="about-theme min-h-screen overflow-x-hidden bg-(--bg) text-(--fg)">
+    <main className="about-theme min-h-screen overflow-x-hidden text-(--fg)">
       <style>{themeCss}</style>
       <Navbar />
 
@@ -235,10 +237,8 @@ export default function AboutPage() {
       <section className="border-t border-(--line)">
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20 lg:py-28">
           <div className="lg:sticky lg:top-28 lg:self-start">
-
-            {/* Portrait: artboard-style label plus an offset gold outline */}
+            {/* Portrait: artboard-style label plus an offset accent outline */}
             <figure className="group mt-10 max-w-xs pb-3 pr-3 sm:max-w-sm">
-
               <div className="relative">
                 <span
                   aria-hidden
@@ -465,7 +465,7 @@ export default function AboutPage() {
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
             <Link
               href="/projects"
-              className={`inline-flex items-center justify-center rounded-[10px] bg-[#D4AF37] px-6 py-3 text-sm font-medium text-black transition-colors hover:bg-[#E1BF55] ${focusRing}`}
+              className={`inline-flex items-center justify-center rounded-[10px] bg-[#FF7A3D] px-6 py-3 text-sm font-medium text-black transition-colors hover:bg-[#FF9460] ${focusRing}`}
             >
               View projects
             </Link>

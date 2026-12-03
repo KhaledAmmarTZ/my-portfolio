@@ -197,8 +197,13 @@ const CSS = `
   --sk-bg: #FBF8F2; --sk-card: #e9e7e2; --sk-card-hover: #dfdcd5; --sk-ink: #000000;
   --sk-muted: #55514a; --sk-line: #a9a9a9; --sk-accent: #D4AF37;
   --sk-gold-ink: color-mix(in srgb, #D4AF37 62%, var(--sk-ink));
-  box-sizing: border-box; width: 100%; overflow-x: clip;
-  padding: clamp(48px, 7vw, 96px) clamp(16px, 6vw, 80px);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+  overflow-x: clip;
+  padding: clamp(48px, 7vw, 96px) clamp(16px, 3vw, 40px);
   background: var(--sk-bg); color: var(--sk-ink);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -207,7 +212,11 @@ const CSS = `
 .dark .sk[data-theme="system"], .sk[data-theme="dark"] { ${DARK_TOKENS} }
 .sk button { font: inherit; color: inherit; }
 .sk button:focus-visible { outline: 2px solid var(--sk-accent); outline-offset: 3px; }
-.sk-in { max-width: 1280px; margin: 0 auto; }
+.sk-in {
+  width: 100%;
+  max-width: none;
+  margin: 0 auto;
+}
 
 .sk-header { max-width: 700px; text-align: left; }
 .sk-eyebrow { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 18px; color: var(--sk-gold-ink); font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }

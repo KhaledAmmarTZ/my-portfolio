@@ -183,6 +183,31 @@ const STARS = (() => {
   return Array.from({ length: 44 }, () => ({ x: r() * VW, y: r() * VH, r: 0.7 + r() * 1.5, o: 0.18 + r() * 0.4 }));
 })();
 
+/* Extra stars like the footer: some twinkle, a few are orange sparkles. */
+const rand = (seed: number) => {
+  let s = seed;
+  return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+};
+
+const TWINKLES = (() => {
+  const r = rand(19);
+  return Array.from({ length: 14 }, () => ({
+    x: r() * VW,
+    y: r() * VH,
+    r: 1 + r() * 1.2,
+    d: -r() * 6,
+    t: 2.4 + r() * 3,
+  }));
+})();
+
+const SPARKS = [
+  { x: 90, y: 70, s: 0.9, d: 0 },
+  { x: 880, y: 110, s: 0.7, d: -1.2 },
+  { x: 130, y: 520, s: 0.8, d: -2.1 },
+  { x: 930, y: 480, s: 0.6, d: -0.6 },
+  { x: 520, y: 40, s: 0.7, d: -2.7 },
+];
+
 /* -------------------------------------------------------------------------- */
 /* Styles                                                                      */
 /* -------------------------------------------------------------------------- */
@@ -229,6 +254,17 @@ const CSS = `
 .sk-stage { position: relative; width: 100%; aspect-ratio: ${VW} / ${VH}; margin-top: clamp(16px, 3vw, 40px); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .sk-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .sk-star { fill: var(--sk-ink); }
+.sk-twinkle { fill: var(--sk-ink); opacity: .7; animation: sk-twinkle var(--t) ease-in-out var(--d) infinite; }
+.sk-spark { fill: var(--sk-accent); transform-box: fill-box; transform-origin: center; animation: sk-spark 3.4s ease-in-out var(--d) infinite; }
+.sk-shoot { opacity: 0; animation: sk-shoot 11s linear 3s infinite; }
+@keyframes sk-twinkle { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+@keyframes sk-spark { 0%, 100% { scale: .6; opacity: .4; } 50% { scale: 1; opacity: 1; } }
+@keyframes sk-shoot {
+  0%   { translate: 0 0; opacity: 0; }
+  2%   { opacity: 1; }
+  9%   { translate: -360px 120px; opacity: 0; }
+  100% { translate: -360px 120px; opacity: 0; }
+}
 .sk-ring { fill: none; stroke: var(--sk-line); stroke-width: 1.3px; stroke-dasharray: 2 8; stroke-linecap: round; transition: stroke .35s, stroke-width .35s, opacity .6s; }
 .sk-stage[data-docked="true"] .sk-ring { opacity: .22; }
 .sk-ring[data-s="hot"] { stroke: var(--sk-accent); }
@@ -530,11 +566,50 @@ export default function Skills({ theme = "system", className = "" }: SkillsProps
           }}
         >
           <svg className="sk-svg" ref={svgRef} viewBox={`0 0 ${box.w} ${box.h}`} aria-hidden="true">
+            <defs>
+              <linearGradient id="sk-trail" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="90" y2="-30">
+                <stop offset="0" style={{ stopColor: "var(--sk-ink)", stopOpacity: 1 }} />
+                <stop offset="1" style={{ stopColor: "var(--sk-ink)", stopOpacity: 0 }} />
+              </linearGradient>
+            </defs>
+
             <g ref={stars}>
               {STARS.map((s, i) => (
                 <circle key={i} className="sk-star" cx={(s.x * box.w) / VW} cy={(s.y * box.h) / VH} r={s.r * Math.max(0.7, box.w / VW)} opacity={s.o} />
               ))}
+
+              {TWINKLES.map((t, i) => (
+                <circle
+                  key={`tw-${i}`}
+                  className="sk-twinkle"
+                  cx={(t.x * box.w) / VW}
+                  cy={(t.y * box.h) / VH}
+                  r={t.r * Math.max(0.7, box.w / VW)}
+                  style={{ "--t": `${t.t}s`, "--d": `${t.d}s` } as React.CSSProperties}
+                />
+              ))}
+
+              {SPARKS.map((s, i) => (
+                <g
+                  key={`sp-${i}`}
+                  transform={`translate(${(s.x * box.w) / VW} ${(s.y * box.h) / VH}) scale(${s.s * Math.max(0.7, box.w / VW)})`}
+                >
+                  <path
+                    className="sk-spark"
+                    d="M0 -9C1 -2 2 -1 9 0 2 1 1 2 0 9-1 2-2 1-9 0-2-1-1-2 0-9Z"
+                    style={{ "--d": `${s.d}s` } as React.CSSProperties}
+                  />
+                </g>
+              ))}
+
+              {/* occasional shooting star */}
+              <g transform={`translate(${box.w * 0.85} ${box.h * 0.08})`}>
+                <g className="sk-shoot">
+                  <path d="M0 0L90 -30" stroke="url(#sk-trail)" strokeWidth="2" strokeLinecap="round" fill="none" />
+                </g>
+              </g>
             </g>
+
             {LAYERS.map((L, l) => (
               <ellipse key={L.id} className="sk-ring" data-s={ringState(L.id)} cx={box.w / 2} cy={box.h / 2} rx={(A(l) * box.w) / VW} ry={(B(l) * box.h) / VH} />
             ))}

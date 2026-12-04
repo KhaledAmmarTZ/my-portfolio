@@ -24,10 +24,12 @@ export default function Home() {
         <Footer />
       </div>
 
-      {/* <GoldenLeaves
+      <GoldenLeaves
         startSelector="#quote-section"
         startAt={0.38}
-      /> */}
+        endSelector="#footer"
+        endAt={0.75}
+      />
     </div>
   );
 }

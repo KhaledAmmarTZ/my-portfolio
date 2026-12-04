@@ -20,6 +20,12 @@ type GoldenLeavesProps = {
 
   /** Starting position inside the target section: 0 = top, 0.5 = middle, 1 = bottom. */
   startAt?: number;
+
+  /** CSS selector of the section where the leaves should stop. */
+  endSelector?: string;
+
+  /** Stop position inside the end section: 0 = top, 0.5 = middle, 1 = bottom. */
+  endAt?: number;
 };
 
 type Leaf = {
@@ -34,6 +40,8 @@ type Leaf = {
   tilt: number;
   spin: number;
   opacity: number;
+  blink: number;
+  blinkDelay: number;
   shade: "a" | "b" | "c";
 };
 
@@ -60,6 +68,8 @@ function makeLeaves(count: number, viewportHeight: number): Leaf[] {
       tilt: rand(-40, 40),
       spin: Math.random() > 0.5 ? 90 : -90,
       opacity: 0.35 + depth * (MAX_OPACITY - 0.35),
+      blink: rand(2.4, 5.8),
+      blinkDelay: -rand(0, 6),
       shade: shades[Math.floor(Math.random() * shades.length)],
     };
   });
@@ -71,7 +81,7 @@ function makeLeaves(count: number, viewportHeight: number): Leaf[] {
 
 const CSS = `
 /*
-  The layer is pinned to the viewport (position: fixed), so leaves always fall
+  The layer is pinned to the viewport (position: fixed), so stars always fall
   downward relative to the screen. Scrolling no longer makes them drift upward,
   including while the Achievement section is pinned.
 */
@@ -97,13 +107,17 @@ const CSS = `
 .gl-spin {
   width: 100%;
   height: 100%;
-  animation: gl-spin var(--spinDur) linear infinite;
+  animation:
+    gl-spin var(--spinDur) linear infinite,
+    gl-blink var(--blink) ease-in-out var(--blinkDelay) infinite;
 }
 
 .gl-spin svg {
   display: block;
   width: 100%;
   height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 0 4px rgba(255, 122, 61, 0.55));
 }
 
 @keyframes gl-fall {
@@ -125,12 +139,28 @@ const CSS = `
   }
 }
 
+/* the star fades out, flickers back in, and disappears again */
+@keyframes gl-blink {
+  0%   { opacity: 0; }
+  12%  { opacity: 1; }
+  30%  { opacity: .25; }
+  45%  { opacity: 1; }
+  70%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .gl-layer {
     display: none;
   }
 }
 `;
+
+/* A five-point star in a 24 x 24 box, and its centre-to-tip facet lines */
+const STAR_PATH =
+  "M12 1.5L14.59 8.94 22.46 9.1 16.18 13.86 18.46 21.4 12 16.9 5.54 21.4 7.82 13.86 1.54 9.1 9.41 8.94Z";
+const STAR_FACETS =
+  "M12 12.5V1.5M12 12.5L22.46 9.1M12 12.5L18.46 21.4M12 12.5L5.54 21.4M12 12.5L1.54 9.1";
 
 /* -------------------------------------------------------------------------- */
 /* Component                                                                  */
@@ -139,6 +169,8 @@ const CSS = `
 export default function GoldenLeaves({
   startSelector,
   startAt = 0,
+  endSelector,
+  endAt = 0,
 }: GoldenLeavesProps) {
   const layerRef = useRef<HTMLDivElement>(null);
   const built = useRef({ height: 0, mobile: false });
@@ -156,9 +188,13 @@ export default function GoldenLeaves({
       ? document.querySelector<HTMLElement>(startSelector)
       : null;
 
+    const endTarget = endSelector
+      ? document.querySelector<HTMLElement>(endSelector)
+      : null;
+
     let raf = 0;
 
-    /* Show the leaves only between the start point and the end of the
+    /* Show the stars only between the start point and the end of the
        page wrapper, by clipping the fixed layer. */
     const clip = () => {
       raf = 0;
@@ -166,6 +202,7 @@ export default function GoldenLeaves({
       const vh = window.innerHeight;
       const parentRect = parent.getBoundingClientRect();
 
+      /* start line (viewport Y) */
       let startY = parentRect.top;
 
       if (target) {
@@ -174,8 +211,17 @@ export default function GoldenLeaves({
         startY = t.top + t.height * position;
       }
 
+      /* end line (viewport Y) */
+      let endY = parentRect.bottom;
+
+      if (endTarget) {
+        const e = endTarget.getBoundingClientRect();
+        const position = Math.max(0, Math.min(1, endAt));
+        endY = e.top + e.height * position;
+      }
+
       const top = Math.max(0, Math.min(vh, startY));
-      const bottom = Math.max(0, Math.min(vh, vh - parentRect.bottom));
+      const bottom = Math.max(0, Math.min(vh, vh - endY));
 
       layer.style.clipPath =
         top + bottom >= vh
@@ -218,6 +264,7 @@ export default function GoldenLeaves({
     observer.observe(parent);
 
     if (target) observer.observe(target);
+    if (endTarget) observer.observe(endTarget);
 
     window.addEventListener("scroll", requestClip, { passive: true });
     window.addEventListener("resize", rebuild);
@@ -232,7 +279,7 @@ export default function GoldenLeaves({
 
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [startSelector, startAt]);
+  }, [startSelector, startAt, endSelector, endAt]);
 
   return (
     <div
@@ -249,7 +296,7 @@ export default function GoldenLeaves({
     >
       <style>{CSS}</style>
 
-      {/* Shared gold gradients */}
+      {/* Shared orange gradients */}
       <svg
         width="0"
         height="0"
@@ -259,21 +306,21 @@ export default function GoldenLeaves({
       >
         <defs>
           <linearGradient id="gl-a" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#F6E27A" />
-            <stop offset=".55" stopColor="#D4AF37" />
-            <stop offset="1" stopColor="#9A7414" />
+            <stop offset="0" stopColor="#FFB07A" />
+            <stop offset=".55" stopColor="#FF7A3D" />
+            <stop offset="1" stopColor="#C9490F" />
           </linearGradient>
 
           <linearGradient id="gl-b" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#E9C85A" />
-            <stop offset=".55" stopColor="#C79A21" />
-            <stop offset="1" stopColor="#7D5A0B" />
+            <stop offset="0" stopColor="#FF9A5C" />
+            <stop offset=".55" stopColor="#F2661F" />
+            <stop offset="1" stopColor="#A83A0A" />
           </linearGradient>
 
           <linearGradient id="gl-c" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#FFF0A8" />
-            <stop offset=".55" stopColor="#E2BC45" />
-            <stop offset="1" stopColor="#B08A1F" />
+            <stop offset="0" stopColor="#FFC59A" />
+            <stop offset=".55" stopColor="#FF8A4D" />
+            <stop offset="1" stopColor="#D9570F" />
           </linearGradient>
         </defs>
       </svg>
@@ -286,7 +333,7 @@ export default function GoldenLeaves({
             {
               left: `${leaf.left}%`,
               width: leaf.size,
-              height: leaf.size * 1.35,
+              height: leaf.size,
               opacity: leaf.opacity,
               "--fall": `${leaf.fall}s`,
               "--delay": `${leaf.delay}s`,
@@ -302,20 +349,25 @@ export default function GoldenLeaves({
                 "--tilt": `${leaf.tilt}deg`,
                 "--spin": `${leaf.spin}deg`,
                 "--spinDur": `${leaf.spinDur}s`,
+                "--blink": `${leaf.blink}s`,
+                "--blinkDelay": `${leaf.blinkDelay}s`,
               } as CSSProperties
             }
           >
-            <svg viewBox="0 0 24 32" focusable="false">
+            <svg viewBox="0 0 24 24" focusable="false">
               <path
-                d="M12 1C19.5 8.5 22 18.5 12 31 2 18.5 4.5 8.5 12 1Z"
+                d={STAR_PATH}
                 fill={`url(#gl-${leaf.shade})`}
+                stroke="rgba(150,55,10,0.5)"
+                strokeWidth=".7"
+                strokeLinejoin="round"
               />
 
               <path
-                d="M12 6V29M12 12l4-3M12 17l5-3.5M12 22l4-3M12 12l-4-3M12 17l-5-3.5M12 22l-4-3"
+                d={STAR_FACETS}
                 fill="none"
-                stroke="rgba(90,60,0,0.45)"
-                strokeWidth=".6"
+                stroke="rgba(110,35,0,0.3)"
+                strokeWidth=".5"
                 strokeLinecap="round"
               />
             </svg>

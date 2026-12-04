@@ -116,7 +116,7 @@ export default function Navbar() {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [progress, setProgress] = useState(0);
+
   const [hoverOpen, setHoverOpen] = useState(false);
   const [peek, setPeek] = useState(false);
   const [refract, setRefract] = useState(false);
@@ -142,16 +142,20 @@ export default function Navbar() {
   const expanded = !scrolled || hoverOpen || peek;
 
   /* ---------- Real light refraction (Chromium only, plain blur elsewhere) ---------- */
-  useEffect(() => {
-    try {
-      const chromium = /Chrome|Chromium|Edg\//.test(navigator.userAgent);
-      const ok = CSS.supports(
-        "backdrop-filter",
-        `blur(1px) url(#${GLASS_FILTER_ID})`
-      );
-      setRefract(chromium && ok);
-    } catch {}
-  }, []);
+useEffect(() => {
+  const onScroll = () => {
+    setScrolled(window.scrollY > 32);
+  };
+
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+
+  return () => {
+    window.removeEventListener("scroll", onScroll);
+    window.removeEventListener("resize", onScroll);
+  };
+}, []);
 
   /* ---------- First-visit logo intro ---------- */
   useLayoutEffect(() => {
@@ -213,23 +217,20 @@ export default function Navbar() {
   }, [phase]);
 
   /* ---------- Scroll state and progress ---------- */
-  useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 32);
+useEffect(() => {
+  const onScroll = () => {
+    setScrolled(window.scrollY > 32);
+  };
 
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(max > 0 ? Math.min(1, window.scrollY / max) : 0);
-    };
+  onScroll();
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
 
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-    };
-  }, []);
+  return () => {
+    window.removeEventListener("scroll", onScroll);
+    window.removeEventListener("resize", onScroll);
+  };
+}, []);
 
   /* ---------- Unfold briefly when the page changes ---------- */
   useEffect(() => {
@@ -282,9 +283,6 @@ export default function Navbar() {
     closeTimer.current = setTimeout(() => setHoverOpen(false), 280);
   };
 
-  /* The comet: its head sits at the scroll position, with a tail behind it */
-  const deg = progress * 360;
-  const comet = `conic-gradient(from ${deg - 90}deg, rgb(var(--nav-primary-rgb)/0) 0deg, rgb(var(--nav-primary-rgb)/0.85) 78deg, var(--nav-bright) 90deg, rgb(var(--nav-primary-rgb)/0) 92deg)`;
 
   const glassBackdrop = `blur(10px) saturate(190%) brightness(1.08) url(#${GLASS_FILTER_ID})`;
 
@@ -329,6 +327,13 @@ export default function Navbar() {
         @keyframes navLabelIn {
           from { transform: translateY(70%); opacity: 0; }
           to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes navShine {
+          0%   { transform: translateX(-130%) skewX(-20deg); opacity: 0; }
+          6%   { opacity: 1; }
+          30%  { opacity: 1; }
+          36%  { transform: translateX(330%) skewX(-20deg); opacity: 0; }
+          100% { transform: translateX(330%) skewX(-20deg); opacity: 0; }
         }
         @media (prefers-reduced-motion: reduce) {
           .nav-island * {
@@ -400,24 +405,20 @@ export default function Navbar() {
         } ${phase === "intro" ? "opacity-0" : "opacity-100"}`}
       >
         {/* Rim: 1px of light that the comet travels along */}
-        <div
-          onMouseEnter={openIsland}
-          onMouseLeave={closeIsland}
-          onFocus={openIsland}
-          onBlur={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-              closeIsland();
-            }
-          }}
-          className="pointer-events-auto relative w-[calc(100vw-2rem)] rounded-[1.9rem] p-px md:w-auto"
-          style={{ background: `${comet}, rgb(var(--nav-light-rgb)/0.12)` }}
-        >
-          {/* Comet glow bleeding outside the rim */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-0 rounded-[1.9rem] opacity-60 blur-lg"
-            style={{ background: comet }}
-          />
+      <div
+        onMouseEnter={openIsland}
+        onMouseLeave={closeIsland}
+        onFocus={openIsland}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+            closeIsland();
+          }
+        }}
+        className="pointer-events-auto relative w-[calc(100vw-2rem)] rounded-[1.9rem] p-px md:w-auto"
+        style={{ background: "rgb(var(--nav-light-rgb)/0.14)" }}
+      >
+        {/* the "Comet glow bleeding outside the rim" span is deleted */}
+
 
           {/* Body of the island: the glass itself */}
           <div
@@ -454,6 +455,21 @@ export default function Navbar() {
               aria-hidden
               className="pointer-events-none absolute inset-0 rounded-[inherit] bg-[radial-gradient(120%_140%_at_50%_-50%,rgb(var(--nav-primary-rgb)/0.22),transparent_60%)]"
             />
+            {/* Orange glass shine: sweeps across, then rests */}
+<span
+  aria-hidden
+  className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]"
+>
+  <span
+    className="absolute inset-y-0 left-0 w-1/3"
+    style={{
+      background:
+        "linear-gradient(100deg, transparent 0%, rgb(var(--nav-primary-rgb)/0.14) 35%, color-mix(in srgb, var(--nav-bright) 55%, transparent) 50%, rgb(var(--nav-primary-rgb)/0.14) 65%, transparent 100%)",
+      filter: "blur(6px)",
+      animation: "navShine 7s ease-in-out 2.5s infinite",
+    }}
+  />
+</span>
 
             {/* ----- Top row ----- */}
             <div
@@ -597,7 +613,7 @@ export default function Navbar() {
                   <div className="pl-6">
                     <Link
                       href="/contact"
-                      className="group/cta flex items-center gap-3 whitespace-nowrap rounded-full border border-(--nav-light)/30 bg-linear-to-b from-(--nav-soft) to-(--nav-primary) py-1 pl-5 pr-1 text-sm font-semibold text-(--nav-on-primary) [text-shadow:none] shadow-[inset_0_1.5px_0_rgb(var(--nav-light-rgb)/0.55)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--nav-light)"
+                      className="group/cta flex items-center gap-3 whitespace-nowrap rounded-full border border-(--nav-light)/30 bg-linear-to-b from-(--nav-soft) to-(--nav-primary) py-1 pl-5 pr-1 text-sm font-semibold text-(--nav-on-primary) text-shadow-none shadow-[inset_0_1.5px_0_rgb(var(--nav-light-rgb)/0.55)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--nav-light)"
                     >
                       Let&apos;s talk
                       <span className="grid size-8 place-items-center rounded-full bg-(--nav-on-primary) text-(--nav-primary) transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover/cta:rotate-45">

@@ -282,7 +282,7 @@ function Card({
             />
 
             <h3
-              className="inline max-w-sm bg-left-bottom bg-no-repeat pb-1 text-3xl font-medium leading-tight tracking-tight [background-size:0%_1px] transition-[background-size] duration-500 group-hover:[background-size:100%_1px] sm:text-4xl"
+              className="inline max-w-sm bg-bottom-left bg-no-repeat pb-1 text-3xl font-medium leading-tight tracking-tight bg-size-[0%_1px] transition-[background-size] duration-500 group-hover:bg-size-[100%_1px] sm:text-4xl"
               style={{
                 backgroundImage: `linear-gradient(${ACCENT}, ${ACCENT})`,
                 WebkitBoxDecorationBreak: "clone",

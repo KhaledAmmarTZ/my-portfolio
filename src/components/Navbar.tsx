@@ -125,7 +125,11 @@ export default function Navbar() {
   const [fly, setFly] = useState<Fly | null>(null);
 
   const logoRef = useRef<HTMLSpanElement>(null);
+  const logoVideoRef = useRef<HTMLVideoElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined
+  );
+  const logoReplayTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined
   );
   const firstRoute = useRef(true);
@@ -271,7 +275,27 @@ useEffect(() => {
     };
   }, [menuOpen]);
 
-  useEffect(() => () => clearTimeout(closeTimer.current), []);
+  useEffect(
+    () => () => {
+      clearTimeout(closeTimer.current);
+      clearTimeout(logoReplayTimer.current);
+    },
+    []
+  );
+
+  const handleLogoEnded = () => {
+    clearTimeout(logoReplayTimer.current);
+
+    logoReplayTimer.current = setTimeout(() => {
+      const video = logoVideoRef.current;
+      if (!video) return;
+
+      video.currentTime = 0;
+      void video.play().catch(() => {
+        // Playback can be blocked by the browser; the next interaction may allow it.
+      });
+    }, 5000);
+  };
 
   const openIsland = () => {
     clearTimeout(closeTimer.current);
@@ -371,7 +395,7 @@ useEffect(() => {
               }}
             >
               <Image
-                src="/icons/logo2.png"
+                src="/icons/logo.png"
                 alt=""
                 width={256}
                 height={256}
@@ -494,12 +518,15 @@ useEffect(() => {
                     aria-hidden
                     className="absolute inset-0 -z-10 rounded-full bg-(--nav-primary)/30 blur-md"
                   />
-                  <Image
-                    src="/icons/logo2.png"
-                    alt="Khaled Ammar logo"
-                    width={40}
-                    height={40}
-                    priority
+                  <video
+                    ref={logoVideoRef}
+                    src="/icons/logogif.webm"
+                    aria-label="Khaled Ammar logo"
+                    autoPlay
+                    muted
+                    playsInline
+                    preload="auto"
+                    onEnded={handleLogoEnded}
                     className="size-10 shrink-0 object-contain"
                   />
                 </span>

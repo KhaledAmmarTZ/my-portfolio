@@ -165,7 +165,8 @@ const CSS = `
 /* --------------------------------- component --------------------------------- */
 export default function SolarSystemPage() {
   const rootRef = useRef<HTMLElement>(null);
-  const innerRef = useRef<HTMLDivElement>(null);
+  const colRef = useRef<HTMLDivElement>(null); // the quote column (drives the reading progress)
+  const sysRef = useRef<HTMLDivElement>(null); // mobile only: the space reserved for the solar system
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [focus, setFocus] = useState<Key | null>(null);
   const focusRef = useRef<Key | null>(null);
@@ -182,13 +183,14 @@ export default function SolarSystemPage() {
 
   useEffect(() => {
     const root = rootRef.current;
-    const inner = innerRef.current;
+    const col = colRef.current;
     const cv = canvasRef.current;
-    if (!root || !inner || !cv) return;
+    if (!root || !col || !cv) return;
     const ctx = cv.getContext("2d");
     if (!ctx) return;
 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const desk = window.matchMedia("(min-width: 1024px)"); // same point as Tailwind's lg:
     const SPARK = new Path2D("M0 -9C1 -2 2 -1 9 0 2 1 1 2 0 9-1 2-2 1-9 0-2-1-1-2 0-9Z");
     let W = 0, H = 0, dpr = 1;
     const resize = () => {
@@ -224,7 +226,7 @@ export default function SolarSystemPage() {
 
       /* reading progress */
       const vh = window.innerHeight;
-      const rect = inner.getBoundingClientRect();
+      const rect = col.getBoundingClientRect();
       const target = reduce ? 1 : clamp((vh * 0.85 - rect.top) / (vh * 0.3 + rect.height));
       if (st.first) { st.cur = target; st.first = false; }
       st.cur += (target - st.cur) * (reduce ? 1 : 1 - Math.exp(-dt / 0.12));
@@ -250,10 +252,24 @@ export default function SolarSystemPage() {
         return;
       }
 
+      const rootTop = root.getBoundingClientRect().top;
+
       /* layout of the system */
-      const gx = W * (W < 700 ? 0.68 : 0.74) + st.mx * -14;
-      const gy = H * 0.46 + st.my * -10;
-      const Rg = clamp(Math.min(W * 0.5, H * 0.62), 150, 560) * (0.78 + 0.22 * e);
+      const stacked = !desk.matches; // phones and tablets: system on top, quote below
+      let gx: number, gy: number, Rg: number;
+      const sysEl = sysRef.current;
+      if (stacked && sysEl) {
+        const sb = sysEl.getBoundingClientRect();
+        const top = sb.top - rootTop;
+        gx = W / 2 + st.mx * -14;
+        gy = top + sb.height / 2 + st.my * -10;
+        /* fit the tilted orbit inside the reserved box: ~0.96R wide, ~0.5R tall */
+        Rg = clamp(Math.min((W / 2 - 14) / 0.96, (sb.height / 2 - 8) / 0.5), 110, 560) * (0.78 + 0.22 * e);
+      } else {
+        gx = W * (W < 700 ? 0.68 : 0.74) + st.mx * -14;
+        gy = H * 0.46 + st.my * -10;
+        Rg = clamp(Math.min(W * 0.5, H * 0.62), 150, 560) * (0.78 + 0.22 * e);
+      }
       const fade = 0.25 + 0.75 * e;
       const sunR = clamp(Rg * 0.06, 10, 27) * (1 + 0.1 * st.boost);
 
@@ -272,7 +288,7 @@ export default function SolarSystemPage() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalAlpha = 1;
       ctx.clearRect(0, 0, W, H);
-      const rel = -root.getBoundingClientRect().top;
+      const rel = -rootTop;
 
       /* stars */
       for (const s of STARS) {
@@ -597,6 +613,7 @@ export default function SolarSystemPage() {
     const onTheme = () => { readTheme(); kick.current(); };
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     mq.addEventListener("change", onTheme);
+    desk.addEventListener("change", onTheme);
     const mo = new MutationObserver(onTheme);
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme", "style"] });
     const io = new IntersectionObserver(([en]) => {
@@ -613,6 +630,7 @@ export default function SolarSystemPage() {
       kick.current = () => {};
       ro.disconnect(); io.disconnect(); mo.disconnect();
       mq.removeEventListener("change", onTheme);
+      desk.removeEventListener("change", onTheme);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       if (raf) cancelAnimationFrame(raf);
@@ -650,7 +668,7 @@ export default function SolarSystemPage() {
       <section
         ref={rootRef}
         id="quote-section"
-        className="s px-6 py-24 sm:py-32"
+        className="s px-4 py-24 sm:px-8 sm:py-32 md:px-12 lg:px-16 xl:px-20"
         data-focus={focus ?? undefined}
         onPointerMove={onMove}
         onPointerDown={onDown}
@@ -662,50 +680,62 @@ export default function SolarSystemPage() {
         <style>{CSS}</style>
         <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />
 
-        <div ref={innerRef} className="relative z-10 mx-auto w-full max-w-5xl">
-          <p className="mb-10 flex items-center gap-3 text-sm font-medium tracking-wide sm:mb-14" style={{ color: "var(--accent)" }}>
-            <span aria-hidden="true" className="h-px w-8" style={{ background: "var(--accent)" }} />
-            Design philosophy
-          </p>
+        <div className="relative z-10 mx-auto grid w-full gap-x-14 lg:grid-cols-12">
+          {/* mobile / tablet only: empty space where the canvas draws the solar system (above the quote) */}
+          <div
+            ref={sysRef}
+            aria-hidden="true"
+            className="mb-8 lg:hidden"
+            style={{ height: "clamp(210px, 58vw, 460px)" }}
+          />
 
-          <figure>
-            <blockquote className="s-quote max-w-4xl font-medium tracking-tight" style={{ fontSize: "clamp(1.9rem, 4.6vw, 3.9rem)", lineHeight: 1.13 }}>
-              {RUNS.map((run, ri) => {
-                const words = run.words.flatMap((word, j) => {
-                  const i = run.start + j;
-                  const el = (
-                    <span
-                      key={i}
-                      className="s-w"
-                      data-hot={word.hot ? "" : undefined}
-                      data-on={word.k && focus === word.k ? "" : undefined}
-                      style={{ "--i": i } as CSSProperties}
-                    >
-                      {word.w}
+          <div ref={colRef} className="min-w-0 lg:col-span-7 lg:col-start-1">
+            <p className="mb-10 flex items-center gap-3 text-sm font-medium tracking-wide sm:mb-14" style={{ color: "var(--accent)" }}>
+              <span aria-hidden="true" className="h-px w-8" style={{ background: "var(--accent)" }} />
+              Design philosophy
+            </p>
+
+            <figure>
+              <blockquote
+                className="s-quote font-medium tracking-tight"
+                style={{ fontSize: "clamp(2rem, 3vw + 1rem, 3.75rem)", lineHeight: 1.12 }}
+              >
+                {RUNS.map((run, ri) => {
+                  const words = run.words.flatMap((word, j) => {
+                    const i = run.start + j;
+                    const el = (
+                      <span
+                        key={i}
+                        className="s-w"
+                        data-hot={word.hot ? "" : undefined}
+                        data-on={word.k && focus === word.k ? "" : undefined}
+                        style={{ "--i": i } as CSSProperties}
+                      >
+                        {word.w}
+                      </span>
+                    );
+                    return j < run.words.length - 1 ? [el, " "] : [el];
+                  });
+                  const gap = ri < RUNS.length - 1 ? " " : null;
+                  return run.k ? (
+                    <span key={ri}>
+                      <span
+                        className="s-phrase"
+                        data-on={focus === run.k ? "" : undefined}
+                        style={{ "--s": run.start, "--len": run.words.length + 3 } as CSSProperties}
+                        {...bind(run.k)}
+                      >
+                        {words}
+                      </span>
+                      {gap}
                     </span>
+                  ) : (
+                    <span key={ri}>{words}{gap}</span>
                   );
-                  return j < run.words.length - 1 ? [el, " "] : [el];
-                });
-                const gap = ri < RUNS.length - 1 ? " " : null;
-                return run.k ? (
-                  <span key={ri}>
-                    <span
-                      className="s-phrase"
-                      data-on={focus === run.k ? "" : undefined}
-                      style={{ "--s": run.start, "--len": run.words.length + 3 } as CSSProperties}
-                      {...bind(run.k)}
-                    >
-                      {words}
-                    </span>
-                    {gap}
-                  </span>
-                ) : (
-                  <span key={ri}>{words}{gap}</span>
-                );
-              })}
-            </blockquote>
-          </figure>
-
+                })}
+              </blockquote>
+            </figure>
+          </div>
         </div>
       </section>
     </main>

@@ -91,6 +91,51 @@ const inlineField =
   "focus:border-(--ac) aria-[invalid=true]:border-(--err)";
 
 /* -------------------------------------------------------------------------- */
+/*  Email helpers                                                             */
+/*  Phones: mailto opens the Gmail / mail app.                                */
+/*  Desktop: mailto does nothing without a mail client installed, so open     */
+/*  Gmail's web composer in a new tab instead.                                */
+/* -------------------------------------------------------------------------- */
+
+const isMobileDevice = () =>
+  /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+const openEmail = (to: string, subject = "", body = "") => {
+  if (isMobileDevice()) {
+    window.location.href =
+      `mailto:${to}` +
+      `?subject=${encodeURIComponent(subject)}` +
+      `&body=${encodeURIComponent(body)}`;
+    return;
+  }
+
+  window.open(
+    "https://mail.google.com/mail/?view=cm&fs=1" +
+      `&to=${encodeURIComponent(to)}` +
+      `&su=${encodeURIComponent(subject)}` +
+      `&body=${encodeURIComponent(body)}`,
+    "_blank",
+    "noopener,noreferrer"
+  );
+};
+
+/* WhatsApp: wa.me opens the app on phones and WhatsApp Web / Desktop on a PC */
+const openWhatsApp = (text: string) => {
+  window.open(
+    `https://wa.me/${CONFIG.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`,
+    "_blank",
+    "noopener,noreferrer"
+  );
+};
+
+/* For plain "Write an email" links: keep mailto on phones, Gmail on desktop */
+const composeClick = (e: React.MouseEvent) => {
+  if (isMobileDevice()) return;
+  e.preventDefault();
+  openEmail(CONFIG.email);
+};
+
+/* -------------------------------------------------------------------------- */
 /*  Small pieces                                                              */
 /* -------------------------------------------------------------------------- */
 
@@ -229,26 +274,34 @@ function SentenceForm() {
     if (message.trim().length < 10)
       next.message = "Add a few more words so I know how to help.";
 
-    if (method === "email") {
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact.trim()))
-        next.contact = "Enter a valid email, like you@email.com.";
-    } else if (contact.replace(/\D/g, "").length < 7) {
-      next.contact = "Enter your number with country code.";
+    /* WhatsApp needs no number: the message is sent from their own WhatsApp */
+    if (
+      method === "email" &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contact.trim())
+    ) {
+      next.contact = "Enter a valid email, like you@email.com.";
     }
 
     setErrors(next);
     if (Object.keys(next).length) return;
 
     const subject = TOPICS.find((t) => t.id === topic)!.subject;
-    const body =
-      `${message.trim()}\n\n` +
-      `Reply via ${method === "email" ? "email" : "WhatsApp"}: ${contact.trim()}\n` +
-      `— ${name.trim()}`;
 
-    window.location.href =
-      `mailto:${CONFIG.email}` +
-      `?subject=${encodeURIComponent(`${subject} — ${name.trim()}`)}` +
-      `&body=${encodeURIComponent(body)}`;
+    if (method === "whatsapp") {
+      /* Opens WhatsApp with a chat to Khaled, message already written */
+      openWhatsApp(
+        `Hi ${CONFIG.firstName}! I'm ${name.trim()}.\n\n` +
+          `About: ${subject}\n\n` +
+          `${message.trim()}`
+      );
+    } else {
+      const body =
+        `${message.trim()}\n\n` +
+        `Reply via email: ${contact.trim()}\n` +
+        `— ${name.trim()}`;
+
+      openEmail(CONFIG.email, `${subject} — ${name.trim()}`, body);
+    }
 
     setSent(true);
   };
@@ -269,11 +322,16 @@ function SentenceForm() {
           One last step
         </p>
         <h3 className="mt-4 text-3xl font-medium tracking-tight text-(--ink) sm:text-4xl">
-          Thanks, {name.trim()}. Your email app should be open.
+          Thanks, {name.trim()}. {method === "whatsapp" ? "WhatsApp should be open." : "Your email should be open."}
         </h3>
         <p className="mt-4 max-w-xl text-base leading-7 text-(--muted)">
-          Press send there to finish. If nothing opened, write to{" "}
-          <span className="break-all text-(--ink)">{CONFIG.email}</span>.
+          {method === "whatsapp"
+            ? "Your message is ready in a chat with me. Press send there to finish. If nothing opened, check for a blocked pop-up, or message me on "
+            : "It opens in Gmail on desktop or your mail app on a phone. Press send there to finish. If nothing opened (check for a blocked pop-up), write to "}
+          <span className="break-all text-(--ink)">
+            {method === "whatsapp" ? CONFIG.whatsapp : CONFIG.email}
+          </span>
+          .
         </p>
         <button
           type="button"
@@ -372,7 +430,7 @@ function SentenceForm() {
       {/* Reply */}
       <div className="flex flex-col gap-3">
         <span className="text-sm uppercase tracking-[0.25em] text-(--muted)">
-          Reply to me by
+          Send it by
         </span>
 
         <div className="flex flex-col gap-3 sm:flex-row">
@@ -404,13 +462,14 @@ function SentenceForm() {
             ))}
           </div>
 
+          {method === "email" ? (
           <input
-            aria-label={method === "email" ? "Your email" : "Your WhatsApp number"}
-            type={method === "email" ? "email" : "tel"}
-            inputMode={method === "email" ? "email" : "tel"}
-            autoComplete={method === "email" ? "email" : "tel"}
+            aria-label="Your email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
             value={contact}
-            placeholder={method === "email" ? "you@email.com" : "+1 555 0100"}
+            placeholder="your email, so I can reply"
             aria-invalid={!!errors.contact}
             aria-describedby={errors.contact ? "contact-err" : undefined}
             onChange={(e) => {
@@ -419,6 +478,11 @@ function SentenceForm() {
             }}
             className="h-12 min-w-0 flex-1 rounded-full border border-(--line) bg-transparent px-5 text-base text-(--ink) outline-none transition-colors placeholder:text-(--muted)/60 focus:border-(--ac) aria-[invalid=true]:border-(--err)"
           />
+          ) : (
+            <p className="flex h-12 flex-1 items-center rounded-full border border-dashed border-(--line) px-5 text-sm text-(--muted)">
+              WhatsApp opens with your message ready. No number needed.
+            </p>
+          )}
         </div>
 
         {errors.contact && (
@@ -433,14 +497,16 @@ function SentenceForm() {
           type="submit"
           className={`group inline-flex h-14 items-center gap-3 rounded-full bg-(--ac) pl-8 pr-2 text-base font-semibold text-(--ac-on) transition hover:brightness-110 active:scale-[0.98] ${ring}`}
         >
-          Send message
+          {method === "whatsapp" ? "Continue in WhatsApp" : "Send message"}
           <span className="grid size-10 place-items-center rounded-full bg-(--ac-on) text-(--ac)">
             <Arrow className="transition-transform duration-500 group-hover:rotate-45" />
           </span>
         </button>
 
         <p className="text-sm text-(--muted)">
-          Opens your email app with everything filled in.
+          {method === "whatsapp"
+            ? "Opens WhatsApp with everything filled in."
+            : "Opens Gmail (desktop) or your mail app (phone) with everything filled in."}
         </p>
       </div>
     </form>
@@ -535,6 +601,7 @@ export default function ContactPage() {
               <p className="text-sm text-(--muted)">Email</p>
               <a
                 href={`mailto:${CONFIG.email}`}
+                onClick={composeClick}
                 className={`group mt-3 flex items-start gap-3 break-all text-2xl font-medium tracking-tight text-(--ink) transition-colors hover:text-(--ac-text) sm:text-4xl ${ring}`}
               >
                 {CONFIG.email}
@@ -543,6 +610,7 @@ export default function ContactPage() {
               <div className="mt-6 flex flex-wrap gap-2">
                 <a
                   href={`mailto:${CONFIG.email}`}
+                  onClick={composeClick}
                   className={`${pill} border-transparent bg-(--ac) text-(--ac-on) hover:brightness-110`}
                 >
                   Write an email

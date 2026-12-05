@@ -12,6 +12,51 @@ const CONFIG = {
 };
 
 /* -------------------------------------------------------------------------- */
+/*  Email helpers                                                             */
+/*  Phones: mailto opens the Gmail / mail app.                                */
+/*  Desktop: mailto does nothing without a mail client installed, so open     */
+/*  Gmail's web composer in a new tab instead.                                */
+/* -------------------------------------------------------------------------- */
+
+const isMobileDevice = () =>
+  /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+const openEmail = (to: string, subject = "", body = "") => {
+  if (isMobileDevice()) {
+    window.location.href =
+      `mailto:${to}` +
+      `?subject=${encodeURIComponent(subject)}` +
+      `&body=${encodeURIComponent(body)}`;
+    return;
+  }
+
+  window.open(
+    "https://mail.google.com/mail/?view=cm&fs=1" +
+      `&to=${encodeURIComponent(to)}` +
+      `&su=${encodeURIComponent(subject)}` +
+      `&body=${encodeURIComponent(body)}`,
+    "_blank",
+    "noopener,noreferrer"
+  );
+};
+
+/* WhatsApp: wa.me opens the app on phones and WhatsApp Web / Desktop on a PC */
+const openWhatsApp = (text: string) => {
+  window.open(
+    `https://wa.me/${CONFIG.whatsapp.replace(/\D/g, "")}?text=${encodeURIComponent(text)}`,
+    "_blank",
+    "noopener,noreferrer"
+  );
+};
+
+/* For plain "Write an email" links: keep mailto on phones, Gmail on desktop */
+const composeClick = (e: React.MouseEvent) => {
+  if (isMobileDevice()) return;
+  e.preventDefault();
+  openEmail(CONFIG.email);
+};
+
+/* -------------------------------------------------------------------------- */
 /*  Colour: change PRIMARY and the whole section follows                      */
 /* -------------------------------------------------------------------------- */
 
@@ -131,7 +176,7 @@ export type ContactData = {
   so a half-finished chat can never jump to the review with missing answers.
 */
 const firstOpenStep = (a: Answers): StepId => {
-  const steps = stepsFor(a.topic);
+  const steps = stepsFor(a.topic, a.method);
 
   for (const id of steps) {
     if (id === "review") break;
@@ -155,7 +200,7 @@ const firstOpenStep = (a: Answers): StepId => {
   return "review";
 };
 
-const stepsFor = (topicId?: TopicId): StepId[] => {
+const stepsFor = (topicId?: TopicId, method?: MethodId): StepId[] => {
   const topic = TOPICS.find((item) => item.id === topicId);
 
   return [
@@ -164,7 +209,8 @@ const stepsFor = (topicId?: TopicId): StepId[] => {
     ...(topic?.askTiming ? (["timing"] as StepId[]) : []),
     "message",
     "method",
-    "contact",
+    /* WhatsApp is sent from their own phone, so no number is needed */
+    ...(method === "whatsapp" ? [] : (["contact"] as StepId[])),
     "review",
   ];
 };
@@ -330,12 +376,14 @@ function Channel({
   href,
   actionLabel,
   external,
+  onClick,
 }: {
   label: string;
   value: string;
   href: string;
   actionLabel: string;
   external?: boolean;
+  onClick?: (e: React.MouseEvent) => void;
 }) {
   return (
     <div className="flex flex-col gap-3">
@@ -349,6 +397,7 @@ function Channel({
       <div className="flex flex-wrap gap-2">
         <a
           href={href}
+          onClick={onClick}
           {...(external
             ? { target: "_blank", rel: "noopener noreferrer" }
             : {})}
@@ -466,7 +515,7 @@ export default function ContactChat({
   const stash = useRef<{ step: StepId; text: string } | null>(null);
 
   const topic = TOPICS.find((item) => item.id === answers.topic);
-  const order = stepsFor(answers.topic);
+  const order = stepsFor(answers.topic, answers.method);
   const idx = step === "sent" ? order.length : order.indexOf(step);
   const visible = order.slice(0, idx + 1);
   const whatsappDigits = CONFIG.whatsapp.replace(/\D/g, "");
@@ -552,7 +601,7 @@ export default function ContactChat({
         return "Tell me a bit more about it.";
 
       case "method":
-        return "How should I reply?";
+        return "How would you like to send this?";
 
       case "contact":
         return answers.method === "email"
@@ -564,7 +613,9 @@ export default function ContactChat({
 
         return (
           "Here's what I'll receive. Tap any of your answers to change it, " +
-          "or send it when it looks right." +
+          (answers.method === "whatsapp"
+            ? "or continue in WhatsApp when it looks right."
+            : "or send it when it looks right.") +
           (CONFIG.replyTime
             ? ` I usually reply within ${CONFIG.replyTime}.`
             : "")
@@ -681,7 +732,7 @@ export default function ContactChat({
           : null,
       message: answers.message!,
       replyVia: answers.method!,
-      replyTo: answers.contact!,
+      replyTo: answers.contact ?? "",
     };
 
     setStatus("sending");
@@ -689,6 +740,14 @@ export default function ContactChat({
     try {
       if (onSubmit) {
         await onSubmit(data);
+      } else if (data.replyVia === "whatsapp") {
+        /* Opens WhatsApp with a chat to Khaled, message already written */
+        openWhatsApp(
+          `Hi ${CONFIG.firstName}! I'm ${data.name}.\n\n` +
+            `About: ${data.topic}\n` +
+            (data.timing ? `Timing: ${data.timing}\n` : "") +
+            `\n${data.message}`
+        );
       } else {
         const body =
           `${data.message}\n\n` +
@@ -698,10 +757,8 @@ export default function ContactChat({
           }: ${data.replyTo}\n` +
           `— ${data.name}`;
 
-        window.location.href =
-          `mailto:${CONFIG.email}` +
-          `?subject=${encodeURIComponent(`${data.topic} — ${data.name}`)}` +
-          `&body=${encodeURIComponent(body)}`;
+        /* Gmail web on desktop, mail app on phones */
+        openEmail(CONFIG.email, `${data.topic} — ${data.name}`, body);
       }
 
       setStatus("idle");
@@ -749,10 +806,14 @@ export default function ContactChat({
         {answers.message}
       </dd>
 
-      <dt className="text-(--cc-muted)">Reply via</dt>
+      <dt className="text-(--cc-muted)">Send via</dt>
       <dd className="break-all text-(--cc-ink)">
-        {METHODS.find((item) => item.id === answers.method)?.label}:{" "}
-        {answers.contact}
+        {METHODS.find((item) => item.id === answers.method)?.label}
+        {answers.method === "whatsapp"
+          ? ` (to ${CONFIG.whatsapp})`
+          : answers.contact
+            ? `: ${answers.contact}`
+            : ""}
       </dd>
     </dl>
   );
@@ -959,7 +1020,11 @@ export default function ContactChat({
                 focusRing
               }
             >
-              {status === "sending" ? "Sending…" : "Send message"}
+              {status === "sending"
+                ? "Sending…"
+                : answers.method === "whatsapp"
+                  ? "Continue in WhatsApp"
+                  : "Send message"}
 
               <svg
                 aria-hidden="true"
@@ -1151,7 +1216,9 @@ export default function ContactChat({
                         ? ` within about ${CONFIG.replyTime}`
                         : ""
                     }.`
-                  : `Almost there, ${answers.name}. Your email app should have opened with the message ready. Press send there to finish. If nothing opened, write to ${CONFIG.email}.`}
+                  : answers.method === "whatsapp"
+                    ? `Almost there, ${answers.name}. WhatsApp should have opened with your message ready for ${CONFIG.whatsapp}. Press send there to finish. If nothing opened, check for a blocked pop-up.`
+                    : `Almost there, ${answers.name}. Your email should have opened, in Gmail on desktop or your mail app on a phone, with the message ready. Press send there to finish. If nothing opened, check for a blocked pop-up or write to ${CONFIG.email}.`}
               </p>
             )}
           </div>
@@ -1182,6 +1249,7 @@ export default function ContactChat({
               value={CONFIG.email}
               href={`mailto:${CONFIG.email}`}
               actionLabel="Write an email"
+              onClick={composeClick}
             />
 
             <Channel

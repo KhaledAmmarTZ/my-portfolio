@@ -1,0 +1,216 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="Dokan: a shop manager for stock, sales, staff and the credit book. A shopkeeper rolls up the shutter, serves a customer, and the owner sees the sale live on her phone." xmlns:c2pa="http://c2pa.org/manifest">
+  <title>Dokan: shop manager for Bangladesh</title>
+  <style>
+    text{font-family:"Work Sans","Hind Siliguri","Noto Sans Bengali","Segoe UI",system-ui,sans-serif}
+    .bn{font-family:"Hind Siliguri","Noto Sans Bengali","Nirmala UI","Vrinda",sans-serif}
+    .shutter{animation:roll 10s cubic-bezier(.6,0,.2,1) infinite}
+    .cust{animation:cust 10s ease-in-out infinite}
+    .thanks{animation:thanks 10s ease-out infinite;transform-box:fill-box;transform-origin:bottom center}
+    .pop{animation:pop 10s ease-out infinite}
+    .valA{animation:valA 10s step-end infinite}
+    .valB{animation:valB 10s step-end infinite}
+    .ping{animation:ping 10s ease-out infinite;transform-box:fill-box;transform-origin:center}
+    .bob1{animation:bob 3.2s ease-in-out infinite}
+    .bob2{animation:bob 3.6s ease-in-out -1.2s infinite}
+    .bob3{animation:bob 3s ease-in-out -2s infinite}
+    .cloud{animation:drift 30s ease-in-out infinite}
+    .lamp{animation:lamp 4s ease-in-out infinite}
+    .blink{animation:blink 4.5s infinite;transform-box:fill-box;transform-origin:center}
+    .breathe{animation:bob 3s ease-in-out infinite}
+    .wave{animation:wave 2.6s ease-in-out infinite;transform-box:view-box;transform-origin:80px 108px}
+    .dot{animation:dot 1.6s ease-in-out infinite}
+    @keyframes roll{0%,8%{transform:translateY(0)}28%,88%{transform:translateY(-340px)}100%{transform:translateY(0)}}
+    @keyframes cust{0%,28%{transform:translateX(320px);opacity:0}30%{opacity:1}38%,60%{transform:translateX(0);opacity:1}72%{transform:translateX(320px);opacity:1}73%,100%{transform:translateX(320px);opacity:0}}
+    @keyframes thanks{0%,50%{opacity:0;transform:scale(.6)}54%,62%{opacity:1;transform:scale(1)}66%,100%{opacity:0;transform:scale(.9)}}
+    @keyframes pop{0%,46%{opacity:0;transform:translateY(0)}49%{opacity:1}58%{opacity:0;transform:translateY(-56px)}100%{opacity:0;transform:translateY(-56px)}}
+    @keyframes valA{0%{opacity:1}52%{opacity:0}100%{opacity:0}}
+    @keyframes valB{0%{opacity:0}52%{opacity:1}100%{opacity:1}}
+    @keyframes ping{0%,50%{transform:scale(1);opacity:0}52%{opacity:.9}66%,100%{transform:scale(1.35);opacity:0}}
+    @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+    @keyframes drift{0%,100%{transform:translateX(0)}50%{transform:translateX(40px)}}
+    @keyframes lamp{0%,100%{opacity:.16}50%{opacity:.3}}
+    @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+    @keyframes wave{0%,100%{transform:rotate(0)}30%{transform:rotate(-22deg)}60%{transform:rotate(4deg)}80%{transform:rotate(-20deg)}}
+    @keyframes dot{0%,100%{opacity:1}50%{opacity:.25}}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}.shutter{transform:translateY(-340px)}.cust{transform:none;opacity:1}.valA{opacity:0}.valB{opacity:1}}
+  </style>
+
+  <defs>
+    <radialGradient id="bg" cx="72%" cy="62%" r="85%"><stop offset="0" stop-color="#127466"/><stop offset=".55" stop-color="#0A4540"/><stop offset="1" stop-color="#06302C"/></radialGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".9"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></radialGradient>
+    <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+    <clipPath id="hole"><rect x="520" y="290" width="360" height="330"/></clipPath>
+    <clipPath id="card"><rect width="1200" height="750"/></clipPath>
+
+    <!-- one little person: cloth and skin colours are set by the caller -->
+    <g id="person">
+      <path d="M20 108 Q8 140 16 172" stroke="var(--cloth)" stroke-width="14" stroke-linecap="round" fill="none"/><circle cx="16" cy="174" r="7" fill="var(--skin)"/>
+      <path d="M80 108 Q92 140 84 172" stroke="var(--cloth)" stroke-width="14" stroke-linecap="round" fill="none"/><circle cx="84" cy="174" r="7" fill="var(--skin)"/>
+      <path d="M18 190 C18 130 22 98 50 94 C78 98 82 130 82 190Z" fill="var(--cloth)"/>
+      <path d="M38 96 L50 120 L62 96Z" fill="#E1EFEB"/>
+      <rect x="44" y="80" width="12" height="18" rx="5" fill="var(--skin)"/>
+      <circle cx="50" cy="64" r="24" fill="var(--skin)"/>
+      <path d="M26 62 Q24 36 50 36 Q76 36 74 62 Q68 46 50 47 Q32 46 26 62Z" fill="#2A1C16"/>
+      <ellipse class="blink" cx="41" cy="66" rx="2.6" ry="3.3" fill="#2A1C16"/><ellipse class="blink" cx="59" cy="66" rx="2.6" ry="3.3" fill="#2A1C16"/>
+      <path d="M42 77 Q50 84 58 77" stroke="#2A1C16" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      <circle cx="35" cy="74" r="3.5" fill="#E58C7A" opacity=".45"/><circle cx="65" cy="74" r="3.5" fill="#E58C7A" opacity=".45"/>
+    </g>
+    <g id="jar">
+      <rect x="0" y="8" width="46" height="50" rx="9" fill="var(--jc)" stroke="#0A4540" stroke-width="2"/>
+      <rect x="6" y="0" width="34" height="11" rx="4" fill="#0A4540"/>
+      <rect x="8" y="24" width="30" height="20" rx="4" fill="#fff" opacity=".85"/>
+    </g>
+  </defs>
+
+  <g clip-path="url(#card)">
+    <rect width="1200" height="750" fill="url(#bg)"/>
+    <circle cx="1010" cy="120" r="260" fill="url(#glow)" opacity=".22"/>
+
+    <!-- clouds -->
+    <g class="cloud" opacity=".1" fill="#fff"><path d="M120 120 a22 22 0 0 1 3-42 a30 30 0 0 1 58-6 a24 24 0 0 1 12 48Z"/><path d="M1000 70 a18 18 0 0 1 3-34 a24 24 0 0 1 46-5 a19 19 0 0 1 9 39Z"/></g>
+
+    <!-- street -->
+    <rect y="650" width="1200" height="100" fill="#06302C"/>
+    <g stroke="#0C4F48" stroke-width="2">
+      <path d="M30 650 L0 750 M130 650 L100 750 M230 650 L200 750 M330 650 L300 750 M430 650 L400 750 M530 650 L500 750 M630 650 L600 750 M730 650 L700 750 M830 650 L800 750 M930 650 L900 750 M1030 650 L1000 750 M1130 650 L1100 750 M1230 650 L1200 750"/>
+    </g>
+
+    <!-- ===== SHOP ===== -->
+    <g>
+      <!-- lamps + glow behind sign -->
+      <ellipse cx="700" cy="104" rx="230" ry="70" fill="url(#glow)" opacity=".5"/>
+      <g fill="#0A4540"><path d="M600 56 v-10 h14" stroke="#0A4540" stroke-width="3" fill="none"/><path d="M604 46 h18 l6 8 h-30z"/><path d="M786 56 v-10 h14" stroke="#0A4540" stroke-width="3" fill="none"/><path d="M790 46 h18 l6 8 h-30z"/></g>
+      <path class="lamp" d="M596 54 h30 l16 56 h-62z M782 54 h30 l16 56 h-62z" fill="#FFE9A8"/>
+
+      <rect x="480" y="170" width="440" height="480" rx="10" fill="#F5F3EE"/>
+      <rect x="480" y="190" width="40" height="460" fill="#E8E2D4"/><rect x="880" y="190" width="40" height="460" fill="#E8E2D4"/>
+      <rect x="470" y="160" width="460" height="16" rx="4" fill="#0A4540"/>
+
+      <!-- sign -->
+      <rect x="570" y="62" width="260" height="84" rx="16" fill="#0E5A52" stroke="#0A4540" stroke-width="4"/>
+      <rect x="578" y="70" width="244" height="68" rx="11" fill="none" stroke="#fff" stroke-opacity=".35"/>
+      <text class="bn" x="700" y="112" text-anchor="middle" font-size="36" font-weight="600" fill="#fff">রহিম স্টোর</text>
+      <text class="bn" x="700" y="130" text-anchor="middle" font-size="12" fill="#F3C46B">মুদি দোকান · Grocery</text>
+
+      <!-- interior -->
+      <rect x="520" y="290" width="360" height="330" fill="#EDE6D3"/>
+      <g stroke="#D9D0B8">
+        <path d="M554 300V600M588 300V600M622 300V600M656 300V600M690 300V600M724 300V600M758 300V600M792 300V600M826 300V600M860 300V600"/>
+      </g>
+      <line x1="700" y1="290" x2="700" y2="318" stroke="#26221E" stroke-width="2"/><circle cx="700" cy="330" r="34" fill="#FFE9A8" opacity=".3"/><circle cx="700" cy="330" r="8" fill="#FFF3C4"/>
+      <g fill="#0A4540"><rect x="520" y="400" width="360" height="9" opacity=".85"/><rect x="520" y="490" width="360" height="9" opacity=".85"/></g>
+      <g transform="translate(540 338) scale(.9)"><use href="#jar" style="--jc:#F3EBD3"/></g>
+      <g transform="translate(604 338) scale(.9)"><use href="#jar" style="--jc:#E0A82E"/></g>
+      <g transform="translate(668 338) scale(.9)"><use href="#jar" style="--jc:#C65A3A"/></g>
+      <g transform="translate(790 338) scale(.9)"><use href="#jar" style="--jc:#D9A21B"/></g>
+      <g transform="translate(832 338) scale(.9)"><use href="#jar" style="--jc:#E8D9B0"/></g>
+      <g transform="translate(540 428) scale(.9)"><use href="#jar" style="--jc:#E8D9B0"/></g>
+      <g transform="translate(604 428) scale(.9)"><use href="#jar" style="--jc:#fff"/></g>
+      <g transform="translate(790 428) scale(.9)"><use href="#jar" style="--jc:#F3EBD3"/></g>
+      <g transform="translate(832 428) scale(.9)"><use href="#jar" style="--jc:#C65A3A"/></g>
+      <!-- red low-stock badge -->
+      <g class="dot"><circle cx="652" cy="352" r="12" fill="#BF3B2B" stroke="#fff" stroke-width="2"/><text x="652" y="357" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">4</text></g>
+
+      <!-- Karim, behind the counter -->
+      <g class="breathe" transform="translate(655 390) scale(.78)"><use href="#person" style="--cloth:#C9881A;--skin:#B8805B"/></g>
+
+      <!-- counter + till -->
+      <rect x="520" y="548" width="360" height="72" fill="#0E5A52"/>
+      <g fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="2"><rect x="534" y="562" width="104" height="46" rx="3"/><rect x="650" y="562" width="104" height="46" rx="3"/><rect x="766" y="562" width="100" height="46" rx="3"/></g>
+      <rect x="516" y="538" width="368" height="11" rx="2" fill="#8A6A45"/><rect x="516" y="538" width="368" height="3" fill="#A8855B"/>
+      <g transform="translate(780 484)"><rect width="92" height="56" rx="8" fill="#0A4540"/><rect x="7" y="7" width="78" height="30" rx="4" fill="#E1EFEB"/><text x="46" y="28" text-anchor="middle" font-size="16" font-weight="800" fill="#0E5A52">৳414</text>
+        <g fill="#fff" opacity=".45"><rect x="9" y="43" width="14" height="8" rx="2"/><rect x="28" y="43" width="14" height="8" rx="2"/><rect x="47" y="43" width="14" height="8" rx="2"/><rect x="66" y="43" width="14" height="8" rx="2"/></g>
+      </g>
+      <rect x="548" y="500" width="24" height="38" rx="5" fill="#fff" opacity=".85" stroke="#0A4540" stroke-width="2"/><rect x="552" y="494" width="16" height="7" rx="2" fill="#0A4540"/>
+      <rect x="586" y="508" width="34" height="30" rx="4" fill="#E2136E"/><text x="603" y="528" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">bKash</text>
+
+      <!-- roll-up shutter -->
+      <g clip-path="url(#hole)">
+        <g class="shutter">
+          <rect x="520" y="290" width="360" height="330" fill="#0E5A52"/>
+          <g stroke="#0A4540" stroke-width="2.5">
+            <path d="M520 308H880M520 326H880M520 344H880M520 362H880M520 380H880M520 398H880M520 416H880M520 434H880M520 452H880M520 470H880M520 488H880M520 506H880M520 524H880M520 542H880M520 560H880M520 578H880M520 596H880"/>
+          </g>
+          <rect x="520" y="612" width="360" height="8" fill="#0A4540"/>
+          <rect x="678" y="584" width="44" height="12" rx="6" fill="#C9881A"/>
+        </g>
+      </g>
+      <rect x="520" y="290" width="360" height="26" fill="url(#shade)"/>
+
+      <!-- awning (drawn last so it overlaps the shutter top) -->
+      <g>
+        <g fill="#C9881A"><rect x="480" y="176" width="40" height="46"/><rect x="560" y="176" width="40" height="46"/><rect x="640" y="176" width="40" height="46"/><rect x="720" y="176" width="40" height="46"/><rect x="800" y="176" width="40" height="46"/><rect x="880" y="176" width="40" height="46"/></g>
+        <g fill="#F5F3EE"><rect x="520" y="176" width="40" height="46"/><rect x="600" y="176" width="40" height="46"/><rect x="680" y="176" width="40" height="46"/><rect x="760" y="176" width="40" height="46"/><rect x="840" y="176" width="40" height="46"/></g>
+        <g fill="#C9881A"><path d="M480 222a20 20 0 0 0 40 0Z"/><path d="M560 222a20 20 0 0 0 40 0Z"/><path d="M640 222a20 20 0 0 0 40 0Z"/><path d="M720 222a20 20 0 0 0 40 0Z"/><path d="M800 222a20 20 0 0 0 40 0Z"/><path d="M880 222a20 20 0 0 0 40 0Z"/></g>
+        <g fill="#F5F3EE"><path d="M520 222a20 20 0 0 0 40 0Z"/><path d="M600 222a20 20 0 0 0 40 0Z"/><path d="M680 222a20 20 0 0 0 40 0Z"/><path d="M760 222a20 20 0 0 0 40 0Z"/><path d="M840 222a20 20 0 0 0 40 0Z"/></g>
+        <rect x="474" y="168" width="452" height="9" rx="3" fill="#0A4540"/>
+      </g>
+
+      <!-- sale pop -->
+      <g class="pop"><text class="bn" x="826" y="470" text-anchor="middle" font-size="26" font-weight="800" fill="#F3C46B" stroke="#0A4540" stroke-width=".8">+৳414</text></g>
+
+      <!-- step + ledge -->
+      <rect x="470" y="640" width="460" height="14" rx="2" fill="#CFC8B3"/><rect x="470" y="640" width="460" height="3" fill="#B9B198"/>
+    </g>
+
+    <!-- customer walks up, buys, leaves with a bag -->
+    <g class="cust">
+      <g transform="translate(922 520) scale(.68)">
+        <ellipse cx="50" cy="190" rx="42" ry="5" fill="#000" opacity=".25"/>
+        <use href="#person" style="--cloth:#6B4E9B;--skin:#D4A27C"/>
+        <path d="M24 70 Q20 30 50 30 Q80 30 76 70 Q72 46 50 46 Q28 46 24 70Z M24 70 Q18 98 34 104 L40 88Z" fill="#6B4E9B"/>
+        <ellipse cx="41" cy="66" rx="2.6" ry="3.3" fill="#2A1C16"/><ellipse cx="59" cy="66" rx="2.6" ry="3.3" fill="#2A1C16"/>
+        <path d="M42 77 Q50 84 58 77" stroke="#2A1C16" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <rect x="76" y="156" width="32" height="36" rx="3" fill="#C9A66B" stroke="#8A6A45" stroke-width="1.5"/>
+        <rect x="80" y="143" width="9" height="14" rx="2" fill="#0E5A52"/><rect x="93" y="147" width="9" height="11" rx="2" fill="#BF3B2B"/>
+      </g>
+      <g class="thanks"><g transform="translate(884 438)"><rect width="104" height="38" rx="14" fill="#fff"/><path d="M44 38 l8 12 l8 -12Z" fill="#fff"/><text class="bn" x="52" y="26" text-anchor="middle" font-size="17" font-weight="600" fill="#0E5A52">ধন্যবাদ!</text></g></g>
+    </g>
+
+    <!-- Rahima outside, watching her phone -->
+    <g transform="translate(1030 498) scale(.8)">
+      <ellipse cx="50" cy="190" rx="44" ry="5" fill="#000" opacity=".25"/>
+      <g class="breathe">
+        <path d="M20 108 Q8 140 16 172" stroke="#0E5A52" stroke-width="14" stroke-linecap="round" fill="none"/><circle cx="16" cy="174" r="7" fill="#C98F6B"/>
+        <path d="M80 108 Q98 128 76 140" stroke="#0E5A52" stroke-width="14" stroke-linecap="round" fill="none"/>
+        <path d="M18 190 C18 130 22 98 50 94 C78 98 82 130 82 190Z" fill="#0E5A52"/>
+        <path d="M30 100 Q50 124 70 100 L75 114 Q50 144 25 114Z" fill="#E1EFEB"/>
+        <rect x="44" y="80" width="12" height="18" rx="5" fill="#C98F6B"/><circle cx="50" cy="64" r="24" fill="#C98F6B"/>
+        <path d="M25 66 Q22 34 50 34 Q78 34 75 66 Q70 48 50 48 Q30 48 25 66Z" fill="#2A1C16"/><circle cx="50" cy="31" r="9" fill="#2A1C16"/>
+        <ellipse class="blink" cx="41" cy="66" rx="2.6" ry="3.3" fill="#2A1C16"/><ellipse class="blink" cx="59" cy="66" rx="2.6" ry="3.3" fill="#2A1C16"/>
+        <path d="M42 77 Q50 84 58 77" stroke="#2A1C16" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <circle cx="35" cy="74" r="3.5" fill="#E58C7A" opacity=".45"/><circle cx="65" cy="74" r="3.5" fill="#E58C7A" opacity=".45"/>
+        <rect x="64" y="112" width="17" height="28" rx="3.5" fill="#0A4540"/><rect x="66.5" y="115" width="12" height="20" rx="2" fill="#E1EFEB"/><rect x="68" y="119" width="9" height="3" rx="1.5" fill="#0E5A52"/><rect x="68" y="125" width="6" height="3" rx="1.5" fill="#C9881A"/>
+        <circle cx="76" cy="140" r="6.5" fill="#C98F6B"/>
+      </g>
+    </g>
+    <!-- live bubble -->
+    <g>
+      <circle class="ping" cx="1090" cy="422" r="46" fill="none" stroke="#F3C46B" stroke-width="3"/>
+      <g transform="translate(1000 380)">
+        <rect width="180" height="62" rx="14" fill="#fff"/><path d="M80 62 l10 14 l10 -14Z" fill="#fff"/>
+        <circle class="dot" cx="18" cy="23" r="5.5" fill="#0E5A52"/>
+        <text class="valA" x="32" y="28" font-size="15" font-weight="700" fill="#26221E">Live · ৳12,480</text>
+        <text class="valB" x="32" y="28" font-size="15" font-weight="700" fill="#26221E">Live · ৳12,894</text>
+        <text class="valA" x="16" y="49" font-size="11" fill="#26221E" opacity=".65">Waiting for the next sale</text>
+        <text class="valB bn" x="16" y="49" font-size="11" fill="#26221E" opacity=".65">Just now: ৳414 · 3 items</text>
+      </g>
+    </g>
+
+    <!-- ===== TITLE ===== -->
+    <g>
+      <rect x="70" y="72" width="170" height="30" rx="15" fill="none" stroke="#fff" stroke-opacity=".35"/>
+      <text x="155" y="92" text-anchor="middle" font-size="13" font-weight="600" fill="#fff" opacity=".85">Case study · UI/UX</text>
+      <text x="64" y="316" font-size="148" font-weight="800" fill="#fff" letter-spacing="-5">Dokan</text>
+      <text class="bn" x="72" y="376" font-size="48" font-weight="600" fill="#F3C46B">দোকান</text>
+      <text x="72" y="436" font-size="22" fill="#fff" opacity=".88">A shop manager for stock, sales,</text>
+      <text x="72" y="466" font-size="22" fill="#fff" opacity=".88">staff and the credit book.</text>
+      <text class="bn" x="72" y="508" font-size="16" fill="#fff" opacity=".6">Works offline · বাংলা &amp; English</text>
+    </g>
+
+    <!-- floating palette chips: green = money in, saffron = attention, red = money owed -->
+    <g class="bob1"><g transform="translate(70 560)"><rect width="128" height="44" rx="22" fill="#fff"/><circle cx="24" cy="22" r="7" fill="#0E5A52"/><text x="40" y="27" font-size="14" font-weight="700" fill="#0E5A52">৳12,480</text></g></g>
+    <g class="bob2"><g transform="translate(212 586)"><rect width="122" height="44" rx="22" fill="#F3C46B"/><circle cx="24" cy="22" r="7" fill="#C9881A"/><text x="40" y="27" font-size="14" font-weight="700" fill="#0A4540">Low · 3</text></g></g>
+    <g class="bob3"><g transform="translate(348 556)"><rect width="104" height="44" rx="22" fill="#BF3B2B"/><circle cx="24" cy="22" r="7" fill="#fff"/><text x="40" y="27" font-size="14" font-weight="700" fill="#fff">বাকি</text></g></g>
+  </g>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpmN2VlNDA2Mi1kNjQ2LTRjMDktOGJhYy1jOTdkZWUzOGE3ODYAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaI4THo1IdDo030Q1y0J3qn4AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDphNGY3OGI4NS1iZDEyLTQxYTktOWUxNC1lNzIwN2I4ZGIyYTJscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNooQOaSjI1+LrhCGt7FjbFdgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggAvNDJwCOHfxBT/m3wLJmcqeU/WMFk57SMPBZADsaj/akZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaMESZTIjdKFRI5Of/8S+4WAAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYINBt7gsS+I4iGWGvz8NdTeQv9CLZEZVEeqFtIXgSYN9bZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GUfUZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmY3ZWU0MDYyLWQ2NDYtNGMwOS04YmFjLWM5N2RlZTM4YTc4Ni9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmMzYWNkNzQ0LTE3ZmQtNDk2Yy04ZGNjLTAzN2U0Y2Y4OGUyMHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAC80MnAI4d/EFP+bfAsmZyp5T9YwWTntIw8FkAOxqP9qJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggiCmGHK/aOT0g3Fcna6Y8fP8rMKvcItEgQ0eGo1ii+t+iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg0DioSwbp82jcfFpr36sUggW4msPSskMT5fiXmLOqvqR0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQMOakzhD+ZJotFNsp42zr8/iAE0PY/ls07TamarRxLbpXpgE7f9ueKLwR90kheIPLKf061Kf/RsjIKA4RlrD54s=</c2pa:manifest></metadata></svg>

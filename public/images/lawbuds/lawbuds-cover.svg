@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 844" width="390" height="844" role="img" aria-label="Lawbuds: three phone mockups showing the Cases list, a Case details screen and the Tasks screen of a legal practice app." xmlns:c2pa="http://c2pa.org/manifest">
+  <title>Lawbuds: legal practice app mockups</title>
+  <style>
+    text{font-family:"Instrument Sans","Inter","Segoe UI",system-ui,sans-serif}
+    .serif{font-family:"Newsreader","Fraunces",Georgia,"Times New Roman",serif}
+    .fc{animation:fl 7s ease-in-out infinite}
+    .fl{animation:fl 6s ease-in-out -2s infinite}
+    .fr{animation:fl 6.5s ease-in-out -4s infinite}
+    .b1{animation:bob 3.2s ease-in-out infinite}
+    .b2{animation:bob 3.6s ease-in-out -1.4s infinite}
+    .b3{animation:bob 3s ease-in-out -2.2s infinite}
+    .sv{opacity:0;animation:sv 12s ease-in-out infinite both}
+    .ul{animation:ul 12s ease-in-out infinite both}
+    .tc0{animation:tc0 12s infinite both}.tc1{animation:tc1 12s infinite both}.tc3{animation:tc3 12s infinite both}
+    .cd{opacity:0;animation:cd 6s ease-out infinite both}
+    .chk,.strike{transform-box:fill-box}
+    .chk{transform-origin:center;animation:pop 8s infinite both}
+    .strike{transform-origin:left center;animation:strike 8s infinite both}
+    .comp{animation:comp 8s infinite both}
+    .mv{animation:mv 8s infinite both}
+    .cA{animation:cA 8s infinite both}.cB{animation:cB 8s infinite both}
+    .dot{animation:dot 1.6s ease-in-out infinite}
+    @keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+    @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+    @keyframes sv{0%{opacity:0;transform:translateY(5px)}2%,30%{opacity:1;transform:translateY(0)}34%,100%{opacity:0}}
+    @keyframes ul{0%,30%{transform:translateX(0)}36%,63%{transform:translateX(33.2px)}69%,96%{transform:translateX(99.6px)}100%{transform:translateX(0)}}
+    @keyframes tc0{0%,30%{fill:#172B4D}34%,96%{fill:#727B86}100%{fill:#172B4D}}
+    @keyframes tc1{0%,32%{fill:#727B86}36%,63%{fill:#172B4D}67%,100%{fill:#727B86}}
+    @keyframes tc3{0%,65%{fill:#727B86}69%,96%{fill:#172B4D}100%{fill:#727B86}}
+    @keyframes cd{0%{opacity:0;transform:translateX(-12px)}8%,88%{opacity:1;transform:translateX(0)}100%{opacity:0}}
+    @keyframes pop{0%,38%{transform:scale(0)}46%{transform:scale(1.25)}50%,92%{transform:scale(1)}100%{transform:scale(0)}}
+    @keyframes strike{0%,48%{transform:scaleX(0)}58%,92%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+    @keyframes comp{0%,62%{opacity:0;transform:translateY(8px)}70%,92%{opacity:1;transform:translateY(0)}100%{opacity:0}}
+    @keyframes mv{0%,58%{opacity:1}66%,92%{opacity:0}96%,100%{opacity:1}}
+    @keyframes cA{0%,58%{opacity:1}60%,94%{opacity:0}96%,100%{opacity:1}}
+    @keyframes cB{0%,58%{opacity:0}60%,92%{opacity:1}94%,100%{opacity:0}}
+    @keyframes dot{0%,100%{opacity:1}50%{opacity:.3}}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important}.sv{opacity:0}.sv0{opacity:1}.cd{opacity:1}.chk{transform:scale(0)}.strike{transform:scaleX(0)}.comp{opacity:0}.cB{opacity:0}}
+  </style>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14305F"/><stop offset="1" stop-color="#0A1830"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#E0B964" stop-opacity=".38"/><stop offset="1" stop-color="#E0B964" stop-opacity="0"/></radialGradient>
+    <pattern id="rule" width="10" height="36" patternUnits="userSpaceOnUse"><rect y="35" width="10" height="1" fill="#fff" opacity=".05"/></pattern>
+    <clipPath id="sc"><rect width="186" height="396" rx="24"/></clipPath>
+    <filter id="sh" x="-30%" y="-15%" width="160%" height="140%"><feDropShadow dx="0" dy="20" stdDeviation="14" flood-color="#000" flood-opacity=".5"/></filter>
+  </defs>
+
+  <!-- backdrop -->
+  <rect width="390" height="844" fill="url(#bg)"/>
+  <rect width="390" height="844" fill="url(#rule)"/>
+  <rect x="14" width="1" height="844" fill="#C8372D" opacity=".4"/>
+  <circle cx="195" cy="520" r="250" fill="url(#glow)"/>
+
+  <!-- title -->
+  <text x="24" y="48" font-size="13" font-weight="600" fill="#E0B964">UI/UX case study · Legal practice app</text>
+  <text class="serif" x="22" y="134" font-size="80" font-weight="500" fill="#F5F4F0" letter-spacing="-3">Law<tspan font-style="italic" font-weight="400">buds</tspan></text>
+  <text class="serif" x="24" y="172" font-size="19" fill="#F5F4F0" opacity=".88">Cases, clients, tasks and costs.</text>
+  <text class="serif" x="24" y="196" font-size="19" font-style="italic" fill="#E0B964">One place for a lawyer’s day.</text>
+
+  <!-- LEFT phone: Cases -->
+  <g class="fl"><g transform="translate(8 380) rotate(-9 83 170)">
+    <rect width="166" height="339" rx="27" fill="#0b1630" stroke="#2A3F6B" stroke-width="1.5" filter="url(#sh)"/>
+    <g transform="translate(7 7) scale(.82)"><g clip-path="url(#sc)">
+      <rect width="186" height="396" fill="#F5F4F0"/>
+      <text x="12" y="38" font-size="11" font-weight="700" fill="#172B4D">Cases</text>
+      <rect x="120" y="24" width="54" height="19" rx="5" fill="#172B4D"/><text x="147" y="36.5" text-anchor="middle" font-size="7" font-weight="600" fill="#fff">Add Case</text>
+      <rect x="12" y="52" width="162" height="24" rx="6" fill="#FCFBF8" stroke="#E2E1DC"/>
+      <circle cx="24" cy="63.5" r="3.6" fill="none" stroke="#727B86" stroke-width="1.2"/><path d="M26.8 66.3 l3 3" stroke="#727B86" stroke-width="1.2" stroke-linecap="round"/>
+      <text x="34" y="67" font-size="6.8" fill="#727B86">Search name, number, or client</text>
+      <rect x="12" y="84" width="24" height="16" rx="8" fill="#172B4D"/><text x="24" y="94.6" text-anchor="middle" font-size="6.5" font-weight="600" fill="#fff">All</text>
+      <rect x="41" y="84" width="34" height="16" rx="8" fill="#FCFBF8" stroke="#E2E1DC"/><text x="58" y="94.6" text-anchor="middle" font-size="6.5" font-weight="600" fill="#727B86">Active</text>
+      <rect x="80" y="84" width="38" height="16" rx="8" fill="#FCFBF8" stroke="#E2E1DC"/><text x="99" y="94.6" text-anchor="middle" font-size="6.5" font-weight="600" fill="#727B86">Pending</text>
+      <rect x="123" y="84" width="42" height="16" rx="8" fill="#FCFBF8" stroke="#E2E1DC"/><text x="144" y="94.6" text-anchor="middle" font-size="6.5" font-weight="600" fill="#727B86">On Hold</text>
+      <g class="cd"><rect x="12" y="108" width="162" height="54" rx="8" fill="#FCFBF8" stroke="#E2E1DC"/><text x="21" y="124" font-size="8.5" font-weight="700" fill="#202B38">Rahman vs Karim</text><circle cx="140" cy="121.5" r="2.4" fill="#35765A"/><text x="146" y="124" font-size="6.5" fill="#727B86">Active</text><text x="21" y="136" font-size="6.5" fill="#727B86">CS-2024/118 · Rafiq Rahman</text><text x="21" y="150" font-size="6.5" fill="#172B4D">Next hearing: 28 Oct, 10:30</text></g>
+      <g class="cd" style="animation-delay:.15s"><rect x="12" y="168" width="162" height="54" rx="8" fill="#FCFBF8" stroke="#E2E1DC"/><text x="21" y="184" font-size="8.5" font-weight="700" fill="#202B38">Property Ownership Dispute</text><text x="21" y="196" font-size="6.5" fill="#727B86">CS-2023/402 · Nusrat Traders Ltd</text><text x="21" y="210" font-size="6.5" fill="#172B4D">Next hearing: 28 Oct, 12:00</text><circle cx="152" cy="181.5" r="2.4" fill="#35765A"/><text x="157" y="184" font-size="6.5" fill="#727B86">Active</text></g>
+      <g class="cd" style="animation-delay:.3s"><rect x="12" y="228" width="162" height="54" rx="8" fill="#FCFBF8" stroke="#E2E1DC"/><text x="21" y="244" font-size="8.5" font-weight="700" fill="#202B38">Commercial Contract Matter</text><text x="21" y="256" font-size="6.5" fill="#727B86">CS-2024/077 · Nusrat Traders Ltd</text><text x="21" y="270" font-size="6.5" fill="#172B4D">Next hearing: 28 Oct, 14:30</text><g class="dot"><circle cx="146" cy="241.5" r="2.4" fill="#B77924"/></g><text x="151" y="244" font-size="6.5" fill="#727B86">Pending</text></g>
+      <g class="cd" style="animation-delay:.45s"><rect x="12" y="288" width="162" height="50" rx="8" fill="#FCFBF8" stroke="#E2E1DC"/><text x="21" y="304" font-size="8.5" font-weight="700" fill="#202B38">Akter Family Settlement</text><text x="21" y="316" font-size="6.5" fill="#727B86">FC-2024/031 · Sabina Akter</text><text x="21" y="329" font-size="6.5" fill="#172B4D">Next hearing: 4 Nov, 10:00</text><circle cx="146" cy="301.5" r="2.4" fill="#727B86"/><text x="151" y="304" font-size="6.5" fill="#727B86">On Hold</text></g>
+      <!-- bottom nav -->
+      <rect x="8" y="346" width="170" height="40" rx="10" fill="#0D294E"/>
+      <rect x="44" y="349" width="30" height="34" rx="7" fill="#fff"/>
+      <g fill="none" stroke-width="1.2"><rect x="21" y="354" width="8" height="8" rx="2" stroke="#8E99AB"/><rect x="55" y="354" width="8" height="8" rx="2" stroke="#172B4D"/><rect x="89" y="354" width="8" height="8" rx="2" stroke="#8E99AB"/><rect x="123" y="354" width="8" height="8" rx="2" stroke="#8E99AB"/><rect x="157" y="354" width="8" height="8" rx="2" stroke="#8E99AB"/></g>
+      <g font-size="5.8" font-weight="500" text-anchor="middle"><text x="25" y="374" fill="#8E99AB">Home</text><text x="59" y="374" fill="#0D294E">Cases</text><text x="93" y="374" fill="#8E99AB">Clients</text><text x="127" y="374" fill="#8E99AB">Tasks</text><text x="161" y="374" fill="#8E99AB">PDF</text></g>
+      <rect x="80" y="8" width="26" height="8" rx="4" fill="#000"/>
+    </g></g>
+  </g></g>
+
+  <!-- RIGHT phone: Tasks -->
+  <g class="fr"><g transform="translate(216 380) rotate(9 83 170)">
+    <rect width="166" height="339" rx="27" fill="#0b1630" stroke="#2A3F6B" stroke-width="1.5" filter="url(#sh)"/>
+    <g transform="translate(7 7) scale(.82)"><g clip-path="url(#sc)">
+      <rect width="186" height="396" fill="#F5F4F0"/>
+      <text x="12" y="38" font-size="11" font-weight="700" fill="#172B4D">Tasks</text>
+      <rect x="116" y="24" width="58" height="19" rx="5" fill="#172B4D"/><text x="145" y="36.5" text-anchor="middle" font-size="7" font-weight="600" fill="#fff">Add Task</text>
+      <rect x="12" y="52" width="162" height="24" rx="6" fill="#FCFBF8" stroke="#E2E1DC"/>
+      <circle cx="24" cy="63.5" r="3.6" fill="none" stroke="#727B86" stroke-width="1.2"/><path d="M26.8 66.3 l3 3" stroke="#727B86" stroke-width="1.2" stroke-linecap="round"/>
+      <text x="34" y="67" font-size="6.8" fill="#727B86">Search Tasks</text>
+
+      <text class="cA" x="12" y="94" font-size="6.5" font-weight="600" letter-spacing=".4" fill="#727B86">CURRENT · 2</text>
+      <text class="cB" x="12" y="94" font-size="6.5" font-weight="600" letter-spacing=".4" fill="#727B86">CURRENT · 1</text>
+      <g><rect x="12" y="100" width="162" height="40" rx="8" fill="#FCFBF8" stroke="#E2E1DC"/><circle cx="27" cy="120" r="6" fill="none" stroke="#727B86" stroke-width="1.2"/><text x="40" y="117" font-size="8" font-weight="600" fill="#202B38">Renew chamber license</text><text x="40" y="129" font-size="6.5" fill="#727B86">Due 29 Oct · <tspan fill="#B77924">Medium</tspan></text></g>
+      <g class="mv"><rect x="12" y="146" width="162" height="40" rx="8" fill="#FCFBF8" stroke="#E2E1DC"/><circle cx="27" cy="166" r="6" fill="none" stroke="#727B86" stroke-width="1.2"/>
+        <circle class="chk" cx="27" cy="166" r="6" fill="#35765A"/><path d="M24 166 l2.2 2.2 l4 -4.4" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="40" y="163" font-size="8" font-weight="600" fill="#202B38">Call Sabina Akter</text><text x="40" y="175" font-size="6.5" fill="#727B86">Due 31 Oct · Low</text>
+        <rect class="strike" x="40" y="159.6" width="64" height="1.1" fill="#202B38"/></g>
+
+      <text x="12" y="204" font-size="6.5" font-weight="600" letter-spacing=".4" fill="#727B86">PENDING · 1</text>
+      <g><rect x="12" y="210" width="162" height="40" rx="8" fill="#FCFBF8" stroke="#E2E1DC"/><circle cx="27" cy="230" r="6" fill="none" stroke="#727B86" stroke-width="1.2"/><text x="40" y="227" font-size="8" font-weight="600" fill="#202B38">Draft written statement</text><text x="40" y="239" font-size="6.5" fill="#727B86">Due 28 Oct · <tspan fill="#B74747" font-weight="600">High</tspan></text></g>
+
+      <text class="cA" x="12" y="268" font-size="6.5" font-weight="600" letter-spacing=".4" fill="#727B86">COMPLETED · 0</text>
+      <text class="cB" x="12" y="268" font-size="6.5" font-weight="600" letter-spacing=".4" fill="#727B86">COMPLETED · 1</text>
+      <g class="comp"><rect x="12" y="274" width="162" height="40" rx="8" fill="#FCFBF8" stroke="#E2E1DC"/><circle cx="27" cy="294" r="6" fill="#35765A"/><path d="M24 294 l2.2 2.2 l4 -4.4" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><text x="40" y="291" font-size="8" font-weight="600" fill="#202B38" opacity=".5">Call Sabina Akter</text><text x="40" y="303" font-size="6.5" fill="#727B86">Due 31 Oct · Low</text></g>
+
+      <rect x="8" y="346" width="170" height="40" rx="10" fill="#0D294E"/>
+      <rect x="112" y="349" width="30" height="34" rx="7" fill="#fff"/>
+      <g fill="none" stroke-width="1.2"><rect x="21" y="354" width="8" height="8" rx="2" stroke="#8E99AB"/><rect x="55" y="354" width="8" height="8" rx="2" stroke="#8E99AB"/><rect x="89" y="354" width="8" height="8" rx="2" stroke="#8E99AB"/><rect x="123" y="354" width="8" height="8" rx="2" stroke="#172B4D"/><rect x="157" y="354" width="8" height="8" rx="2" stroke="#8E99AB"/></g>
+      <g font-size="5.8" font-weight="500" text-anchor="middle"><text x="25" y="374" fill="#8E99AB">Home</text><text x="59" y="374" fill="#8E99AB">Cases</text><text x="93" y="374" fill="#8E99AB">Clients</text><text x="127" y="374" fill="#0D294E">Tasks</text><text x="161" y="374" fill="#8E99AB">PDF</text></g>
+      <rect x="80" y="8" width="26" height="8" rx="4" fill="#000"/>
+    </g></g>
+  </g></g>
+
+  <!-- CENTER phone: Case details -->
+  <g class="fc"><g transform="translate(95 296)">
+    <rect width="200" height="410" rx="32" fill="#0b1630" stroke="#2A3F6B" stroke-width="1.5" filter="url(#sh)"/>
+    <g transform="translate(7 7)"><g clip-path="url(#sc)">
+      <rect width="186" height="396" fill="#F5F4F0"/>
+      <path d="M17 32 l-5 -5 l5 -5" fill="none" stroke="#172B4D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="25" y="30" font-size="9" font-weight="700" fill="#172B4D">Case</text>
+      <circle cx="150" cy="27" r="1.3" fill="#172B4D"/><circle cx="156" cy="27" r="1.3" fill="#172B4D"/><circle cx="162" cy="27" r="1.3" fill="#172B4D"/>
+      <path d="M130 31 l1 -4 l6 -6 l3 3 l-6 6Z" fill="none" stroke="#172B4D" stroke-width="1.2" stroke-linejoin="round"/>
+      <rect y="38" width="186" height="1" fill="#E2E1DC"/>
+      <text x="12" y="60" font-size="12" font-weight="700" fill="#172B4D">Rahman vs Karim</text>
+      <text x="12" y="72" font-size="7.5" fill="#727B86">CS-2024/118</text>
+      <circle cx="14.5" cy="84.5" r="2.6" fill="#35765A"/><text x="21" y="87" font-size="7.5" fill="#202B38">Active  ·  <tspan fill="#172B4D" text-decoration="underline">Rafiq Rahman</tspan></text>
+      <rect y="94" width="186" height="1" fill="#E2E1DC"/><rect y="114" width="186" height="1" fill="#E2E1DC"/>
+      <g font-size="6.3" font-weight="500" text-anchor="middle"><text class="tc0" x="26.6" y="107" fill="#172B4D">Overview</text><text class="tc1" x="59.8" y="107" fill="#727B86">Hearings</text><text x="93" y="107" fill="#727B86">Documents</text><text class="tc3" x="126.2" y="107" fill="#727B86">Expenses</text><text x="159.4" y="107" fill="#727B86">Notes</text></g>
+      <rect class="ul" x="10" y="112" width="33.2" height="2" fill="#172B4D"/>
+
+      <g class="sv sv0">
+        <rect x="12" y="124" width="162" height="30" rx="6" fill="#FCFBF8" stroke="#E2E1DC"/><text x="20" y="135" font-size="6" fill="#727B86">Court</text><text x="20" y="147" font-size="7.8" fill="#202B38">District Court, Dhaka</text>
+        <rect x="12" y="160" width="162" height="30" rx="6" fill="#FCFBF8" stroke="#E2E1DC"/><text x="20" y="171" font-size="6" fill="#727B86">Judge</text><text x="20" y="183" font-size="7.8" fill="#202B38">Hon. A. Chowdhury</text>
+        <rect x="12" y="196" width="162" height="30" rx="6" fill="#FCFBF8" stroke="#E2E1DC"/><text x="20" y="207" font-size="6" fill="#727B86">Opposing party</text><text x="20" y="219" font-size="7.8" fill="#202B38">Imran Karim</text>
+        <rect x="12" y="232" width="162" height="30" rx="6" fill="#FCFBF8" stroke="#E2E1DC"/><text x="20" y="243" font-size="6" fill="#727B86">Practice area</text><text x="20" y="255" font-size="7.8" fill="#202B38">Civil</text>
+        <rect x="12" y="268" width="162" height="30" rx="6" fill="#FCFBF8" stroke="#E2E1DC"/><text x="20" y="279" font-size="6" fill="#B77924">Task · In Progress</text><text x="20" y="291" font-size="7.8" fill="#202B38">Draft written statement</text>
+      </g>
+      <g class="sv" style="animation-delay:4s">
+        <rect x="12" y="124" width="162" height="30" rx="6" fill="#FCFBF8" stroke="#E2E1DC"/><text x="20" y="143" font-size="7.8" fill="#202B38">8 Oct, 10:00 · Court 4</text><circle cx="146" cy="139" r="2.4" fill="#727B86"/><text x="152" y="141.5" font-size="6.5" fill="#727B86">Past</text>
+        <rect x="12" y="160" width="162" height="30" rx="6" fill="#FCFBF8" stroke="#E2E1DC"/><text x="20" y="179" font-size="7.8" fill="#202B38">28 Oct, 10:30 · Court 4</text><circle cx="134" cy="175" r="2.4" fill="#35765A"/><text x="140" y="177.5" font-size="6.5" fill="#727B86">Upcoming</text>
+        <rect x="12" y="196" width="162" height="30" rx="6" fill="#FCFBF8" stroke="#E2E1DC"/><text x="20" y="215" font-size="7.8" fill="#202B38">9 Nov, 11:00 · Court 4</text><circle cx="134" cy="211" r="2.4" fill="#35765A"/><text x="140" y="213.5" font-size="6.5" fill="#727B86">Upcoming</text>
+      </g>
+      <g class="sv" style="animation-delay:8s">
+        <text x="12" y="136" font-size="12" font-weight="700" fill="#172B4D">৳3,300 <tspan font-size="6.5" font-weight="400" fill="#727B86">total</tspan></text>
+        <rect x="116" y="122" width="58" height="18" rx="5" fill="#172B4D"/><text x="145" y="134" text-anchor="middle" font-size="6.5" font-weight="600" fill="#fff">Add Expenses</text>
+        <rect x="12" y="148" width="162" height="36" rx="6" fill="#FCFBF8" stroke="#E2E1DC"/><text x="20" y="162" font-size="8" font-weight="600" fill="#202B38">Court filing fee</text><text x="20" y="174" font-size="6.3" fill="#727B86">25 Oct · Court fees</text><text x="166" y="166" text-anchor="end" font-size="8" font-weight="700" fill="#202B38">৳2,500</text>
+        <rect x="12" y="190" width="162" height="36" rx="6" fill="#FCFBF8" stroke="#E2E1DC"/><text x="20" y="204" font-size="8" font-weight="600" fill="#202B38">Travel to High Court</text><text x="20" y="216" font-size="6.3" fill="#727B86">27 Oct · Travel</text><text x="166" y="208" text-anchor="end" font-size="8" font-weight="700" fill="#202B38">৳800</text>
+      </g>
+
+      <rect x="8" y="346" width="170" height="40" rx="10" fill="#0D294E"/>
+      <rect x="44" y="349" width="30" height="34" rx="7" fill="#fff"/>
+      <g fill="none" stroke-width="1.2"><rect x="21" y="354" width="8" height="8" rx="2" stroke="#8E99AB"/><rect x="55" y="354" width="8" height="8" rx="2" stroke="#172B4D"/><rect x="89" y="354" width="8" height="8" rx="2" stroke="#8E99AB"/><rect x="123" y="354" width="8" height="8" rx="2" stroke="#8E99AB"/><rect x="157" y="354" width="8" height="8" rx="2" stroke="#8E99AB"/></g>
+      <g font-size="5.8" font-weight="500" text-anchor="middle"><text x="25" y="374" fill="#8E99AB">Home</text><text x="59" y="374" fill="#0D294E">Cases</text><text x="93" y="374" fill="#8E99AB">Clients</text><text x="127" y="374" fill="#8E99AB">Tasks</text><text x="161" y="374" fill="#8E99AB">PDF</text></g>
+      <rect x="80" y="8" width="26" height="8" rx="4" fill="#000"/>
+    </g></g>
+  </g></g>
+
+  <!-- floating notes -->
+  <g class="b1"><g transform="translate(236 258)"><rect width="134" height="34" rx="17" fill="#0D294E" stroke="#E0B964" stroke-width="1.5"/><g class="dot"><circle cx="18" cy="17" r="4.5" fill="#E0B964"/></g><text x="30" y="21.5" font-size="11.5" font-weight="600" fill="#F5F4F0">Hearing in 1h 0m</text></g></g>
+  <g class="b2"><g transform="translate(14 690)"><rect width="134" height="42" rx="12" fill="#fff"/><text x="12" y="18" font-size="9.5" fill="#727B86">Court filing fee</text><text x="12" y="34" font-size="14" font-weight="700" fill="#10244A">৳2,500</text><circle cx="116" cy="21" r="9" fill="#E1EFEB"/><path d="M111 21 l4 4 l7 -8" fill="none" stroke="#1F7A55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+  <g class="b3"><g transform="translate(222 684)"><rect width="154" height="42" rx="12" fill="#fff"/><rect x="12" y="11" width="32" height="14" rx="4" fill="#C8372D"/><text x="28" y="21.5" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">HIGH</text><text x="52" y="21.5" font-size="10.5" font-weight="600" fill="#10244A">Draft statement</text><text x="12" y="36" font-size="8.5" fill="#727B86">Due Wed 28 Oct</text></g></g>
+
+  <!-- stats -->
+  <g font-size="11.5" font-weight="600" fill="#F5F4F0" text-anchor="middle">
+    <rect x="24" y="752" width="112" height="30" rx="15" fill="none" stroke="#fff" stroke-opacity=".35"/><text x="80" y="771">35 Figma frames</text>
+    <rect x="144" y="752" width="106" height="30" rx="15" fill="none" stroke="#fff" stroke-opacity=".35"/><text x="197" y="771">8 pain points</text>
+    <rect x="258" y="752" width="108" height="30" rx="15" fill="none" stroke="#fff" stroke-opacity=".35"/><text x="312" y="771">Flutter MVP</text>
+  </g>
+  <text x="195" y="816" text-anchor="middle" font-size="12" fill="#F5F4F0" opacity=".6">Designed in Figma · Built in Flutter</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo0ZjE4YjM4OC1kY2FmLTQ3ZTctOTdlZS0yNjRmYzkzMGVkYzAAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaFqEXEA8P26OpznECQOx+QgAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpjOTYwNTQxMC1lOWY3LTRkNjctYjE5Ni0wMWZkMzM4NjdhZjFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNov1xgIh9DHfFd66fmn5FcvQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggdUNhrTtT0QCDH4EZkCSuwD8AIj5LZAX8b24ghyO21zKkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaG/nxFEMwFDOZdaMxGv1Hg8AAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIP/WtTJxS5iPGG7QGB5bZvAya5YBYTG53MU6x0BL2aztZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GVUZZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjRmMThiMzg4LWRjYWYtNDdlNy05N2VlLTI2NGZjOTMwZWRjMC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmM2MWYyNmViLWE4NWQtNGRmZi1hMzIwLTUzOGY3NWRkMjAzOHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCB1Q2GtO1PRAIMfgRmQJK7APwAiPktkBfxvbiCHI7bXMqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggVClU4zFZGlWe+bdsn3JkFfyCI5sD0kMTiW9JCK4CDi+iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggUA0NT+LZIBnlxB9j8LByrq4PkKCbURA0L/+UHSw5ry90Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQFy6ewdeONmKfiIU8mdGOhSkjTijlXpLDc2s/J3rso+21tEM8bnrHogBjwIJLEQitygk3LybiwWR17wZ8rsaL30=</c2pa:manifest></metadata></svg>

@@ -121,7 +121,7 @@ export const projects: Project[] = [
     id: 3,
     title: "LAW-BUDS",
     category: "Productivity App", // TODO: Mobile App, Web App, etc.
-    image: "/motion/ComingSoonCard2.gif", // TODO: swap for a real cover image
+    image: "/images/lawbuds/lawbuds-cover.svg", // TODO: swap for a real cover image
 
     overview:
       "Buddy is a time-tracking app that helps people see where their hours go and plan their day around it.",
@@ -159,7 +159,7 @@ export const projects: Project[] = [
     id: 4,
     title: "DUKAN",
     category: "CRM · Business Management",
-    image: "/motion/ComingSoonCard3.gif",
+    image: "/images/dukan/dukan-cover.svg",
 
     overview:
       "A comprehensive business management and CRM platform designed to help businesses of all sizes manage their daily operations. From small retail shops to large factories, DUKAN provides a centralized system for organizing customers, inventory, sales, and business activities.",

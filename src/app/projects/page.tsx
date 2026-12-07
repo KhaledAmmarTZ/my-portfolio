@@ -376,7 +376,7 @@ export default function ProjectsPage() {
           <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
             <h1 className="sk-display text-5xl font-bold sm:text-7xl">Project departures</h1>
             <p className="max-w-xs text-sm leading-6 sk-muted">
-              {projects.length} projects. Search, filter by type or tool, or hover a row to preview it.
+              {projects.length} projects. Select a row to preview the project.
             </p>
           </header>
 
@@ -472,8 +472,7 @@ export default function ProjectsPage() {
                             type="button"
                             data-id={p.id}
                             aria-pressed={on}
-                            aria-label={`${p.title}, ${typeOf(p)}, ${open ? "open" : "coming soon"}`}
-                            onPointerEnter={(e) => e.pointerType === "mouse" && !sheetMode && setSel(p.id)}
+                            aria-label={`${p.title}, ${typeOf(p)}, ${open ? "open" : "coming soon"}`}    
                             onClick={() => {
                               setSel(p.id);
                               if (sheetMode) setSheet(true);

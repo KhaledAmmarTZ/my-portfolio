@@ -418,7 +418,7 @@ function SentenceForm() {
             setMessage(e.target.value);
             clear("message");
           }}
-          className="w-full resize-none rounded-3xl border border-(--line) bg-transparent px-5 py-4 text-lg leading-8 text-(--ink) outline-none transition-colors placeholder:text-(--muted)/60 focus:border-(--ac) aria-[invalid=true]:border-(--err)"
+          className="w-full resize-none rounded-3xl border border-(--line) bg-transparent px-5 py-4 text-lg leading-8 text-(--ink) outline-none transition-colors placeholder:text-(--muted)/60 focus:border-(--ac) aria-invalid:border-(--err)"
         />
         {errors.message && (
           <p id="story-err" role="alert" className="text-sm text-(--err)">
@@ -476,7 +476,7 @@ function SentenceForm() {
               setContact(e.target.value);
               clear("contact");
             }}
-            className="h-12 min-w-0 flex-1 rounded-full border border-(--line) bg-transparent px-5 text-base text-(--ink) outline-none transition-colors placeholder:text-(--muted)/60 focus:border-(--ac) aria-[invalid=true]:border-(--err)"
+            className="h-12 min-w-0 flex-1 rounded-full border border-(--line) bg-transparent px-5 text-base text-(--ink) outline-none transition-colors placeholder:text-(--muted)/60 focus:border-(--ac) aria-invalid:border-(--err)"
           />
           ) : (
             <p className="flex h-12 flex-1 items-center rounded-full border border-dashed border-(--line) px-5 text-sm text-(--muted)">
@@ -536,7 +536,7 @@ export default function ContactPage() {
       {/* Big soft glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-0 -z-10 h-[40rem] w-[60rem] max-w-full -translate-x-1/2 rounded-full opacity-20 blur-3xl"
+        className="pointer-events-none absolute left-1/2 top-0 -z-10 h-160 w-240 max-w-full -translate-x-1/2 rounded-full opacity-20 blur-3xl"
         style={{ background: `radial-gradient(closest-side, ${PRIMARY}, transparent)` }}
       />
 

@@ -273,7 +273,7 @@ const CSS = `
 .sk-core { position: absolute; left: 50%; top: 50%; width: 19%; aspect-ratio: 1; translate: -50% -50%; border: 1.5px dashed var(--sk-accent); border-radius: 50%; pointer-events: none; animation: sk-turn 50s linear infinite; transition: opacity .5s; }
 .sk-stage[data-docked="true"] .sk-core { opacity: 0; }
 .sk-ping { position: absolute; left: 50%; top: 39.06%; width: 14%; aspect-ratio: 1; translate: -50% -50%; border: 2px solid var(--sk-accent); border-radius: 50%; pointer-events: none; animation: sk-ping 1.2s cubic-bezier(.1, .7, .2, 1) forwards; }
-.sk-logo { position: absolute; left: 50%; top: 50%; width: 14%; aspect-ratio: 1; translate: -50% -50%; object-fit: contain; pointer-events: none; transition: opacity .5s, scale .7s cubic-bezier(.2, .8, .2, 1); }
+.sk-logo { position: absolute; left: 50.6%; top: 50%; width: 14%; aspect-ratio: 1; translate: -50% -50%; object-fit: contain; pointer-events: none; transition: opacity .5s, scale .7s cubic-bezier(.2, .8, .2, 1); }
 .sk-stage[data-docked="true"] .sk-logo { opacity: 0; scale: .55; }
 .sk-info { position: absolute; left: 50%; top: 62%; z-index: 700; width: min(500px, 90%); translate: -50% 0; text-align: center; pointer-events: none; text-shadow: 0 0 14px var(--sk-bg), 0 0 4px var(--sk-bg); }
 .sk-info h3 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.4rem); font-weight: 650; letter-spacing: -.045em; line-height: 1.05; }
@@ -617,7 +617,7 @@ export default function Skills({ theme = "system", className = "" }: SkillsProps
 
           <div className="sk-core" aria-hidden="true" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="sk-logo" src="/icons/logo2.png" alt="" draggable={false} />
+          <img className="sk-logo" src="/icons/logo.png" alt="" draggable={false} />
           {seen && !reduce && cur && <span key={cur.id} className="sk-ping" aria-hidden="true" />}
 
           {TOOLS.map((t, j) => (

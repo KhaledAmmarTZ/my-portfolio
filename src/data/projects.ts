@@ -4,6 +4,9 @@ export type Project = {
   category: string;
   image: string;
 
+  /** Which row of the Projects section it shows in: 1 = top row (flows left), 2 = bottom row (flows right) */
+  row?: 1 | 2;
+
   overview: string;
 
   problem: string[];
@@ -35,6 +38,7 @@ export const projects: Project[] = [
     title: "Nature Verse",
     category: "Mobile App",
     image: "/images/Natureverse Cover.png",
+    row: 1,
 
     overview:
       "An AI-powered content generation platform designed to help creators generate blogs, ads, and scripts efficiently.",
@@ -84,6 +88,7 @@ export const projects: Project[] = [
     title: "EACF-Expert-Anchored Consensus Fusion",
     category: "Computer Vision · ML Research",
     image: "/motion/eacf-cover.svg",
+    row: 2,
 
     overview:
       "An ensemble learning framework and Windows prototype that localizes six visual faults in algorithm flowcharts, including handwritten diagrams.",
@@ -122,6 +127,7 @@ export const projects: Project[] = [
     title: "LAW-BUDS",
     category: "Productivity App", // TODO: Mobile App, Web App, etc.
     image: "/images/lawbuds/lawbuds-cover.svg", // TODO: swap for a real cover image
+    row: 1,
 
     overview:
       "Buddy is a time-tracking app that helps people see where their hours go and plan their day around it.",
@@ -160,6 +166,7 @@ export const projects: Project[] = [
     title: "DUKAN",
     category: "CRM · Business Management",
     image: "/images/dukan/dukan-cover.svg",
+    row: 1,
 
     overview:
       "A comprehensive business management and CRM platform designed to help businesses of all sizes manage their daily operations. From small retail shops to large factories, DUKAN provides a centralized system for organizing customers, inventory, sales, and business activities.",
@@ -204,6 +211,7 @@ export const projects: Project[] = [
     title: "DRIVE-Fusion",
     category: "Productivity · Cloud Management",
     image: "/motion/ComingSoonCard4.gif",
+    row: 1,
 
     overview:
       "An all-in-one cloud drive management platform designed to bring multiple drive services into one centralized workspace. DRIVE-Fusion aims to simplify file organization, access, and management by allowing users to work with their cloud storage from a single application.",
@@ -248,6 +256,7 @@ export const projects: Project[] = [
     title: "Laravel Railway",
     category: "Web Application · Academic Project",
     image: "/motion/ComingSoonCard1.gif",
+    row: 2,
 
     overview:
       "A railway management web application developed as part of a university Software Development course. Built collaboratively with a teammate, the project focused on applying software engineering principles and Laravel development to solve railway-related management challenges.",
@@ -294,6 +303,7 @@ export const projects: Project[] = [
     title: "Railway Crossing Management",
     category: "IoT · Embedded Systems · Academic Project",
     image: "/motion/ComingSoonCard2.gif",
+    row: 2,
 
     overview:
       "An Arduino-based railway crossing management system developed as part of a university course project. The project explores how embedded systems can automate railway crossing operations to improve safety and reduce the need for manual intervention.",
@@ -332,6 +342,162 @@ export const projects: Project[] = [
     featured: false,
     stat: "Arduino",
     statLabel: "Automated railway crossing prototype",
+  },
+
+  {
+    id: 8,
+    title: "Design Project A", // TODO: real title
+    category: "UI/UX Design · Mobile App", // TODO
+    image: "/motion/ComingSoonCard1.gif", // TODO: real cover
+    row: 1,
+
+    overview: "Placeholder. Describe this design project in one or two sentences.", // TODO
+
+    problem: ["Placeholder problem statement"], // TODO
+    solution: ["Placeholder solution"], // TODO
+
+    info: {
+      client: "Personal Project", // TODO
+      duration: "2026", // TODO
+      role: "UI/UX Design",
+    },
+
+    technologies: ["Figma"], // TODO
+    impact: "Placeholder result.", // TODO
+
+    featured: false,
+    stat: "Design",
+    statLabel: "Placeholder design project",
+  },
+
+  {
+    id: 9,
+    title: "Design Project B", // TODO: real title
+    category: "UI/UX Design · Web App", // TODO
+    image: "/motion/ComingSoonCard2.gif", // TODO: real cover
+    row: 1,
+
+    overview: "Placeholder. Describe this design project in one or two sentences.", // TODO
+
+    problem: ["Placeholder problem statement"], // TODO
+    solution: ["Placeholder solution"], // TODO
+
+    info: {
+      client: "Personal Project", // TODO
+      duration: "2026", // TODO
+      role: "UI/UX Design",
+    },
+
+    technologies: ["Figma"], // TODO
+    impact: "Placeholder result.", // TODO
+
+    featured: false,
+    stat: "Design",
+    statLabel: "Placeholder design project",
+  },
+
+  {
+    id: 10,
+    title: "Design Project C", // TODO: real title
+    category: "Motion Design · Figma", // TODO
+    image: "/motion/ComingSoonCard4.gif", // TODO: real cover
+    row: 1,
+
+    overview: "Placeholder. Describe this design project in one or two sentences.", // TODO
+
+    problem: ["Placeholder problem statement"], // TODO
+    solution: ["Placeholder solution"], // TODO
+
+    info: {
+      client: "Personal Project", // TODO
+      duration: "2026", // TODO
+      role: "Motion & UI Design",
+    },
+
+    technologies: ["Figma"], // TODO
+    impact: "Placeholder result.", // TODO
+
+    featured: false,
+    stat: "Motion",
+    statLabel: "Placeholder design project",
+  },
+
+  {
+    id: 11,
+    title: "Build Project A", // TODO: real title
+    category: "Web Application", // TODO
+    image: "/motion/ComingSoonCard1.gif", // TODO: real cover
+    row: 2,
+
+    overview: "Placeholder. Describe this project in one or two sentences.", // TODO
+
+    problem: ["Placeholder problem statement"], // TODO
+    solution: ["Placeholder solution"], // TODO
+
+    info: {
+      client: "Personal Project", // TODO
+      duration: "2026", // TODO
+      role: "Full Stack Developer",
+    },
+
+    technologies: ["React", "Next.js"], // TODO
+    impact: "Placeholder result.", // TODO
+
+    featured: false,
+    stat: "Web",
+    statLabel: "Placeholder project",
+  },
+
+  {
+    id: 12,
+    title: "Build Project B", // TODO: real title
+    category: "Machine Learning", // TODO
+    image: "/motion/ComingSoonCard2.gif", // TODO: real cover
+    row: 2,
+
+    overview: "Placeholder. Describe this project in one or two sentences.", // TODO
+
+    problem: ["Placeholder problem statement"], // TODO
+    solution: ["Placeholder solution"], // TODO
+
+    info: {
+      client: "Personal Project", // TODO
+      duration: "2026", // TODO
+      role: "ML Engineer",
+    },
+
+    technologies: ["Python"], // TODO
+    impact: "Placeholder result.", // TODO
+
+    featured: false,
+    stat: "ML",
+    statLabel: "Placeholder project",
+  },
+
+  {
+    id: 13,
+    title: "Build Project C", // TODO: real title
+    category: "Web Application", // TODO
+    image: "/motion/ComingSoonCard3.gif", // TODO: real cover
+    row: 2,
+
+    overview: "Placeholder. Describe this project in one or two sentences.", // TODO
+
+    problem: ["Placeholder problem statement"], // TODO
+    solution: ["Placeholder solution"], // TODO
+
+    info: {
+      client: "Personal Project", // TODO
+      duration: "2026", // TODO
+      role: "ML Engineer",
+    },
+
+    technologies: ["Python"], // TODO
+    impact: "Placeholder result.", // TODO
+
+    featured: false,
+    stat: "ML",
+    statLabel: "Placeholder project",
   },
 
 ];

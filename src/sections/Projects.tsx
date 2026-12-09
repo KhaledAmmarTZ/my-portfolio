@@ -41,8 +41,7 @@ const rowOf = (p: Project): 1 | 2 =>
 
 /** Where each project page lives. Anything missing falls back to /projects/<id>. */
 const ROUTES: Record<number, string> = {
-  3: "/projects/law",
-  4: "/projects/dukan",
+
 };
 const hrefFor = (p: Project) => ROUTES[p.id] ?? `/projects/${p.id}`;
 

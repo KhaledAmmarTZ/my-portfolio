@@ -9,6 +9,7 @@ import ProjectComing from "../designs/ProjectComing";
 import EACF from "../eacf/page";
 import LAWBUDS from "../law/lawbuds";
 import DUKAN from "../dukan/page";
+import DRIVE from "../drivefusion/page";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -22,6 +23,7 @@ const designs: Record<number, ComponentType<any>> = {
   2: EACF,
   3: LAWBUDS,
   4: DUKAN,
+  5: DRIVE,
 };
 
 export function generateStaticParams() {

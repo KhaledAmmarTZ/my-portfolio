@@ -210,7 +210,7 @@ export const projects: Project[] = [
     id: 5,
     title: "DRIVE-Fusion",
     category: "Productivity · Cloud Management",
-    image: "/motion/ComingSoonCard4.gif",
+    image: "/images/drivefusion/1st.png",
     row: 1,
 
     overview:

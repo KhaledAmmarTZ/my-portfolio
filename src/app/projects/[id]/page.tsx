@@ -10,6 +10,8 @@ import EACF from "../eacf/page";
 import LAWBUDS from "../law/lawbuds";
 import DUKAN from "../dukan/page";
 import DRIVE from "../drivefusion/page";
+import RAILTICKET from "../lara_railway/page";
+import MAPRAIL from "../mcp_rail_crossing/page";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -24,6 +26,8 @@ const designs: Record<number, ComponentType<any>> = {
   3: LAWBUDS,
   4: DUKAN,
   5: DRIVE,
+  6: RAILTICKET,
+  7: MAPRAIL,
 };
 
 export function generateStaticParams() {

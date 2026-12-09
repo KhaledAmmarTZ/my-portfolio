@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
   AnimatePresence,
@@ -15,12 +15,32 @@ import {
 } from "framer-motion";
 import { ArrowUpRight, Check, Copy, Minus, Pause, Play, Plus } from "lucide-react";
 import Navbar from "@/components/Navbar";
+import {
+  EMAIL,
+  HERO,
+  INITIAL_MONTH,
+  LOCATION,
+  MONTHS,
+  START_YEAR,
+  TOTAL,
+  TRACK,
+  education,
+  fmt,
+  items,
+  languages,
+  links,
+  nexgenix,
+  soilStats,
+  thesis,
+  tracks,
+  type Item,
+} from "@/data/experience";
 
 /* ================================================================== */
-/*  THEME  (same tokens as the skills page; move to globals.css later) */
-/*  Page background and base text color come from globals.css          */
-/*  (--background / --foreground). Accent is orange #FF7A3D; in light  */
-/*  mode, orange TEXT uses the darker #B8470F for contrast.            */
+/*  THEME  (design only. All content lives in src/data/experience.ts)  */
+/*  Flat on purpose: borders and solid fills, no shadows, blur or      */
+/*  gradients. Orange accent #FF7A3D; orange TEXT in light mode is     */
+/*  the darker #B8470F for contrast.                                   */
 /* ================================================================== */
 
 const THEME_CSS = `
@@ -29,7 +49,7 @@ const THEME_CSS = `
 .sk{
   --bg:var(--background); --paper:#F7F8F4; --fg:var(--foreground);
   --muted:rgba(11,11,15,.72); --faint:rgba(11,11,15,.55);
-  --line:rgba(11,11,15,.22); --accent:#FF7A3D; --accent-text:#B8470F; --on-accent:#0B0B0F; --ring:#2E6F5E;
+  --line:rgba(11,11,15,.22); --accent:#FF7A3D; --accent-text:#B8470F; --ring:#2E6F5E;
   color:var(--fg);
   font-family:'Schibsted Grotesk',ui-sans-serif,system-ui,sans-serif;
 }
@@ -37,404 +57,455 @@ const THEME_CSS = `
   .sk{
     --paper:#0E1A2A;
     --muted:rgba(240,247,255,.72); --faint:rgba(240,247,255,.55);
-    --line:rgba(240,247,255,.2); --accent:#FF7A3D; --accent-text:#FF7A3D; --on-accent:#0B0B0F; --ring:#BFE3C8;
+    --line:rgba(240,247,255,.2); --accent:#FF7A3D; --accent-text:#FF7A3D; --ring:#BFE3C8;
   }
 }
 .sk-display{font-family:'Familjen Grotesk',ui-sans-serif,system-ui,sans-serif;letter-spacing:-0.04em;line-height:.98}
 .sk-mono{font-family:'JetBrains Mono',ui-monospace,monospace}
-.sk-fg{color:var(--fg)} .sk-muted{color:var(--muted)} .sk-faint{color:var(--faint)} .sk-accent{color:var(--accent-text)}
+.sk-muted{color:var(--muted)} .sk-faint{color:var(--faint)} .sk-accent{color:var(--accent-text)}
 .sk-bdr{border-color:var(--line)}
 .sk-line-bg{background:var(--line)}
 .sk-accent-bg{background:var(--accent)}
 .sk-paper{background:var(--paper)}
-.sk-link:focus-visible,.sk-btn:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+.sk-link:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
 .sk-night{--bg:#050E1A;--fg:#E7EAE3;--muted:rgba(231,234,227,.72);--faint:rgba(231,234,227,.55);--line:rgba(231,234,227,.22);--accent-text:#FF7A3D;
   background:#050E1A;color:#E7EAE3}
 .sk-hot{--fg:#0B0B0F;--line:rgba(11,11,15,.35);background:#FF7A3D;color:#0B0B0F}
+.sk-scroll{scrollbar-width:thin;scrollbar-color:var(--fg) transparent}
 `;
 
+const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
+
+/**
+ * One colour per track, same order as `tracks` in the data file:
+ * Degree blue, Thesis violet, Work yellow, Projects green, Certificates pink.
+ * All are mid-tones, so dark text (#0B0B0F) reads on them in light and dark mode.
+ */
+const trackFill = ["#4C7DF0", "#9B6BF2", "#F2C230", "#2FBF8F", "#E8559A"];
+
 /* ================================================================== */
-/*  DATA  (from the CV). Months are counted from Jan 2022.             */
-/*  end is exclusive. Items with only a year in the CV span that year. */
+/*  SECTION FRAME: heading on the left, content on the right           */
 /* ================================================================== */
 
-const START_YEAR = 2022;
-const TOTAL = 60; // months shown. Must be a multiple of 12 (60 = Jan 2022 to Dec 2026, 72 = to Dec 2027)
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const fmt = (m: number) => `${MONTHS[m % 12]} ${START_YEAR + Math.floor(m / 12)}`;
-
-const tracks = ["Degree", "Thesis", "Work", "Projects", "Certificates"];
-const trackFill = ["var(--fg)", "var(--ring)", "var(--accent)", "#7FB8A4", "var(--paper)"];
-
-type Item = {
-  id: string;
-  track: number;
-  start: number;
-  end: number;
+function Section({
+  title,
+  intro,
+  tone,
+  children,
+}: {
   title: string;
-  org: string;
-  when: string;
-  points: string[];
-  tags: string[];
-  chip?: string; // optional: adds a "Jump to" button with this label
-};
-
-// ADD NEW EXPERIENCE HERE: copy one object, change the months, track and text.
-// start/end are months counted from Jan 2022 (Jan 2022 = 0, end is exclusive).
-const items: Item[] = [
-  {
-    id: "degree",
-    track: 0,
-    start: 0,
-    end: 60,
-    title: "B.Sc. in Computer Science and Engineering",
-    org: "Premier University Chittagong",
-    when: "2022 – 2026",
-    points: ["CGPA 3.46 out of 4.00."],
-    tags: [],
-  },
-  {
-    id: "thesis",
-    chip: "Thesis",
-    track: 1,
-    start: 48,
-    end: 60,
-    title: "Thesis: fault detection in algorithm flowcharts",
-    org: "Premier University Chittagong",
-    when: "2026",
-    points: [
-      "Built EACF, an ensemble that finds six kinds of visual faults in flowcharts, including handwritten ones.",
-      "Annotated an 840-image benchmark and compared five detectors.",
-    ],
-    tags: ["Python", "PyTorch", "Ultralytics"],
-  },
-  {
-    id: "nexgenix",
-    chip: "NexGenix",
-    track: 2,
-    start: 46,
-    end: 50,
-    title: "UI/UX Designer Intern",
-    org: "NexGenix Ltd., IT Business Incubator, CUET",
-    when: "Nov 2025 – Feb 2026",
-    points: [
-      "Designed 6 web and mobile apps in Figma, from wireframes to prototypes.",
-      "Made 70+ mockups for mobile, tablet, laptop and desktop.",
-      "Ran user research and A/B tests to check design decisions.",
-      "Worked with developers to turn designs into an MVP.",
-    ],
-    tags: ["Figma", "User research", "A/B testing", "Responsive"],
-  },
-  {
-    id: "aspire",
-    chip: "Aspire",
-    track: 3,
-    start: 47,
-    end: 49,
-    title: "Aspire Internship Program website",
-    org: "NexGenix Ltd. · Lead UI/UX Designer",
-    when: "Dec 2025 – Jan 2026",
-    points: [
-      "Designed 20+ screens for the program's website.",
-      "Set the visual direction and kept the site consistent.",
-    ],
-    tags: ["Figma", "User flows", "Prototyping"],
-  },
-  {
-    id: "natureverse",
-    chip: "NatureVerse",
-    track: 3,
-    start: 54,
-    end: 57,
-    title: "NatureVerse",
-    org: "Mobile app for novice farmers · Lead UI/UX Designer",
-    when: "Jul 2026 – Sep 2026",
-    points: [
-      "Designed crop recommendations from soil data (N, P, K, pH).",
-      "Designed the flows for AI crop disease detection.",
-      "Helped prepare datasets and train the models behind it.",
-    ],
-    tags: ["Figma", "Mobile", "AI features", "Datasets"],
-  },
-  {
-    id: "cert-ux",
-    track: 4,
-    start: 36,
-    end: 48,
-    title: "User Experience (UX Design)",
-    org: "EDGE Project, Bangladesh Computer Council, ICT Division",
-    when: "2025",
-    points: ["Certificate."],
-    tags: [],
-  },
-  {
-    id: "cert-aspire",
-    track: 4,
-    start: 48,
-    end: 60,
-    title: "Aspire Internship Program",
-    org: "PDA, held at ITBI, CUET",
-    when: "2026",
-    points: ["Certificate."],
-    tags: [],
-  },
-];
-
-const stats = [
-  { to: 6, suffix: "", label: "web and mobile apps designed in Figma" },
-  { to: 70, suffix: "+", label: "mockups across mobile, tablet, laptop and desktop" },
-  { to: 20, suffix: "+", label: "screens for the Aspire Internship website" },
-];
-
-const languages = [
-  { name: "Bangla", level: 4, label: "Native" },
-  { name: "English", level: 3, label: "Intermediate" },
-  { name: "Hindi", level: 2, label: "Conversational" },
-];
+  intro?: string;
+  tone?: "night";
+  children: ReactNode;
+}) {
+  return (
+    <section className={tone === "night" ? "sk-night" : "border-t-2"} style={tone === "night" ? undefined : { borderColor: "var(--fg)" }}>
+      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
+        <div className="grid gap-10 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-16">
+          <div className="lg:sticky lg:top-24 lg:self-start">
+            <h2 className="sk-display text-4xl font-bold sm:text-5xl">{title}</h2>
+            {intro && <p className="mt-5 max-w-sm text-base leading-7 sk-muted">{intro}</p>}
+          </div>
+          <div className="min-w-0">{children}</div>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 /* ================================================================== */
-/*  HERO: a timeline you can scrub, like an editor                     */
+/*  TIMELINE LAYOUT                                                    */
+/*  Items on a track are packed into lanes so bars and their labels    */
+/*  can never sit on top of each other.                                */
 /* ================================================================== */
 
-/* ----- HERO TEXT: change the heading and paragraph here ----- */
-const HERO = {
-  title: "My experience, month by month.",
-  text: "Study, work and projects on one timeline. Move the playhead to see what I was doing in any month.",
+const MW = 26; // px per month
+const LANE = 34; // bar height
+const GAP = 6; // gap between lanes
+const PAD = 10; // top and bottom padding inside a track
+const RULER_YEAR = 28;
+const RULER_MONTH = 24;
+const RULER = RULER_YEAR + RULER_MONTH + 2; // + 2px bottom border
+const CHAR = 7.2; // average label glyph width at 12px semibold
+const MARK = 12; // track colour marker inside a bar
+const LABEL_GAP = 8;
+
+/** Guards against bad data: at least one month long, never past the end. */
+const span = (it: Item) => ({ s: it.start, e: Math.min(TOTAL, Math.max(it.end, it.start + 1)) });
+const labelOf = (it: Item) => it.chip ?? it.title;
+
+type Placed = {
+  it: Item;
+  label: string;
+  bx: number; // bar left
+  bw: number; // bar width
+  side: "in" | "right" | "left";
+  lo: number; // occupied left (bar plus outside label)
+  hi: number; // occupied right
+  lane: number;
 };
 
-const ROW = 44;
-const RULER = 34;
+const layout = tracks.map((name, r) => {
+  const list = items
+    .filter((it) => it.track === r)
+    .map((it) => {
+      const { s, e } = span(it);
+      const label = labelOf(it);
+      const bx = s * MW;
+      const bw = (e - s) * MW - 2;
+      const lw = label.length * CHAR;
+      let side: Placed["side"] = "in";
+      let lo = bx;
+      let hi = bx + bw;
+      if (bw < lw + MARK + 20) {
+        if (bx + bw + LABEL_GAP + lw <= TOTAL * MW) {
+          side = "right";
+          hi = bx + bw + LABEL_GAP + lw;
+        } else {
+          side = "left";
+          lo = bx - LABEL_GAP - lw;
+        }
+      }
+      return { it, label, bx, bw, side, lo, hi };
+    })
+    .sort((a, b) => a.lo - b.lo);
+
+  const ends: number[] = [];
+  const placed: Placed[] = list.map((p) => {
+    let lane = ends.findIndex((end) => end + 8 <= p.lo);
+    if (lane < 0) lane = ends.length;
+    ends[lane] = p.hi;
+    return { ...p, lane };
+  });
+  const lanes = Math.max(1, ends.length);
+  return { name, placed, h: PAD * 2 + lanes * LANE + (lanes - 1) * GAP + 1 };
+});
+
+/* ================================================================== */
+/*  HERO: a timeline you can scrub                                     */
+/* ================================================================== */
 
 function Timeline() {
   const reduce = useReducedMotion();
-  const t = useMotionValue(47.5);
-  const [m, setM] = useState(47);
+  const t = useMotionValue(INITIAL_MONTH);
+  const [m, setM] = useState(Math.floor(INITIAL_MONTH));
   const [playing, setPlaying] = useState(false);
-  const lane = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
+  const playingRef = useRef(false);
   const anim = useRef<AnimationPlaybackControls | null>(null);
 
   useMotionValueEvent(t, "change", (v) => {
-    const n = Math.min(TOTAL - 1, Math.max(0, Math.floor(v)));
+    const n = clamp(Math.floor(v), 0, TOTAL - 1);
     setM((prev) => (prev === n ? prev : n));
+
+    /* keep the playhead on screen */
+    const sc = scroller.current;
+    if (!sc) return;
+    const x = v * MW;
+    if (playingRef.current) sc.scrollLeft = x - sc.clientWidth / 2;
+    else if (x < sc.scrollLeft + 48 || x > sc.scrollLeft + sc.clientWidth - 48) sc.scrollLeft = x - sc.clientWidth / 2;
   });
 
-  const left = useTransform(t, (v) => `${(v / TOTAL) * 100}%`);
+  useEffect(() => {
+    const sc = scroller.current;
+    if (sc) sc.scrollLeft = INITIAL_MONTH * MW - sc.clientWidth / 2;
+    return () => anim.current?.stop();
+  }, []);
+
+  const left = useTransform(t, (v) => `${v * MW}px`);
 
   const stop = () => {
     anim.current?.stop();
+    playingRef.current = false;
     setPlaying(false);
   };
 
   const setFromX = (x: number) => {
-    if (!lane.current) return;
-    const r = lane.current.getBoundingClientRect();
-    t.set(Math.min(TOTAL - 0.001, Math.max(0, ((x - r.left) / r.width) * TOTAL)));
+    const el = content.current;
+    if (!el) return;
+    t.set(clamp((x - el.getBoundingClientRect().left) / MW, 0, TOTAL - 0.001));
   };
 
   const togglePlay = () => {
     if (playing) return stop();
     if (t.get() > TOTAL - 2) t.set(0);
+    playingRef.current = true;
     setPlaying(true);
     anim.current = animate(t, TOTAL - 0.001, {
       duration: (TOTAL - t.get()) * (reduce ? 0.12 : 0.3),
       ease: "linear",
-      onComplete: () => setPlaying(false),
+      onComplete: () => {
+        playingRef.current = false;
+        setPlaying(false);
+      },
     });
   };
 
   const jump = (it: Item) => {
     stop();
-    anim.current = animate(t, (it.start + it.end) / 2, { duration: reduce ? 0 : 0.9, ease: [0.22, 1, 0.36, 1] });
+    const { s, e } = span(it);
+    anim.current = animate(t, (s + e) / 2, { duration: reduce ? 0 : 0.8, ease: [0.22, 1, 0.36, 1] });
   };
-
-  useEffect(() => () => anim.current?.stop(), []);
 
   const onKey = (e: React.KeyboardEvent) => {
     const k = e.key;
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(k)) return;
     e.preventDefault();
     stop();
-    const n = k === "Home" ? 0 : k === "End" ? TOTAL - 1 : Math.min(TOTAL - 1, Math.max(0, m + (k === "ArrowRight" ? 1 : -1)));
+    const n = k === "Home" ? 0 : k === "End" ? TOTAL - 1 : clamp(m + (k === "ArrowRight" ? 1 : -1), 0, TOTAL - 1);
     t.set(n + 0.5);
   };
 
-  const active = items.filter((it) => it.start <= m && m < it.end);
-  const flagShift = m > TOTAL - 10 ? "-100%" : m < 8 ? "0%" : "-50%";
+  const active = items.filter((it) => {
+    const { s, e } = span(it);
+    return s <= m && m < e;
+  });
+  const isOn = (it: Item) => {
+    const { s, e } = span(it);
+    return s <= m && m < e;
+  };
+  const lastYear = START_YEAR + TOTAL / 12 - 1;
 
   return (
     <div>
-      {/* controls */}
-      <div className="mb-4 flex items-center justify-between gap-4">
+      {/* readout + controls */}
+      <div className="flex select-none flex-wrap items-center gap-x-6 gap-y-4">
         <button
           type="button"
           onClick={togglePlay}
-          className="sk-link inline-flex items-center gap-2 rounded-lg border-2 px-4 py-2 text-sm font-semibold"
+          className="sk-link inline-flex h-11 items-center gap-2 rounded-lg border-2 px-4 text-sm font-semibold"
           style={{ borderColor: "var(--fg)", background: playing ? "var(--accent)" : "var(--paper)", color: playing ? "#0B0B0F" : "var(--fg)" }}
         >
           {playing ? <Pause size={15} /> : <Play size={15} />}
-          {playing ? "Pause" : "Play 2022 to 2026"}
+          {playing ? "Pause" : `Play ${START_YEAR} to ${lastYear}`}
         </button>
-        <p className="hidden text-sm sk-faint sm:block">Drag anywhere on the tracks, or use the arrow keys.</p>
+        <p className="sk-display text-4xl font-bold sm:text-5xl" aria-live="polite">
+          {fmt(m)}
+        </p>
+        <p className="text-sm sk-faint sm:ml-auto">Drag the ruler, press the arrow keys, or tap a bar.</p>
       </div>
 
       {/* jump chips */}
-      <div className="mb-5 flex flex-wrap items-center gap-2">
-        <span className="text-sm sk-faint">Jump to</span>
-        {items.filter((it) => it.chip).map((it) => {
-          const on = it.start <= m && m < it.end;
-          return (
-            <button
-              key={it.id}
-              type="button"
-              onClick={() => jump(it)}
-              className="sk-link rounded-full border-2 px-3 py-1 text-xs font-semibold sm:text-sm"
-              style={{ borderColor: "var(--fg)", background: on ? "var(--accent)" : "var(--paper)", color: on ? "#0B0B0F" : "var(--fg)" }}
-            >
-              {it.chip}
-            </button>
-          );
-        })}
+      <div className="sk-scroll mt-5 flex select-none items-center gap-2 overflow-x-auto pb-2">
+        <span className="shrink-0 text-sm sk-faint">Jump to</span>
+        {items
+          .filter((it) => it.chip)
+          .map((it) => {
+            const on = isOn(it);
+            return (
+              <button
+                key={it.id}
+                type="button"
+                onClick={() => jump(it)}
+                className="sk-link h-8 shrink-0 rounded-full border-2 px-3 text-xs font-semibold sm:text-sm"
+                style={{ borderColor: "var(--fg)", background: on ? trackFill[it.track] : "var(--paper)", color: on ? "#0B0B0F" : "var(--fg)" }}
+              >
+                {it.chip}
+              </button>
+            );
+          })}
       </div>
 
       {/* editor */}
-      <div
-        className="sk-paper flex overflow-hidden rounded-xl border-2"
-        style={{ borderColor: "var(--fg)", boxShadow: "8px 8px 0 var(--fg)" }}
-      >
+      <div className="sk-paper mt-4 flex select-none overflow-hidden rounded-lg border-2" style={{ borderColor: "var(--fg)" }}>
         {/* track names */}
-        <div className="w-21.5 shrink-0 border-r-2 sm:w-30" style={{ borderColor: "var(--fg)" }}>
-          <div style={{ height: RULER }} className="border-b sk-bdr" />
-          {tracks.map((n) => (
+        <div className="w-24 shrink-0 border-r-2 sm:w-32" style={{ borderColor: "var(--fg)" }}>
+          <div style={{ height: RULER }} className="border-b-2" />
+          {layout.map((row, r) => (
             <div
-              key={n}
-              style={{ height: ROW }}
-              className="flex items-center border-b px-3 text-xs font-semibold last:border-b-0 sk-bdr sm:text-sm"
+              key={row.name}
+              style={{ height: row.h, borderColor: r === layout.length - 1 ? "transparent" : undefined }}
+              className="flex items-center gap-2 border-b px-3 text-xs font-semibold sk-bdr sm:text-sm"
             >
-              {n}
+              <span aria-hidden className="h-2.5 w-2.5 shrink-0 border" style={{ background: trackFill[r], borderColor: "var(--fg)" }} />
+              {row.name}
             </div>
           ))}
         </div>
 
-        {/* lanes */}
-        <div
-          ref={lane}
-          role="slider"
-          tabIndex={0}
-          aria-label="Timeline position"
-          aria-valuemin={0}
-          aria-valuemax={TOTAL - 1}
-          aria-valuenow={m}
-          aria-valuetext={fmt(m)}
-          onKeyDown={onKey}
-          onPointerDown={(e) => {
-            stop();
-            dragging.current = true;
-            e.currentTarget.setPointerCapture(e.pointerId);
-            setFromX(e.clientX);
-          }}
-          onPointerMove={(e) => dragging.current && setFromX(e.clientX)}
-          onPointerUp={() => (dragging.current = false)}
-          onPointerCancel={() => (dragging.current = false)}
-          className="relative flex-1 cursor-ew-resize outline-none focus-visible:outline focus-visible:-outline-offset-4 focus-visible:outline-(--accent)"
-          style={{ touchAction: "pan-y" }}
-        >
-          {/* ruler */}
-          <div style={{ height: RULER }} className="relative border-b sk-bdr">
-            {Array.from({ length: TOTAL / 12 }, (_, y) => y).map((y) => (
-              <span
-                key={y}
-                className="sk-mono absolute top-0 flex h-full items-center border-l pl-1.5 text-[10px] sk-bdr sk-faint sm:text-xs"
-                style={{ left: `${((y * 12) / TOTAL) * 100}%` }}
-              >
-                {START_YEAR + y}
-              </span>
-            ))}
-          </div>
+        {/* scrolling lanes */}
+        <div ref={scroller} className="sk-scroll min-w-0 flex-1 overflow-x-auto">
+          <div ref={content} className="relative" style={{ width: TOTAL * MW }}>
+            {/* ruler: this is the scrubber */}
+            <div
+              role="slider"
+              tabIndex={0}
+              aria-label="Timeline position"
+              aria-valuemin={0}
+              aria-valuemax={TOTAL - 1}
+              aria-valuenow={m}
+              aria-valuetext={fmt(m)}
+              onKeyDown={onKey}
+              onPointerDown={(e) => {
+                stop();
+                dragging.current = true;
+                e.currentTarget.setPointerCapture(e.pointerId);
+                setFromX(e.clientX);
+              }}
+              onPointerMove={(e) => dragging.current && setFromX(e.clientX)}
+              onPointerUp={() => (dragging.current = false)}
+              onPointerCancel={() => (dragging.current = false)}
+              className="relative cursor-ew-resize border-b-2 outline-none focus-visible:outline focus-visible:-outline-offset-4 focus-visible:outline-(--accent)"
+              style={{ height: RULER, borderColor: "var(--fg)", touchAction: "none" }}
+            >
+              {Array.from({ length: TOTAL / 12 }, (_, y) => (
+                <span
+                  key={y}
+                  className="sk-mono absolute top-0 flex items-center pl-2 text-xs font-medium"
+                  style={{ left: y * 12 * MW, height: RULER_YEAR }}
+                >
+                  {START_YEAR + y}
+                </span>
+              ))}
+              {Array.from({ length: TOTAL }, (_, i) => (
+                <span
+                  key={i}
+                  title={fmt(i)}
+                  className="sk-mono absolute flex items-center justify-center text-[10px]"
+                  style={{
+                    left: i * MW,
+                    top: RULER_YEAR,
+                    width: MW,
+                    height: RULER_MONTH,
+                    borderTop: "1px solid var(--line)",
+                    background: i === m ? "var(--accent)" : "transparent",
+                    color: i === m ? "#0B0B0F" : "var(--faint)",
+                    fontWeight: i === m ? 600 : 400,
+                  }}
+                >
+                  {MONTHS[i % 12][0]}
+                </span>
+              ))}
+            </div>
 
-          {/* rows */}
-          {tracks.map((n, r) => (
-            <div key={n} style={{ height: ROW }} className="relative border-b last:border-b-0 sk-bdr">
-              {items
-                .filter((it) => it.track === r)
-                .map((it) => {
-                  const on = it.start <= m && m < it.end;
-                  return (
+            {/* month and year gridlines */}
+            <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0" style={{ top: RULER }}>
+              {Array.from({ length: TOTAL }, (_, i) => (
+                <span
+                  key={i}
+                  className="absolute inset-y-0"
+                  style={{
+                    left: i * MW,
+                    borderLeft: i % 12 === 0 ? "1.5px solid var(--fg)" : "1px solid var(--line)",
+                    opacity: i % 12 === 0 ? 1 : 0.5,
+                  }}
+                />
+              ))}
+            </div>
+
+            {/* tracks */}
+            {layout.map((row, r) => (
+              <div
+                key={row.name}
+                className="relative border-b sk-bdr"
+                style={{ height: row.h, borderColor: r === layout.length - 1 ? "transparent" : undefined }}
+              >
+                {row.placed.map((p) => {
+                  const on = isOn(p.it);
+                  const bar = (
                     <span
-                      key={it.id}
-                      className="absolute top-2 h-7 rounded-md border-[1.5px] transition-shadow"
+                      className="flex shrink-0 items-center overflow-hidden border-2"
                       style={{
-                        left: `${(it.start / TOTAL) * 100}%`,
-                        width: `${((it.end - it.start) / TOTAL) * 100}%`,
-                        background: trackFill[r],
+                        width: p.bw,
+                        height: LANE,
                         borderColor: "var(--fg)",
-                        boxShadow: on ? "3px 3px 0 var(--fg)" : "none",
-                        opacity: on ? 1 : 0.55,
+                        background: on ? trackFill[r] : `color-mix(in srgb, ${trackFill[r]} 20%, var(--paper))`,
+                        color: on ? "#0B0B0F" : "var(--fg)",
                       }}
-                    />
+                    >
+                      <span aria-hidden className="h-full shrink-0 border-r-2" style={{ width: MARK, background: trackFill[r], borderColor: "var(--fg)" }} />
+                      {p.side === "in" && <span className="truncate px-2 text-xs font-semibold">{p.label}</span>}
+                    </span>
+                  );
+                  const outside = p.side !== "in" && (
+                    <span className="whitespace-nowrap text-xs font-semibold" style={{ color: on ? "var(--accent-text)" : "var(--fg)" }}>
+                      {p.label}
+                    </span>
+                  );
+                  return (
+                    <button
+                      key={p.it.id}
+                      type="button"
+                      onClick={() => jump(p.it)}
+                      aria-label={`${p.it.title}, ${p.it.when}. Jump to it`}
+                      className="sk-link absolute z-10 flex items-center text-left"
+                      style={{
+                        left: p.lo,
+                        top: PAD + p.lane * (LANE + GAP),
+                        width: p.hi - p.lo,
+                        height: LANE,
+                        gap: LABEL_GAP,
+                        flexDirection: p.side === "left" ? "row-reverse" : "row",
+                      }}
+                    >
+                      {bar}
+                      {outside}
+                    </button>
                   );
                 })}
-            </div>
-          ))}
+              </div>
+            ))}
 
-          {/* playhead */}
-          <motion.div
-            aria-hidden
-            style={{ left, background: "var(--accent)", borderColor: "var(--fg)" }}
-            className="pointer-events-none absolute inset-y-0 z-10 w-1.25 -translate-x-1/2 border-x"
-          >
-            <span
-              className="sk-mono absolute top-1 whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-medium sm:text-xs"
-              style={{ background: "var(--accent)", color: "#0B0B0F", border: "1px solid var(--fg)", transform: `translateX(${flagShift})` }}
+            {/* playhead */}
+            <motion.div
+              aria-hidden
+              style={{ left, top: 0, bottom: 0, background: "var(--fg)" }}
+              className="pointer-events-none absolute z-20 w-0.5 -translate-x-1/2"
             >
-              {fmt(m)}
-            </span>
-          </motion.div>
+              <span
+                className="absolute left-1/2 h-3.5 w-3.5 -translate-x-1/2 border-2"
+                style={{ top: RULER - 18, background: "var(--accent)", borderColor: "var(--fg)" }}
+              />
+            </motion.div>
+          </div>
         </div>
       </div>
 
       {/* what was happening */}
-      <div className="mt-10 grid gap-6 lg:grid-cols-[260px_1fr] lg:gap-10">
-        <div>
-          <p className="text-sm sk-faint">What I was doing in</p>
-          <p className="sk-display mt-2 text-5xl font-bold sm:text-6xl" aria-live="polite">
-            {fmt(m)}
-          </p>
-        </div>
-
-        <ul className="grid gap-4 sm:grid-cols-2">
-          {active.map((it) => (
-            <motion.li
-              key={it.id}
-              initial={reduce ? false : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2 }}
-              className="sk-paper rounded-xl border-2 p-5"
-              style={{ borderColor: "var(--fg)" }}
-            >
-              <div className="flex items-center gap-2 text-xs sk-faint">
-                <span className="h-2.5 w-2.5 rounded-sm border" style={{ background: trackFill[it.track], borderColor: "var(--fg)" }} />
-                {tracks[it.track]} · {it.when}
-              </div>
-              <h3 className="sk-display mt-3 text-xl font-semibold">{it.title}</h3>
-              <p className="mt-1 text-sm sk-muted">{it.org}</p>
-              <ul className="mt-3 space-y-1.5 text-sm leading-6 sk-muted">
-                {it.points.map((p) => (
-                  <li key={p}>{p}</li>
-                ))}
-              </ul>
-              {it.tags.length > 0 && (
-                <ul className="mt-4 flex flex-wrap gap-2">
-                  {it.tags.map((g) => (
-                    <li key={g} className="rounded-md border px-2 py-0.5 text-xs sk-bdr">
-                      {g}
+      <div className="mt-10">
+        <p className="text-sm sk-faint">What I was doing in {fmt(m)}</p>
+        {active.length === 0 ? (
+          <p className="mt-4 max-w-md text-base leading-7 sk-muted">Nothing logged for this month. Move the playhead, or pick a name under Jump to.</p>
+        ) : (
+          <ul className="mt-4 grid gap-4 md:grid-cols-2">
+            {active.map((it) => (
+              <motion.li
+                key={it.id}
+                initial={reduce ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.15 }}
+                className="sk-paper flex flex-col rounded-lg border-2 p-5"
+                style={{ borderColor: "var(--fg)" }}
+              >
+                <div className="flex items-center gap-2 text-xs sk-faint">
+                  <span aria-hidden className="h-2.5 w-2.5 border" style={{ background: trackFill[it.track], borderColor: "var(--fg)" }} />
+                  {tracks[it.track]}, {it.when}
+                </div>
+                <h3 className="sk-display mt-3 text-2xl font-semibold">{it.title}</h3>
+                <p className="mt-1 text-sm sk-muted">{it.org}</p>
+                <ul className="mt-4 space-y-2 text-sm leading-6 sk-muted">
+                  {it.points.map((p) => (
+                    <li key={p} className="flex gap-3">
+                      <span aria-hidden className="mt-2.5 h-1.5 w-1.5 shrink-0 sk-accent-bg" />
+                      {p}
                     </li>
                   ))}
                 </ul>
-              )}
-            </motion.li>
-          ))}
-        </ul>
+                {it.tags.length > 0 && (
+                  <ul className="mt-auto flex flex-wrap gap-2 pt-5">
+                    {it.tags.map((g) => (
+                      <li key={g} className="rounded-md border px-2 py-0.5 text-xs sk-bdr">
+                        {g}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </motion.li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );
@@ -465,21 +536,7 @@ function CountUp({ to, suffix }: { to: number; suffix: string }) {
 }
 
 /* ================================================================== */
-/*  EDUCATION helpers                                                  */
-/* ================================================================== */
-
-function Segments({ level }: { level: number }) {
-  return (
-    <div className="flex gap-1" aria-hidden>
-      {[1, 2, 3, 4].map((n) => (
-        <span key={n} className="h-2 w-7" style={{ background: n <= level ? "var(--fg)" : "var(--line)" }} />
-      ))}
-    </div>
-  );
-}
-
-/* ================================================================== */
-/*  SCREEN SIZES: the same screen reflowing, like the 70+ mockups      */
+/*  SCREEN SIZES: the same screen reflowing                            */
 /* ================================================================== */
 
 const SIZES = [
@@ -492,12 +549,6 @@ const SIZES = [
 function ScreenSizes() {
   const [i, setI] = useState(0);
   const s = SIZES[i];
-  const stats: [string, number][] = [
-    ["Nitrogen", 72],
-    ["Phosphorus", 38],
-    ["Potassium", 55],
-    ["pH", 64],
-  ];
 
   return (
     <div>
@@ -509,7 +560,7 @@ function ScreenSizes() {
             role="radio"
             aria-checked={k === i}
             onClick={() => setI(k)}
-            className="sk-link rounded-lg border-2 px-4 py-2 text-sm font-semibold"
+            className="sk-link h-10 rounded-lg border-2 px-4 text-sm font-semibold"
             style={{ borderColor: "var(--fg)", background: k === i ? "var(--accent)" : "var(--paper)", color: k === i ? "#0B0B0F" : "var(--fg)" }}
           >
             {z.label}
@@ -518,9 +569,9 @@ function ScreenSizes() {
         <span className="sk-mono ml-auto text-xs sk-faint">{s.w}px wide</span>
       </div>
 
-      <div className="mt-8 pb-2 pr-2">
+      <div className="mt-6 rounded-lg border-2 p-4 sm:p-6" style={{ borderColor: "var(--line)" }}>
         <div className="mx-auto transition-[width] duration-500 ease-out motion-reduce:transition-none" style={{ width: s.w, maxWidth: "100%" }}>
-          <div className="sk-paper rounded-xl border-2 p-4 sm:p-5" style={{ borderColor: "var(--fg)", boxShadow: "8px 8px 0 var(--fg)" }}>
+          <div className="sk-paper rounded-lg border-2 p-4 sm:p-5" style={{ borderColor: "var(--fg)" }}>
             <div className="mb-4 flex items-center justify-between">
               <p className="sk-display text-xl font-semibold">Soil report</p>
               {i >= 2 && (
@@ -532,20 +583,20 @@ function ScreenSizes() {
               )}
             </div>
             <div className={`grid gap-3 ${s.cols}`}>
-              {stats.map(([k, v]) => (
-                <div key={k} className="rounded-lg border p-3 sk-bdr">
+              {soilStats.map(([k, v]) => (
+                <div key={k} className="rounded-md border p-3 sk-bdr">
                   <p className="text-xs sk-faint">{k}</p>
                   <p className="sk-display mt-1 text-2xl font-semibold">{k === "pH" ? (v / 10).toFixed(1) : `${v}%`}</p>
-                  <span className="mt-2 block h-1.5 rounded-full sk-line-bg">
-                    <span className="block h-1.5 rounded-full" style={{ width: `${v}%`, background: "var(--ring)" }} />
+                  <span className="mt-2 block h-1.5 sk-line-bg">
+                    <span className="block h-1.5" style={{ width: `${v}%`, background: "var(--ring)" }} />
                   </span>
                 </div>
               ))}
-              <div className={`sk-accent-bg rounded-lg p-3 ${i >= 2 ? "col-span-2" : ""}`} style={{ color: "#0B0B0F" }}>
+              <div className={`sk-accent-bg rounded-md p-3 ${i >= 2 ? "col-span-2" : ""}`} style={{ color: "#0B0B0F" }}>
                 <p className="text-xs">Best crop</p>
                 <p className="sk-display mt-1 text-3xl font-bold">Maize</p>
               </div>
-              <div className="flex items-center justify-center rounded-lg border-2 p-3 text-sm font-semibold" style={{ borderColor: "var(--fg)" }}>
+              <div className="flex items-center justify-center rounded-md border-2 p-3 text-sm font-semibold" style={{ borderColor: "var(--fg)" }}>
                 Scan a leaf
               </div>
             </div>
@@ -557,34 +608,37 @@ function ScreenSizes() {
 }
 
 /* ================================================================== */
-/*  PROJECTS I LED: accordion                                          */
+/*  PROJECTS: accordion, newest first                                  */
 /* ================================================================== */
+
+const led = items.filter((i) => i.track === TRACK.projects).sort((a, b) => b.start - a.start);
 
 function LedProjects() {
   const reduce = useReducedMotion();
-  const led = items.filter((i) => i.track === 3).reverse();
-  const [open, setOpen] = useState<string | null>("natureverse");
+  const [open, setOpen] = useState<string | null>(led[0]?.id ?? null);
 
   return (
     <div className="border-t-2" style={{ borderColor: "var(--fg)" }}>
       {led.map((p) => {
         const isOpen = open === p.id;
+        const year = START_YEAR + Math.floor(p.start / 12);
         return (
           <div key={p.id} className="border-b sk-bdr">
             <button
               type="button"
               aria-expanded={isOpen}
               onClick={() => setOpen(isOpen ? null : p.id)}
-              className="sk-link flex w-full items-center justify-between gap-6 py-7 text-left"
+              className="sk-link grid w-full grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-x-6 py-6 text-left"
             >
-              <span>
-                <span className="sk-display block text-3xl font-semibold sm:text-5xl">{p.title}</span>
-                <span className="mt-3 block text-sm sk-muted">
-                  {p.when} · {p.org}
+              <span className="sk-mono self-start pt-2 text-sm sk-faint">{year}</span>
+              <span className="min-w-0">
+                <span className="sk-display block text-2xl font-semibold sm:text-4xl">{p.title}</span>
+                <span className="mt-2 block text-sm sk-muted">
+                  {p.when}, {p.org}
                 </span>
               </span>
               <span
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2"
                 style={{ borderColor: "var(--fg)", background: isOpen ? "var(--accent)" : "transparent", color: isOpen ? "#0B0B0F" : "var(--fg)" }}
               >
                 {isOpen ? <Minus size={18} /> : <Plus size={18} />}
@@ -597,25 +651,28 @@ function LedProjects() {
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: "auto", opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: reduce ? 0 : 0.3 }}
+                  transition={{ duration: reduce ? 0 : 0.25 }}
                   className="overflow-hidden"
                 >
-                  <div className="grid gap-6 pb-8 md:grid-cols-[1.4fr_1fr]">
-                    <ul className="space-y-3 text-base leading-7 sk-muted">
-                      {p.points.map((pt) => (
-                        <li key={pt} className="flex gap-3">
-                          <span aria-hidden className="mt-3 h-1.5 w-1.5 shrink-0 rounded-full sk-accent-bg" />
-                          {pt}
-                        </li>
-                      ))}
-                    </ul>
-                    <ul className="flex flex-wrap content-start gap-2">
-                      {p.tags.map((g) => (
-                        <li key={g} className="rounded-md border px-2.5 py-1 text-xs sk-bdr">
-                          {g}
-                        </li>
-                      ))}
-                    </ul>
+                  <div className="grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-6 pb-8">
+                    <span aria-hidden />
+                    <div className="grid gap-6 md:grid-cols-[1.4fr_1fr]">
+                      <ul className="space-y-3 text-base leading-7 sk-muted">
+                        {p.points.map((pt) => (
+                          <li key={pt} className="flex gap-3">
+                            <span aria-hidden className="mt-3 h-1.5 w-1.5 shrink-0 sk-accent-bg" />
+                            {pt}
+                          </li>
+                        ))}
+                      </ul>
+                      <ul className="flex flex-wrap content-start gap-2">
+                        {p.tags.map((g) => (
+                          <li key={g} className="rounded-md border px-2.5 py-1 text-xs sk-bdr">
+                            {g}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
                 </motion.div>
               )}
@@ -631,20 +688,15 @@ function LedProjects() {
 /*  THESIS RESULTS: pick a bar                                         */
 /* ================================================================== */
 
-const results = [
-  { id: "single", label: "Best single detector", v: 0.435, note: "The strongest of the five detectors I compared, used on its own." },
-  { id: "eacf", label: "EACF (cross-fitted)", v: 0.4628, note: "My method. It anchors each fault class on its most reliable model, and it beats every single detector." },
-  { id: "vote", label: "Confidence-weighted voting", v: 0.4841, note: "A simpler ensemble that still scored higher than EACF. EACF's edge over simple voting needs confirming on an independent validation set." },
-];
-
 function ThesisChart() {
   const reduce = useReducedMotion();
-  const [sel, setSel] = useState(1);
+  const { results, scaleMax } = thesis;
+  const [sel, setSel] = useState(thesis.initial);
   const r = results[sel];
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:items-start">
-      <div role="radiogroup" aria-label="Thesis results, mAP@0.5:0.95" className="space-y-4">
+    <div className="grid gap-8 md:grid-cols-[1.3fr_1fr] md:items-start">
+      <div role="radiogroup" aria-label="Thesis results, mAP@0.5:0.95" className="space-y-5">
         {results.map((x, k) => (
           <button
             key={x.id}
@@ -654,26 +706,26 @@ function ThesisChart() {
             onClick={() => setSel(k)}
             className="sk-link block w-full text-left"
           >
-            <span className="flex items-baseline justify-between text-sm">
+            <span className="flex items-baseline justify-between gap-4 text-sm">
               <span className={k === sel ? "font-semibold" : "sk-muted"}>{x.label}</span>
               <span className="sk-mono">{x.v.toFixed(4)}</span>
             </span>
-            <span className="mt-2 block h-9 rounded-md border-2" style={{ borderColor: "var(--fg)" }}>
+            <span className="mt-2 block h-9 border-2" style={{ borderColor: "var(--fg)" }}>
               <motion.span
                 initial={reduce ? false : { width: 0 }}
-                whileInView={{ width: `${(x.v / 0.5) * 100}%` }}
+                whileInView={{ width: `${(x.v / scaleMax) * 100}%` }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.9, delay: k * 0.12, ease: [0.22, 1, 0.36, 1] }}
-                className="block h-full rounded-[3px]"
-                style={{ background: k === sel ? "var(--accent)" : "var(--line)", width: reduce ? `${(x.v / 0.5) * 100}%` : undefined }}
+                className="block h-full"
+                style={{ background: k === sel ? "var(--accent)" : "var(--line)", width: reduce ? `${(x.v / scaleMax) * 100}%` : undefined }}
               />
             </span>
           </button>
         ))}
-        <p className="sk-mono pt-2 text-xs sk-faint">mAP@0.5:0.95, scale 0 to 0.5. Higher is better.</p>
+        <p className="sk-mono pt-1 text-xs sk-faint">mAP@0.5:0.95, scale 0 to {scaleMax}. Higher is better.</p>
       </div>
 
-      <div className="rounded-xl border-2 p-6" style={{ borderColor: "var(--fg)" }} aria-live="polite">
+      <div className="rounded-lg border-2 p-6" style={{ borderColor: "var(--fg)" }} aria-live="polite">
         <p className="text-sm sk-faint">{r.label}</p>
         <p className="sk-display sk-accent mt-2 text-6xl font-bold">{r.v.toFixed(4)}</p>
         <p className="mt-4 text-base leading-7 sk-muted">{r.note}</p>
@@ -683,10 +735,22 @@ function ThesisChart() {
 }
 
 /* ================================================================== */
-/*  FIND ME: copy the email with one click                             */
+/*  EDUCATION helpers                                                  */
 /* ================================================================== */
 
-const EMAIL = "khaledammartz@gmail.com";
+function Segments({ level }: { level: number }) {
+  return (
+    <div className="flex gap-1" aria-hidden>
+      {[1, 2, 3, 4].map((n) => (
+        <span key={n} className="h-2 w-7" style={{ background: n <= level ? "var(--fg)" : "var(--line)" }} />
+      ))}
+    </div>
+  );
+}
+
+/* ================================================================== */
+/*  FIND ME: copy the email with one click                             */
+/* ================================================================== */
 
 function FindMe() {
   const [copied, setCopied] = useState(false);
@@ -701,29 +765,28 @@ function FindMe() {
     }
   };
 
-  const rows = [
-    { k: "LinkedIn", v: "khaled-ammar-a66a94340", href: "https://www.linkedin.com/in/khaled-ammar-a66a94340" },
-    { k: "GitHub", v: "KhaledAmmarTZ", href: "https://github.com/KhaledAmmarTZ" },
-  ];
-
   return (
     <ul className="border-t-2" style={{ borderColor: "var(--fg)" }}>
       <li className="border-b sk-bdr">
-        <button type="button" onClick={copy} className="sk-link group flex w-full items-center justify-between gap-4 py-6 text-left">
-          <span>
+        <button type="button" onClick={copy} className="sk-link flex w-full items-center justify-between gap-4 py-6 text-left">
+          <span className="min-w-0">
             <span className="block text-sm sk-faint">Email</span>
             <span className="sk-display mt-1 block break-all text-2xl font-semibold sm:text-4xl">{EMAIL}</span>
           </span>
-          <span className="flex shrink-0 items-center gap-2 rounded-lg border-2 px-3 py-2 text-sm font-semibold" style={{ borderColor: "var(--fg)", background: copied ? "var(--accent)" : "transparent", color: copied ? "#0B0B0F" : "var(--fg)" }} aria-live="polite">
+          <span
+            className="flex h-10 shrink-0 items-center gap-2 rounded-lg border-2 px-3 text-sm font-semibold"
+            style={{ borderColor: "var(--fg)", background: copied ? "var(--accent)" : "transparent", color: copied ? "#0B0B0F" : "var(--fg)" }}
+            aria-live="polite"
+          >
             {copied ? <Check size={16} /> : <Copy size={16} />}
             {copied ? "Copied" : "Copy"}
           </span>
         </button>
       </li>
-      {rows.map((r) => (
+      {links.map((r) => (
         <li key={r.k} className="border-b sk-bdr">
           <a href={r.href} target="_blank" rel="noopener noreferrer" className="sk-link group flex items-center justify-between gap-4 py-6">
-            <span>
+            <span className="min-w-0">
               <span className="block text-sm sk-faint">{r.k}</span>
               <span className="sk-display mt-1 block break-all text-2xl font-semibold sm:text-4xl">{r.v}</span>
             </span>
@@ -731,7 +794,7 @@ function FindMe() {
           </a>
         </li>
       ))}
-      <li className="py-6 text-sm sk-muted">Based in Chittagong, Bangladesh.</li>
+      <li className="py-6 text-sm sk-muted">{LOCATION}</li>
     </ul>
   );
 }
@@ -742,10 +805,12 @@ function FindMe() {
 
 export default function ExperiencePage() {
   const reduce = useReducedMotion();
-  const cgpa = (3.46 / 4) * 100;
+  const cgpa = (education.cgpa / education.cgpaMax) * 100;
+  const cgpaText = `${education.cgpa.toFixed(2)} out of ${education.cgpaMax.toFixed(2)}`;
+  const nexItem = items.find((i) => i.id === "nexgenix");
 
   return (
-    <main className="sk min-h-screen overflow-hidden">
+    <main className="sk min-h-screen overflow-x-clip">
       <style>{THEME_CSS}</style>
       <Navbar />
 
@@ -753,167 +818,122 @@ export default function ExperiencePage() {
       <section>
         <div className="mx-auto max-w-6xl px-4 pb-20 pt-28 sm:px-6 lg:pb-28 lg:pt-36">
           <h1 className="sk-display max-w-3xl text-5xl font-bold sm:text-7xl">{HERO.title}</h1>
-          <p className="mt-6 max-w-lg text-lg leading-8 sk-muted">
-            {HERO.text}
-          </p>
-
+          <p className="mt-6 max-w-lg text-lg leading-8 sk-muted">{HERO.text}</p>
           <div className="mt-12">
             <Timeline />
           </div>
         </div>
       </section>
 
-      {/* NEXGENIX: dark band */}
-      <section className="sk-night">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
-          <h2 className="sk-display max-w-2xl text-4xl font-bold sm:text-6xl">What I did at NexGenix.</h2>
-          <p className="mt-5 max-w-lg text-base leading-7 sk-muted">
-            UI/UX Designer Intern, Nov 2025 to Feb 2026, at the NexGenix Ltd. IT Business
-            Incubator, CUET.
-          </p>
+      {/* NEXGENIX */}
+      <Section title={nexgenix.heading} intro={nexgenix.text} tone="night">
+        <dl className="border-t-2" style={{ borderColor: "var(--fg)" }}>
+          {nexgenix.stats.map((s) => (
+            <div key={s.label} className="grid grid-cols-[minmax(0,9rem)_1fr] items-baseline gap-6 border-b py-6 sk-bdr sm:grid-cols-[13rem_1fr]">
+              <dt className="sk-display sk-accent text-6xl font-bold sm:text-7xl">
+                <CountUp to={s.to} suffix={s.suffix} />
+              </dt>
+              <dd className="max-w-xs text-base leading-7 sk-muted">{s.label}</dd>
+            </div>
+          ))}
+        </dl>
 
-          <dl className="mt-14 grid gap-10 border-t pt-10 sk-bdr md:grid-cols-3">
-            {stats.map((s) => (
-              <div key={s.label}>
-                <dt className="sk-display sk-accent text-7xl font-bold sm:text-8xl">
-                  <CountUp to={s.to} suffix={s.suffix} />
-                </dt>
-                <dd className="mt-3 max-w-60 text-sm leading-6 sk-muted">{s.label}</dd>
-              </div>
+        {nexItem && (
+          <ul className="mt-10 grid gap-x-10 gap-y-5 sm:grid-cols-2">
+            {nexItem.points.map((p) => (
+              <li key={p} className="flex gap-3 text-base leading-7 sk-muted">
+                <span aria-hidden className="mt-3 h-1.5 w-1.5 shrink-0 sk-accent-bg" />
+                {p}
+              </li>
             ))}
-          </dl>
-
-          <ul className="mt-14 grid gap-x-12 gap-y-6 border-t pt-10 sk-bdr md:grid-cols-2">
-            {items
-              .find((i) => i.id === "nexgenix")!
-              .points.map((p, i) => (
-                <li key={p} className="flex gap-4 text-base leading-7 sk-muted">
-                  <span className="sk-mono sk-accent text-sm">0{i + 1}</span>
-                  {p}
-                </li>
-              ))}
           </ul>
-        </div>
-      </section>
+        )}
+      </Section>
 
       {/* SCREEN SIZES */}
-      <section>
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
-          <h2 className="sk-display max-w-2xl text-4xl font-bold sm:text-6xl">One design, four screen sizes.</h2>
+      <Section title="One design, four screen sizes." intro="Pick a size to see the same soil report reflow.">
+        <ScreenSizes />
+      </Section>
 
-          <div className="mt-12">
-            <ScreenSizes />
-          </div>
-        </div>
-      </section>
+      {/* PROJECTS */}
+      <Section title="Projects I built." intro={`${led.length} projects, newest first. Open one to see what I did in it.`}>
+        <LedProjects />
+      </Section>
 
-      {/* PROJECTS I LED */}
-      <section className="border-t-2" style={{ borderColor: "var(--fg)" }}>
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
-          <h2 className="sk-display max-w-2xl text-4xl font-bold sm:text-6xl">Two projects I led.</h2>
-          <p className="mt-5 max-w-lg text-base leading-7 sk-muted">
-            Open a project to see what I did in it.
-          </p>
-          <div className="mt-12">
-            <LedProjects />
-          </div>
-        </div>
-      </section>
-
-      {/* THESIS RESULTS: dark band */}
-      <section className="sk-night">
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
-          <h2 className="sk-display max-w-2xl text-4xl font-bold sm:text-6xl">What the thesis results show.</h2>
-          <p className="mt-5 max-w-lg text-base leading-7 sk-muted">
-            Automated Fault Detection and Localization in Algorithm Flowchart. Tap a bar to
-            read what it means.
-          </p>
-          <div className="mt-12">
-            <ThesisChart />
-          </div>
-        </div>
-      </section>
+      {/* THESIS */}
+      <Section title="What the thesis results show." intro={`${thesis.title}. Tap a bar to read what it means.`} tone="night">
+        <ThesisChart />
+      </Section>
 
       {/* EDUCATION */}
-      <section>
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
-          <h2 className="sk-display max-w-2xl text-4xl font-bold sm:text-6xl">Degree, thesis and certificates.</h2>
+      <Section title="Degree, thesis and certificates.">
+        <div className="space-y-6">
+          <div className="sk-paper rounded-lg border-2 p-6 sm:p-8" style={{ borderColor: "var(--fg)" }}>
+            <p className="text-sm sk-faint">
+              {education.years}, {education.school}
+            </p>
+            <h3 className="sk-display mt-3 text-3xl font-semibold">{education.degree}</h3>
 
-          <div className="mt-14 grid gap-8 lg:grid-cols-[1.2fr_1fr]">
-            {/* degree */}
-            <div className="sk-paper rounded-xl border-2 p-6 sm:p-8" style={{ borderColor: "var(--fg)" }}>
-              <p className="text-sm sk-faint">2022 – 2026 · Premier University Chittagong</p>
-              <h3 className="sk-display mt-3 text-3xl font-semibold">B.Sc. in Computer Science and Engineering</h3>
-
-              <div className="mt-8">
-                <div className="flex items-baseline justify-between">
-                  <p className="text-sm sk-muted">CGPA</p>
-                  <p className="sk-display text-4xl font-bold">
-                    3.46 <span className="text-lg font-medium sk-faint">/ 4.00</span>
-                  </p>
-                </div>
-                <div className="mt-3 h-3 rounded-full sk-line-bg" role="img" aria-label="CGPA 3.46 out of 4.00">
-                  <motion.span
-                    initial={reduce ? false : { width: 0 }}
-                    whileInView={{ width: `${cgpa}%` }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-                    className="sk-accent-bg block h-3 rounded-full"
-                    style={reduce ? { width: `${cgpa}%` } : undefined}
-                  />
-                </div>
+            <div className="mt-8">
+              <div className="flex items-baseline justify-between">
+                <p className="text-sm sk-muted">CGPA</p>
+                <p className="sk-display text-4xl font-bold">
+                  {education.cgpa.toFixed(2)} <span className="text-lg font-medium sk-faint">/ {education.cgpaMax.toFixed(2)}</span>
+                </p>
               </div>
-
-              <div className="mt-8 border-t pt-6 sk-bdr">
-                <p className="text-sm sk-faint">Thesis</p>
-                <p className="mt-2 text-lg leading-7">Automated Fault Detection and Localization in Algorithm Flowchart</p>
+              <div className="mt-3 h-3 sk-line-bg" role="img" aria-label={`CGPA ${cgpaText}`}>
+                <motion.span
+                  initial={reduce ? false : { width: 0 }}
+                  whileInView={{ width: `${cgpa}%` }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+                  className="sk-accent-bg block h-3"
+                  style={reduce ? { width: `${cgpa}%` } : undefined}
+                />
               </div>
             </div>
 
-            {/* certificates + languages */}
+            <div className="mt-8 border-t pt-6 sk-bdr">
+              <p className="text-sm sk-faint">Thesis</p>
+              <p className="mt-2 text-lg leading-7">{thesis.title}</p>
+            </div>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2">
             <div className="flex flex-col gap-6">
               {items
-                .filter((i) => i.track === 4)
+                .filter((i) => i.track === TRACK.certificates)
                 .map((c) => (
-                  <div
-                    key={c.id}
-                    className="relative rounded-xl border-2 border-dashed p-6"
-                    style={{ borderColor: "var(--fg)" }}
-                  >
-                    <p className="text-sm sk-accent">Certificate · {c.when}</p>
+                  <div key={c.id} className="rounded-lg border-2 border-dashed p-6" style={{ borderColor: "var(--fg)" }}>
+                    <p className="text-sm sk-accent">Certificate, {c.when}</p>
                     <h3 className="sk-display mt-2 text-2xl font-semibold">{c.title}</h3>
                     <p className="mt-2 text-sm leading-6 sk-muted">{c.org}</p>
                   </div>
                 ))}
+            </div>
 
-              <div className="rounded-xl border-2 p-6" style={{ borderColor: "var(--fg)" }}>
-                <h3 className="sk-display text-2xl font-semibold">Languages</h3>
-                <ul className="mt-4 divide-y sk-bdr">
-                  {languages.map((l) => (
-                    <li key={l.name} className="flex items-center justify-between gap-3 py-3 sk-bdr" role="img" aria-label={`${l.name}, ${l.label}`}>
-                      <span className="text-sm">{l.name}</span>
-                      <span className="flex items-center gap-3">
-                        <Segments level={l.level} />
-                        <span className="w-24 text-xs sk-muted">{l.label}</span>
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            <div className="rounded-lg border-2 p-6" style={{ borderColor: "var(--fg)" }}>
+              <h3 className="sk-display text-2xl font-semibold">Languages</h3>
+              <ul className="mt-4 divide-y sk-bdr">
+                {languages.map((l) => (
+                  <li key={l.name} className="flex items-center justify-between gap-3 py-3 sk-bdr" role="img" aria-label={`${l.name}, ${l.label}`}>
+                    <span className="text-sm">{l.name}</span>
+                    <span className="flex items-center gap-3">
+                      <Segments level={l.level} />
+                      <span className="w-24 text-xs sk-muted">{l.label}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
-      </section>
+      </Section>
 
       {/* FIND ME */}
-      <section className="border-t-2" style={{ borderColor: "var(--fg)" }}>
-        <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
-          <h2 className="sk-display max-w-2xl text-4xl font-bold sm:text-6xl">Where to find me.</h2>
-          <div className="mt-12">
-            <FindMe />
-          </div>
-        </div>
-      </section>
+      <Section title="Where to find me.">
+        <FindMe />
+      </Section>
 
       {/* CTA */}
       <section className="sk-hot">
@@ -924,15 +944,15 @@ export default function ExperiencePage() {
           <div className="mt-10 flex flex-col gap-3 sm:flex-row">
             <Link
               href="/contact"
-              className="sk-link group inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3.5 text-sm font-semibold transition-transform hover:-translate-y-0.5"
+              className="sk-link group inline-flex h-12 items-center justify-center gap-2 rounded-lg px-6 text-sm font-semibold transition-transform hover:-translate-y-0.5"
               style={{ background: "#0B0B0F", color: "#F0F7FF" }}
             >
               Get in touch
-              <ArrowUpRight size={17} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <ArrowUpRight size={17} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </Link>
             <Link
               href="/projects"
-              className="sk-link inline-flex items-center justify-center rounded-lg border-2 px-6 py-3.5 text-sm font-semibold"
+              className="sk-link inline-flex h-12 items-center justify-center rounded-lg border-2 px-6 text-sm font-semibold"
               style={{ borderColor: "#0B0B0F" }}
             >
               View projects

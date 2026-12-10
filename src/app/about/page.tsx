@@ -7,12 +7,156 @@ import { motion, useReducedMotion, useScroll } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { Instrument_Serif } from "next/font/google";
 import Navbar from "@/components/Navbar";
+import {
+  items,
+  TRACK,
+  education,
+  thesis,
+  nexgenix,
+  languages,
+  links as socialLinks,
+  EMAIL,
+  LOCATION,
+} from "@/data/experience";
 
 const display = Instrument_Serif({
   subsets: ["latin"],
   weight: "400",
   style: ["normal"],
 });
+
+/* ------------------------------------------------------------------ */
+/*  Things that are NOT in experience.ts (edit here if you want)       */
+/* ------------------------------------------------------------------ */
+
+const NAME = "Khaled Ammar";
+const ROLE = "UI/UX Designer";
+const HEADLINE = "Clear interfaces, designed to be built.";
+const INTRO =
+  "I'm a UI/UX designer and Computer Science graduate who works in Figma and ships with React and Tailwind CSS. I care about products that are simple to use and realistic to build.";
+
+/** External links for items, keyed by the item's `id` in experience.ts. */
+const itemLinks: Record<string, { href: string; label: string }> = {
+  aspire: {
+    href: "https://aspireinternship.thenexgenix.com/",
+    label: "Visit the website",
+  },
+};
+
+/** Skills that are not tags on any item in experience.ts. */
+const toolsBefore = [
+  {
+    group: "UI/UX design",
+    items: [
+      "Figma",
+      "Wireframing",
+      "Prototyping",
+      "User research",
+      "Usability testing",
+      "Design systems",
+    ],
+  },
+  {
+    group: "Motion",
+    items: ["Figma Motion", "Micro-interactions", "Animated prototypes", "Smart Animate"],
+  },
+  {
+    group: "Frontend",
+    items: ["React", "Next.js", "TypeScript", "Tailwind CSS", "Responsive design", "Git and GitHub", "VS Code"],
+  },
+];
+const toolsAfter = [
+  { group: "AI tools", items: ["Claude", "ChatGPT", "Gemini", "AI-assisted coding"] },
+  { group: "Video (beginner)", items: ["DaVinci Resolve"] },
+];
+
+/* ------------------------------------------------------------------ */
+/*  Everything below is derived from experience.ts                     */
+/* ------------------------------------------------------------------ */
+
+const byId = (id: string) => items.find((i) => i.id === id);
+
+const joinList = (list: string[]) =>
+  list.length <= 1
+    ? list.join("")
+    : `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`;
+
+const shortOrg = (org: string) => org.split(",")[0].split(" · ")[0];
+
+const trackLabel: Record<number, string> = {
+  [TRACK.thesis]: "Thesis",
+  [TRACK.work]: "Work",
+  [TRACK.projects]: "Project",
+};
+
+// Work timeline: thesis, work and projects, newest first.
+const work = items
+  .filter((i) => i.track === TRACK.thesis || i.track === TRACK.work || i.track === TRACK.projects)
+  .sort((a, b) => b.start - a.start || b.end - a.end);
+
+// Certificates, newest first.
+const certifications = items
+  .filter((i) => i.track === TRACK.certificates)
+  .sort((a, b) => b.start - a.start);
+
+// Latest job, used in the facts row.
+const latestJob = items
+  .filter((i) => i.track === TRACK.work)
+  .sort((a, b) => b.start - a.start)[0];
+
+const allTags = Array.from(new Set(items.flatMap((i) => i.tags)));
+
+// Tags from your items that are not already listed in the static groups.
+const listed = [...toolsBefore, ...toolsAfter].flatMap((g) => g.items.map((s) => s.toLowerCase()));
+const extraTags = allTags.filter((tag) => {
+  const t = tag.toLowerCase();
+  return !listed.some((l) => l === t || l.startsWith(t));
+});
+
+const tools = [
+  ...toolsBefore,
+  ...(extraTags.length ? [{ group: "Also used in projects", items: extraTags }] : []),
+  ...toolsAfter,
+];
+
+const frontendStack = ["React", "Next.js", "TypeScript", "Tailwind CSS"].filter((s) =>
+  allTags.includes(s)
+);
+
+const location = LOCATION.replace(/^Based in\s+/i, "").replace(/\.$/, "");
+const degreeShort = education.degree.replace(/^B\.Sc\./, "BSc");
+const field = education.degree.replace(/^B\.?Sc\.?\s+in\s+/i, "");
+const years = education.years.replace(/\s*–\s*/, "–");
+
+const facts = [
+  { label: "Based in", value: location },
+  { label: "Studied", value: `${degreeShort}, ${education.school} (${years})` },
+  ...(latestJob
+    ? [{ label: "Experience", value: `${latestJob.title}, ${shortOrg(latestJob.org)}` }]
+    : []),
+  { label: "Languages", value: languages.map((l) => l.name).join(", ") },
+];
+
+const numbers = nexgenix.stats.map((s) => ({
+  value: `${s.to}${s.suffix}`,
+  label: s.label,
+}));
+
+const contactLinks = [
+  { label: "Email", href: `mailto:${EMAIL}` },
+  ...socialLinks.map((l) => ({ label: l.k, href: l.href })),
+];
+
+const storyProjects = ["aspire", "natureverse"]
+  .map(byId)
+  .filter((i): i is NonNullable<ReturnType<typeof byId>> => Boolean(i))
+  .map((i) => i.title);
+
+const appsCount = nexgenix.stats[0]?.to;
+
+/* ------------------------------------------------------------------ */
+/*  Styling                                                            */
+/* ------------------------------------------------------------------ */
 
 /*
   Background and base text color come from globals.css (--background / --foreground).
@@ -55,111 +199,9 @@ const themeCss = `
 const focusRing =
   "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]";
 
-const facts = [
-  { label: "Based in", value: "Chattogram, Bangladesh" },
-  {
-    label: "Studied",
-    value: "BSc in Computer Science and Engineering, Premier University Chittagong (2022–2026)",
-  },
-  { label: "Experience", value: "UI/UX Designer Intern, NexGenix Ltd." },
-  { label: "Languages", value: "Bangla, English, Hindi" },
-];
-
-const numbers = [
-  { value: "6", label: "web and mobile apps designed in Figma during my internship" },
-  { value: "70+", label: "mockups across mobile, tablet, laptop and desktop sizes" },
-  { value: "20+", label: "screens designed for the Aspire Internship Program website" },
-];
-
-const work = [
-  {
-    date: "Jul – Sep 2026",
-    kind: "Project",
-    title: "NatureVerse",
-    role: "Lead UI/UX Designer and AI Model Designer",
-    points: [
-      "Designed a mobile app for novice farmers that recommends crops from soil parameters such as N, P, K and pH.",
-      "Designed the user flows and interfaces for AI features like crop disease detection and other farming assistance tools.",
-      "Co-created datasets with a teammate and helped train the machine learning models behind those features.",
-    ],
-  },
-  {
-    date: "Nov 2025 – Feb 2026",
-    kind: "Internship",
-    title: "UI/UX Designer Intern",
-    role: "NexGenix Ltd., IT Business Incubator, CUET",
-    points: [
-      "Designed 6 web and mobile applications in Figma, from wireframes to interactive prototypes.",
-      "Created 70+ mockups for four screen sizes so each product feels consistent on every device.",
-      "Ran user research and A/B tests to validate design decisions and find usability problems.",
-      "Worked with developers to turn designs into MVP implementations.",
-    ],
-  },
-  {
-    date: "Dec 2025 – Jan 2026",
-    kind: "Project",
-    title: "Aspire Internship Program website",
-    role: "Lead UI/UX Designer",
-    link: {
-      href: "https://aspireinternship.thenexgenix.com/",
-      label: "Visit the website",
-    },
-    points: [
-      "Designed 20+ screens with a modern, interactive and user-centered interface.",
-      "Defined the user flows, layouts and interactive prototypes, and kept the visual and usability direction consistent.",
-    ],
-  },
-];
-
-const tools = [
-  {
-    group: "UI/UX design",
-    items: [
-      "Figma",
-      "Wireframing",
-      "Prototyping",
-      "User research",
-      "Usability testing",
-      "Design systems",
-    ],
-  },
-  {
-    group: "Motion",
-    items: ["Figma Motion", "Micro-interactions", "Animated prototypes", "Smart Animate"],
-  },
-  {
-    group: "Frontend",
-    items: ["React", "Tailwind CSS", "Responsive design", "Git and GitHub", "VS Code"],
-  },
-  {
-    group: "AI tools",
-    items: ["Claude", "ChatGPT", "Gemini", "AI-assisted coding"],
-  },
-  { group: "Video (beginner)", items: ["DaVinci Resolve"] },
-];
-
-const certifications = [
-  {
-    title: "User Experience (UX Design)",
-    meta: "EDGE Project, Bangladesh Computer Council (BCC), ICT Division, 2025",
-  },
-  {
-    title: "Aspire Internship Program",
-    meta: "PDA, held at IT Business Incubator (ITBI), CUET, 2026",
-  },
-];
-
-const languages = [
-  { name: "Bangla", level: "Native" },
-  { name: "English", level: "Intermediate" },
-  { name: "Hindi", level: "Conversational" },
-];
-
-const links = [
-  { label: "Email", href: "mailto:khaledammartz@gmail.com" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/khaled-ammar-a66a94340" },
-  { label: "GitHub", href: "https://github.com/KhaledAmmarTZ" },
-];
+/* ------------------------------------------------------------------ */
+/*  Page                                                               */
+/* ------------------------------------------------------------------ */
 
 export default function AboutPage() {
   const reduce = useReducedMotion();
@@ -206,21 +248,19 @@ export default function AboutPage() {
               />
             ))}
             <span className="absolute left-1/2 top-full mt-3 -translate-x-1/2 whitespace-nowrap rounded bg-[#4DA3FF] px-2 py-1 text-xs font-medium text-[#06121F]">
-              Khaled Ammar, UI/UX Designer
+              {NAME}, {ROLE}
             </span>
           </motion.span>
 
           <h1
             className={`${display.className} max-w-4xl text-[clamp(2.75rem,8vw,6.5rem)] leading-[0.98] tracking-tight`}
           >
-            Clear interfaces, designed to be built.
+            {HEADLINE}
           </h1>
         </div>
 
         <p className="mt-16 max-w-xl text-base leading-8 text-(--fg-2) sm:text-lg">
-          I&apos;m a UI/UX designer and Computer Science graduate who works in Figma
-          and ships with React and Tailwind CSS. I care about products that are
-          simple to use and realistic to build.
+          {INTRO}
         </p>
 
         <dl className="mt-16 grid gap-x-8 gap-y-8 border-t border-(--line) pt-8 sm:grid-cols-2 lg:grid-cols-4">
@@ -247,7 +287,7 @@ export default function AboutPage() {
                 <div className="relative aspect-4/5 overflow-hidden rounded-md border border-(--line) bg-(--surface-2)">
                   <Image
                     src="/images/COVER_1.png"
-                    alt="Portrait of Khaled Ammar"
+                    alt={`Portrait of ${NAME}`}
                     fill
                     sizes="(min-width: 1024px) 24rem, 80vw"
                     className="object-cover object-top"
@@ -259,23 +299,15 @@ export default function AboutPage() {
 
           <div className="max-w-2xl space-y-6 text-base leading-8 text-(--fg-2) sm:text-lg">
             <p>
-              I studied Computer Science and Engineering at Premier University
-              Chittagong. My thesis was on automated fault detection in algorithm
-              flowcharts, so I&apos;m used to thinking in systems. I bring that to
-              interfaces: clear flows, consistent components and no surprises.
+              {`I studied ${field} at ${education.school}. My thesis was "${thesis.title}", so I'm used to thinking in systems. I bring that to interfaces: clear flows, consistent components and no surprises.`}
             </p>
             <p>
-              During my internship at NexGenix Ltd. I designed six web and mobile
-              apps, ran user research and A/B tests, and worked with developers to
-              get designs into MVPs. I also led the design of the Aspire Internship
-              Program website and of NatureVerse, a mobile app that helps new
-              farmers choose crops.
+              {`During my internship at ${latestJob ? shortOrg(latestJob.org) : "NexGenix Ltd."} I designed ${appsCount ?? "several"} web and mobile apps, ran user research and A/B tests, and worked with developers to get designs into MVPs.`}
+              {storyProjects.length > 0 &&
+                ` I also led the design of ${joinList(storyProjects)}.`}
             </p>
             <p>
-              I build front ends with React and Tailwind CSS, using Claude,
-              ChatGPT and Gemini to move faster, so what I hand over is something
-              I know can be built. Beyond design, I&apos;m learning motion graphics
-              and video editing with Figma Motion and DaVinci Resolve.
+              {`I build front ends with ${joinList(frontendStack.length ? frontendStack : ["React", "Tailwind CSS"])}, using Claude, ChatGPT and Gemini to move faster, so what I hand over is something I know can be built. Beyond design, I'm learning motion graphics and video editing with Figma Motion and DaVinci Resolve.`}
             </p>
           </div>
         </div>
@@ -284,7 +316,7 @@ export default function AboutPage() {
           <ul className="grid border-t border-(--line) md:grid-cols-3">
             {numbers.map((item, i) => (
               <li
-                key={item.value}
+                key={item.label}
                 className={`py-8 md:px-8 md:py-10 ${
                   i === 0 ? "md:pl-0" : "md:border-l md:border-(--line)"
                 } ${i < numbers.length - 1 ? "border-b border-(--line) md:border-b-0" : ""}`}
@@ -319,52 +351,55 @@ export default function AboutPage() {
               />
             </li>
 
-            {work.map((item) => (
-              <li key={item.title} className="relative">
-                <span
-                  aria-hidden
-                  className="absolute -left-9 top-2.5 h-2.25 w-2.25 rounded-full border border-(--accent-fill) bg-(--bg)"
-                />
+            {work.map((item) => {
+              const link = itemLinks[item.id];
+              return (
+                <li key={item.id} className="relative">
+                  <span
+                    aria-hidden
+                    className="absolute -left-9 top-2.5 h-2.25 w-2.25 rounded-full border border-(--accent-fill) bg-(--bg)"
+                  />
 
-                <p className="text-sm text-(--fg-4)">
-                  {item.date}
-                  <span className="ml-3 rounded-full border border-(--line) px-2.5 py-0.5 text-xs text-(--fg-3)">
-                    {item.kind}
-                  </span>
-                </p>
+                  <p className="text-sm text-(--fg-4)">
+                    {item.when}
+                    <span className="ml-3 rounded-full border border-(--line) px-2.5 py-0.5 text-xs text-(--fg-3)">
+                      {trackLabel[item.track]}
+                    </span>
+                  </p>
 
-                <h3 className={`${display.className} mt-3 text-3xl sm:text-4xl`}>
-                  {item.title}
-                </h3>
-                <p className="mt-2 text-sm text-(--accent)">{item.role}</p>
+                  <h3 className={`${display.className} mt-3 text-3xl sm:text-4xl`}>
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-sm text-(--accent)">{item.org}</p>
 
-                <ul className="mt-5 space-y-3 text-sm leading-7 text-(--fg-2) sm:text-base">
-                  {item.points.map((point) => (
-                    <li
-                      key={point}
-                      className="relative pl-5 before:absolute before:left-0 before:top-3.5 before:h-px before:w-2.5 before:bg-(--accent-line)"
+                  <ul className="mt-5 space-y-3 text-sm leading-7 text-(--fg-2) sm:text-base">
+                    {item.points.map((point) => (
+                      <li
+                        key={point}
+                        className="relative pl-5 before:absolute before:left-0 before:top-3.5 before:h-px before:w-2.5 before:bg-(--accent-line)"
+                      >
+                        {point}
+                      </li>
+                    ))}
+                  </ul>
+
+                  {link && (
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`group mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-(--fg-1) underline decoration-(--line-strong) underline-offset-4 transition-colors hover:text-(--accent) hover:decoration-(--accent) ${focusRing}`}
                     >
-                      {point}
-                    </li>
-                  ))}
-                </ul>
-
-                {item.link && (
-                  <a
-                    href={item.link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`group mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-(--fg-1) underline decoration-(--line-strong) underline-offset-4 transition-colors hover:text-(--accent) hover:decoration-(--accent) ${focusRing}`}
-                  >
-                    {item.link.label}
-                    <ArrowUpRight
-                      size={15}
-                      className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                    />
-                  </a>
-                )}
-              </li>
-            ))}
+                      {link.label}
+                      <ArrowUpRight
+                        size={15}
+                        className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                      />
+                    </a>
+                  )}
+                </li>
+              );
+            })}
           </ol>
         </div>
       </section>
@@ -406,26 +441,25 @@ export default function AboutPage() {
         <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 sm:px-8 md:grid-cols-3 lg:py-24">
           <div>
             <h2 className="text-lg font-medium">Education</h2>
-            <p className="mt-5 text-sm leading-6 text-(--fg-1)">
-              BSc in Computer Science and Engineering
+            <p className="mt-5 text-sm leading-6 text-(--fg-1)">{education.degree}</p>
+            <p className="mt-1 text-sm leading-6 text-(--fg-4)">
+              {education.school}, {years}
             </p>
             <p className="mt-1 text-sm leading-6 text-(--fg-4)">
-              Premier University Chittagong, 2022–2026
+              CGPA {education.cgpa.toFixed(2)} / {education.cgpaMax.toFixed(2)}
             </p>
-            <p className="mt-1 text-sm leading-6 text-(--fg-4)">CGPA 3.46 / 4.00</p>
-            <p className="mt-4 text-sm leading-6 text-(--fg-4)">
-              Thesis: Automated Fault Detection and Localization in Algorithm
-              Flowchart.
-            </p>
+            <p className="mt-4 text-sm leading-6 text-(--fg-4)">Thesis: {thesis.title}.</p>
           </div>
 
           <div>
             <h2 className="text-lg font-medium">Certifications</h2>
             <ul className="mt-5 space-y-5">
               {certifications.map((cert) => (
-                <li key={cert.title}>
+                <li key={cert.id}>
                   <p className="text-sm leading-6 text-(--fg-1)">{cert.title}</p>
-                  <p className="mt-1 text-sm leading-6 text-(--fg-4)">{cert.meta}</p>
+                  <p className="mt-1 text-sm leading-6 text-(--fg-4)">
+                    {cert.org}, {cert.when}
+                  </p>
                 </li>
               ))}
             </ul>
@@ -440,7 +474,7 @@ export default function AboutPage() {
                   className="flex items-baseline justify-between gap-4 border-b border-(--line) pb-3 text-sm last:border-b-0"
                 >
                   <span className="text-(--fg-1)">{lang.name}</span>
-                  <span className="text-(--fg-4)">{lang.level}</span>
+                  <span className="text-(--fg-4)">{lang.label}</span>
                 </li>
               ))}
             </ul>
@@ -478,7 +512,7 @@ export default function AboutPage() {
           </div>
 
           <ul className="mt-12 flex flex-wrap gap-x-8 gap-y-3 border-t border-(--line) pt-6">
-            {links.map((link) => (
+            {contactLinks.map((link) => (
               <li key={link.label}>
                 <a
                   href={link.href}

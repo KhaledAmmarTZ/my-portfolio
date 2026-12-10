@@ -401,7 +401,7 @@ export default function Hero() {
               className="mt-3 text-lg font-semibold sm:text-xl lg:text-2xl"
               style={{ color: GOLD_INK }}
             >
-              UI/UX Designer &amp; Frontend Developer
+              I design meaningful digital experiences and bring them to life through code
             </p>
           </div>
 

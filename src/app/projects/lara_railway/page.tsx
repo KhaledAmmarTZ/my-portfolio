@@ -54,10 +54,13 @@ const project = {
 /* Put your screenshots in /public/projects/lara-railway/ and edit this list.
    Missing files show a placeholder, so the page works before you add them. */
 const screens = [
-  { src: "/projects/lara-railway/01.png", caption: "Screenshot 1" },
-  { src: "/projects/lara-railway/02.png", caption: "Screenshot 2" },
-  { src: "/projects/lara-railway/03.png", caption: "Screenshot 3" },
-  { src: "/projects/lara-railway/04.png", caption: "Screenshot 4" },
+  { src: "/images/lara_rail/home.png", caption: "Home page" },
+  { src: "/images/lara_rail/train_search.png", caption: "Train search" },
+  { src: "/images/lara_rail/available_train.png", caption: "Available trains" },
+  { src: "/images/lara_rail/payment.png", caption: "Payment" },
+  { src: "/images/lara_rail/ticket.png", caption: "Ticket" },
+  { src: "/images/lara_rail/admin_dashboard.png", caption: "Admin dashboard" },
+  { src: "/images/lara_rail/train_details.png", caption: "Train details" },
 ];
 
 const roles = [

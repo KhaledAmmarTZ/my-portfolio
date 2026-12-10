@@ -255,7 +255,7 @@ export const projects: Project[] = [
     id: 6,
     title: "Laravel Railway",
     category: "Web Application · Academic Project",
-    image: "/motion/ComingSoonCard1.gif",
+    image: "/images/lara_rail/laravel-railway-cover.svg",
     row: 2,
 
     overview:
@@ -302,7 +302,7 @@ export const projects: Project[] = [
     id: 7,
     title: "Railway Crossing Management",
     category: "IoT · Embedded Systems · Academic Project",
-    image: "/motion/ComingSoonCard2.gif",
+    image: "/images/mcp_rail_crossing/railway-crossing-cover.svg",
     row: 2,
 
     overview:

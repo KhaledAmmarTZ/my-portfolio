@@ -125,7 +125,7 @@ export const projects: Project[] = [
   {
     id: 3,
     title: "LAW-BUDS",
-    category: "Productivity App", // TODO: Mobile App, Web App, etc.
+    category: "Mobile App", // TODO: Mobile App, Web App, etc.
     image: "/images/lawbuds/lawbuds-cover.svg", // TODO: swap for a real cover image
     row: 1,
 
@@ -209,7 +209,7 @@ export const projects: Project[] = [
   {
     id: 5,
     title: "DRIVE-Fusion",
-    category: "Productivity · Cloud Management",
+    category: "Mobile App",
     image: "/images/drivefusion/1st.png",
     row: 1,
 
@@ -347,11 +347,11 @@ export const projects: Project[] = [
   {
     id: 8,
     title: "Design Project A", // TODO: real title
-    category: "UI/UX Design · Mobile App", // TODO
+    category: "Coming soon...", // TODO
     image: "/motion/ComingSoonCard1.gif", // TODO: real cover
     row: 1,
 
-    overview: "Placeholder. Describe this design project in one or two sentences.", // TODO
+    overview: "Coming soon...", // TODO
 
     problem: ["Placeholder problem statement"], // TODO
     solution: ["Placeholder solution"], // TODO
@@ -373,11 +373,11 @@ export const projects: Project[] = [
   {
     id: 9,
     title: "Design Project B", // TODO: real title
-    category: "UI/UX Design · Web App", // TODO
+    category: "Coming soon...", // TODO
     image: "/motion/ComingSoonCard2.gif", // TODO: real cover
     row: 1,
 
-    overview: "Placeholder. Describe this design project in one or two sentences.", // TODO
+    overview: "Coming soon...", // TODO
 
     problem: ["Placeholder problem statement"], // TODO
     solution: ["Placeholder solution"], // TODO
@@ -399,11 +399,11 @@ export const projects: Project[] = [
   {
     id: 10,
     title: "Design Project C", // TODO: real title
-    category: "Motion Design · Figma", // TODO
+    category: "Coming soon...", // TODO
     image: "/motion/ComingSoonCard4.gif", // TODO: real cover
     row: 1,
 
-    overview: "Placeholder. Describe this design project in one or two sentences.", // TODO
+    overview: "Coming soon...", // TODO
 
     problem: ["Placeholder problem statement"], // TODO
     solution: ["Placeholder solution"], // TODO
@@ -425,11 +425,11 @@ export const projects: Project[] = [
   {
     id: 11,
     title: "Build Project A", // TODO: real title
-    category: "Web Application", // TODO
+    category: "Coming soon...", // TODO
     image: "/motion/ComingSoonCard1.gif", // TODO: real cover
     row: 2,
 
-    overview: "Placeholder. Describe this project in one or two sentences.", // TODO
+    overview: "Coming soon...", // TODO
 
     problem: ["Placeholder problem statement"], // TODO
     solution: ["Placeholder solution"], // TODO
@@ -451,11 +451,11 @@ export const projects: Project[] = [
   {
     id: 12,
     title: "Build Project B", // TODO: real title
-    category: "Machine Learning", // TODO
+    category: "Coming soon...", // TODO
     image: "/motion/ComingSoonCard2.gif", // TODO: real cover
     row: 2,
 
-    overview: "Placeholder. Describe this project in one or two sentences.", // TODO
+    overview: "Coming soon...", // TODO
 
     problem: ["Placeholder problem statement"], // TODO
     solution: ["Placeholder solution"], // TODO
@@ -477,11 +477,11 @@ export const projects: Project[] = [
   {
     id: 13,
     title: "Build Project C", // TODO: real title
-    category: "Web Application", // TODO
+    category: "Coming soon...", // TODO
     image: "/motion/ComingSoonCard3.gif", // TODO: real cover
     row: 2,
 
-    overview: "Placeholder. Describe this project in one or two sentences.", // TODO
+    overview: "Coming soon...", // TODO
 
     problem: ["Placeholder problem statement"], // TODO
     solution: ["Placeholder solution"], // TODO

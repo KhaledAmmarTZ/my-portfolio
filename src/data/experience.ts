@@ -48,7 +48,7 @@ export const items: Item[] = [
   {
     id: "degree",
     track: TRACK.degree,
-    start: mo(2022, 1),
+    start: mo(2022, 9),
     end: mo(2026, 11),
     title: "B.Sc. in Computer Science and Engineering",
     org: "Premier University Chittagong",
